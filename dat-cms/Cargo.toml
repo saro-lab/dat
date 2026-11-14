@@ -1,6 +1,6 @@
 [package]
 name = "dat-cms"
-version = "4.7.1"
+version = "4.7.2"
 edition = "2024"
 publish = false
 
@@ -19,14 +19,14 @@ anyhow = { version = "1.0.104" }
 axum = { version = "0.8.9", features = ["macros", "json"] }
 rand = { version = "0.10.3" }
 regex = { version = "1.13.1" }
-sea-orm = { version = "2.0.3", features = ["sqlx-all", "with-ipnetwork", "runtime-tokio-rustls"] }
+sea-orm = { version = "2.0.4", features = ["sqlx-all", "with-ipnetwork", "runtime-tokio-rustls"] }
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.151" }
-tokio = { version = "1.53.1", features = ["full"] }
+serde_json = { version = "1.0.154" }
+tokio = { version = "1.54.1", features = ["full"] }
 tokio-cron-scheduler = { version = "0.15.1" }
 tower-http = { version = "0.7.1", features = ["catch-panic"] }
 tracing = { version = "0.1.44" }
 tracing-appender = { version = "0.2.5" }
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json", "time"] }
 
-dat = { version = "4.7.1" }
+dat = { version = "4.7.2" }

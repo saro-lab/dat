@@ -13,6 +13,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Corrected Docker/Podman port mappings, Kubernetes service ports and probes, and website deployment examples.
 - Restored automatic SQLite parent-directory creation and provided a writable `/data` directory in the non-root container image so startup works without `DB_URI`.
 
+## [4.7.3] - 2026-11-11
+
+### Changed
+
+- Updated SeaORM, serde_json, and Tokio to their latest stable releases and refreshed compatible transitive dependencies.
+- Retained DAT wire-protocol and CMS v1 API compatibility with the 4.7.x release line.
+
 ## [4.7.1] - 2026-09-25
 
 ### Changed
