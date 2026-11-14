@@ -66,6 +66,6 @@ export const ja = {
         新しい証明書を定期的に生成する Cron 式です。<br/>
         設定した <b>{cert_issue_delay}</b> と <b>{dat_issue_dur}</b> を考慮し、間隔が長すぎないようにします。<br/>
         逆に間隔が短すぎると不要な証明書が頻繁に生成され、同期・処理する連携サーバーのリソースを消費するため、適切な運用間隔を選びます。`,
-    bench_title: 'パフォーマンス', bench_note: '2024 Mac mini M4 ベースモデル (10 コア) で測定 · グラフは IV-AES256-GCM のみ',
+    bench_title: 'パフォーマンス', bench_note: '{machine} で測定 · グラフは IV-AES256-GCM のみ',
     bench_table: '生データ (10,000 回の操作あたり ms)', bench_issue: 'DAT を 10,000 回発行', bench_parse: 'DAT を 10,000 回解析', bench_multi: 'マルチスレッド', bench_single: 'シングルスレッド',
 }

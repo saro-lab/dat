@@ -1,6 +1,6 @@
 # DAT CMS — Operations Reference
 
-This document targets DAT 4.7.1 and later; all releases sharing the same minor version (4.7.x) are fully wire- and API-compatible. Source-verified against `dat-cms/Dockerfile`, `dat-cms/src/env.rs`, `dat-cms/src/cron.rs`, and `dat-cms/src/services/cert_service.rs`.
+This document targets DAT 4.7.3 and later; all releases sharing the same minor version (4.7.x) are fully wire- and API-compatible. Source-verified against `dat-cms/Dockerfile`, `dat-cms/src/env.rs`, `dat-cms/src/cron.rs`, and `dat-cms/src/services/cert_service.rs`.
 
 ## Container
 
@@ -24,7 +24,7 @@ docker run --rm -p 8088:80 \
   -e TOKEN_MASTER='masterToken' \
   -e TOKEN_CERT_FULL='fullToken' \
   -e TOKEN_CERT_VERIFY='verifyToken' \
-  sarolab/dat-cms:4.7.1
+  sarolab/dat-cms:4.7.3
 ```
 
 With `DB_URI` omitted, the image starts with SQLite at `/data/data.db` without a volume mount. To retain the database when replacing the container, mount persistent storage at `/data`, writable by UID/GID `10001:10001`.

@@ -197,7 +197,7 @@ export const de = {
         Berücksichtigen Sie <b>{cert_issue_delay}</b> und <b>{dat_issue_dur}</b>, damit das Intervall nicht zu lang wird.<br/>
         Ein zu kurzes Intervall erzeugt dagegen unnötig häufig Zertifikate und verschwendet Ressourcen der verbundenen Server, die sie synchronisieren und verarbeiten. Wählen Sie daher ein angemessenes Betriebsintervall.`,
     bench_title: 'Leistung',
-    bench_note: 'Gemessen auf einem Mac mini M4 Basismodell von 2024 (10 Kerne) · Diagramme zeigen nur IV-AES256-GCM',
+    bench_note: 'Gemessen auf {machine} · Diagramme zeigen nur IV-AES256-GCM',
     bench_table: 'Rohdaten (ms pro 10.000 Operationen)',
     bench_issue: '10.000 DAT ausstellen',
     bench_parse: '10.000 DAT parsen',

@@ -1,6 +1,6 @@
 # dat-maven Overview
 
-This document targets DAT 4.7.1 and later for the JVM (Java/Kotlin) DAT client. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible.
+This document targets DAT 4.7.2 and later for the JVM (Java/Kotlin) DAT client. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible.
 
 `dat-maven` implements the DAT wire protocol and DAT CMS v1 client contract described at [https://dat.saro.me/llms.txt](https://dat.saro.me/llms.txt). Read that document first for the non-negotiable protocol rules; this document and its siblings (`api.md`, `errors.md`, `integration.md`) cover only JVM-specific mechanics.
 
@@ -14,7 +14,7 @@ This document targets DAT 4.7.1 and later for the JVM (Java/Kotlin) DAT client. 
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("me.saro:dat:4.7.1")
+    implementation("me.saro:dat:4.7.2")
 }
 ```
 
@@ -23,7 +23,7 @@ dependencies {
 <dependency>
   <groupId>me.saro</groupId>
   <artifactId>dat</artifactId>
-  <version>4.7.1</version>
+  <version>4.7.2</version>
 </dependency>
 ```
 
@@ -53,3 +53,7 @@ The CMS-backed manager (recommended when certificates are distributed by DAT CMS
 - [API reference](./api.md): `DatManager`, `DatCmsManager`, `DatCmsManagerBuilder`, issue/parse/import/export surface.
 - [Errors](./errors.md): `DatException`, `.code`/`.retry`/`.securityEvent`, and the full `DAT_*` catalog.
 - [Integration checklist](./integration.md): JVM-specific role, lifecycle, and rotation checklist.
+
+## Performance
+
+See the [Mac mini M6 measurements](https://dat.saro.me/llms/benchmarks.md) for this client's measured version, runtime, and complete Issue/Parse timing tables.

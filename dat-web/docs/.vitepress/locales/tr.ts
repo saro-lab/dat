@@ -56,5 +56,5 @@ export const tr = {
         Yeni sertifikaları düzenli olarak oluşturan Cron ifadesi.<br/>
         Aralığın çok uzun olmaması için <b>{cert_issue_delay}</b> ve <b>{dat_issue_dur}</b> değerlerini hesaba katın.<br/>
         Çok kısa bir aralık ise gereğinden fazla sertifika oluşturur ve bunları eşitleyip işleyen sunucularda kaynak harcar; bu nedenle işletime uygun bir sıklık seçin.`,
-  bench_title: 'Performans', bench_note: '2024 temel Mac mini M4 (10 çekirdek) üzerinde ölçüldü · Grafikler yalnızca IV-AES256-GCM gösterir', bench_table: 'Ham veri (10.000 işlem başına ms)', bench_issue: '10.000 DAT verme', bench_parse: '10.000 DAT ayrıştırma', bench_multi: 'Çok iş parçacıklı', bench_single: 'Tek iş parçacığı',
+  bench_title: 'Performans', bench_note: '{machine} üzerinde ölçüldü · Grafikler yalnızca IV-AES256-GCM gösterir', bench_table: 'Ham veri (10.000 işlem başına ms)', bench_issue: '10.000 DAT verme', bench_parse: '10.000 DAT ayrıştırma', bench_multi: 'Çok iş parçacıklı', bench_single: 'Tek iş parçacığı',
 }

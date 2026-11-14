@@ -81,7 +81,7 @@ export const it = {
         Espressione Cron per generare periodicamente nuovi certificati.<br/>
         Considerare <b>{cert_issue_delay}</b> e <b>{dat_issue_dur}</b> per evitare un intervallo troppo lungo.<br/>
         Un intervallo troppo breve genera invece troppi certificati e spreca risorse sui server che li sincronizzano ed elaborano; scegliere quindi una frequenza operativa adeguata.`,
-  bench_title: 'Prestazioni', bench_note: 'Misurato su Mac mini M4 base 2024 (10 core) · I grafici mostrano solo IV-AES256-GCM',
+  bench_title: 'Prestazioni', bench_note: 'Misurato su {machine} · I grafici mostrano solo IV-AES256-GCM',
   bench_table: 'Dati originali (ms per 10.000 operazioni)', bench_issue: 'Emissione di 10.000 DAT',
   bench_parse: 'Analisi di 10.000 DAT', bench_multi: 'Multithread', bench_single: 'Thread singolo',
 }

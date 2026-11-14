@@ -38,5 +38,5 @@ export const mr = {
         नवीन प्रमाणपत्रे नियमितपणे तयार करण्यासाठी Cron अभिव्यक्ती.<br/>
         अंतर खूप मोठे होऊ नये यासाठी <b>{cert_issue_delay}</b> आणि <b>{dat_issue_dur}</b> विचारात घ्या.<br/>
         खूप कमी अंतराने खूप प्रमाणपत्रे तयार होऊन ती समकालित आणि process करणाऱ्या सर्व्हरची साधने वाया जातात; योग्य operational frequency निवडा.`,
-  bench_title: 'कार्यक्षमता', bench_note: '2024 बेस Mac mini M4 (10 कोअर) वर मोजले · चार्टमध्ये केवळ IV-AES256-GCM', bench_table: 'मूळ डेटा (प्रति 10,000 प्रक्रिया ms)', bench_issue: '10,000 DAT जारी', bench_parse: '10,000 DAT विश्लेषण', bench_multi: 'मल्टी-थ्रेड', bench_single: 'सिंगल-थ्रेड',
+  bench_title: 'कार्यक्षमता', bench_note: '{machine} वर मोजले · चार्टमध्ये केवळ IV-AES256-GCM', bench_table: 'मूळ डेटा (प्रति 10,000 प्रक्रिया ms)', bench_issue: '10,000 DAT जारी', bench_parse: '10,000 DAT विश्लेषण', bench_multi: 'मल्टी-थ्रेड', bench_single: 'सिंगल-थ्रेड',
 }

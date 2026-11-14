@@ -39,5 +39,5 @@ export const ha = {
         Furucin Cron don ƙirƙirar sabbin takardun shaida lokaci-lokaci.<br/>
         Yi la'akari da <b>{cert_issue_delay}</b> da <b>{dat_issue_dur}</b> don kada tazarar lokaci ta yi tsawo sosai.<br/>
         Gajeriyar tazarar lokaci tana ƙirƙirar takardu da yawa kuma tana ɓata albarkatun sabobin da ke daidaita su; zaɓi yawan da ya dace da aiki.`,
-  bench_title: 'Aiki', bench_note: 'An auna a Mac mini M4 na asali na 2024 (cibiya 10) · Zane-zane suna nuna IV-AES256-GCM kawai', bench_table: 'Bayanan asali (ms ga ayyuka 10,000)', bench_issue: 'Bayar da DAT 10,000', bench_parse: 'Nazartar DAT 10,000', bench_multi: 'Zaren aiki da yawa', bench_single: 'Zaren aiki guda',
+  bench_title: 'Aiki', bench_note: 'An auna a {machine} · Zane-zane suna nuna IV-AES256-GCM kawai', bench_table: 'Bayanan asali (ms ga ayyuka 10,000)', bench_issue: 'Bayar da DAT 10,000', bench_parse: 'Nazartar DAT 10,000', bench_multi: 'Zaren aiki da yawa', bench_single: 'Zaren aiki guda',
 }

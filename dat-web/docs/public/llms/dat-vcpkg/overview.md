@@ -8,7 +8,7 @@ This document targets DAT 4.7.x and later for the C/C++ (vcpkg) DAT implementati
 
 Package identity: vcpkg port name `dat`, CMake package `dat` (`find_package(dat CONFIG REQUIRED)`, target `dat::dat` after `vcpkg_cmake_config_fixup`).
 
-The 4.7.0 client has been built and functionally tested with OpenSSL `3.6.4` and libcurl `8.22.0`. These are validation versions, not new minimum dependency requirements.
+The 4.7.1 client has been built and functionally tested with OpenSSL `4.1.0` and libcurl `8.23.0`. These are validation versions, not new minimum dependency requirements.
 
 ## Install
 
@@ -89,3 +89,7 @@ Link against `dat::dat` (CMake) and OpenSSL/pthreads/(curl) as pulled in transit
 | `IV-AES256-GCM` | 96-bit IV + AES-256-GCM |
 
 See [api.md](./api.md) for the full C API, [errors.md](./errors.md) for the error catalog, and [integration.md](./integration.md) for a deployment checklist.
+
+## Performance
+
+See the [Mac mini M6 measurements](https://dat.saro.me/llms/benchmarks.md) for this client's measured version, runtime, and complete Issue/Parse timing tables.

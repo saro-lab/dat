@@ -39,5 +39,5 @@ export const sw = {
         Usemi wa Cron wa kuunda vyeti vipya mara kwa mara.<br/>
         Zingatia <b>{cert_issue_delay}</b> na <b>{dat_issue_dur}</b> ili kuepuka kipindi kirefu mno.<br/>
         Kipindi kifupi mno huunda vyeti vingi na kupoteza rasilimali za seva zinazovisawazisha na kuvichakata; chagua marudio yanayofaa kwa uendeshaji.`,
-  bench_title: 'Utendaji', bench_note: 'Imepimwa kwenye Mac mini M4 ya msingi ya 2024 (cores 10) · Grafu zinaonyesha IV-AES256-GCM pekee', bench_table: 'Data ghafi (ms kwa operesheni 10,000)', bench_issue: 'Kutoa DAT 10,000', bench_parse: 'Kuchanganua DAT 10,000', bench_multi: 'Nyuzi nyingi', bench_single: 'Uzi mmoja',
+  bench_title: 'Utendaji', bench_note: 'Imepimwa kwenye {machine} · Grafu zinaonyesha IV-AES256-GCM pekee', bench_table: 'Data ghafi (ms kwa operesheni 10,000)', bench_issue: 'Kutoa DAT 10,000', bench_parse: 'Kuchanganua DAT 10,000', bench_multi: 'Nyuzi nyingi', bench_single: 'Uzi mmoja',
 }

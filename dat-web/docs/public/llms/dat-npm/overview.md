@@ -1,6 +1,6 @@
 # dat-npm Overview
 
-This document targets DAT 4.7.1 and later for the `saro-dat` npm package. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here.
+This document targets DAT 4.7.2 and later for the `saro-dat` npm package. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here.
 
 For the full DAT wire protocol, certificate grammar, CMS v1 contract, and cross-language error catalog, see [https://dat.saro.me/llms.txt](https://dat.saro.me/llms.txt). This file only covers what is specific to the JavaScript/TypeScript implementation.
 
@@ -39,3 +39,7 @@ console.log(payload.plain, payload.secure)
 `issue` and `parse` accept `string` or byte-like input (`ArrayBufferLike`/`Uint8Array`) for `plain`/`secure`. `DatPayload.plain`/`.secure` decode as UTF-8; use `payload.plainBytes`/`payload.secureBytes` to keep the raw `ArrayBuffer` when the payload schema is binary or invalid-UTF-8 must not be silently converted.
 
 See [api.md](./api.md) for the full `DatManager`/`DatCmsManager` surface, [errors.md](./errors.md) for `DatError`, and [integration.md](./integration.md) for the release checklist adapted to this library.
+
+## Performance
+
+See the [Mac mini M6 measurements](https://dat.saro.me/llms/benchmarks.md) for this client's measured version, runtime, and complete Issue/Parse timing tables.

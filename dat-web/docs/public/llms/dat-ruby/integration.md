@@ -1,6 +1,6 @@
 # DAT Ruby — Integration Checklist
 
-This document targets DAT 4.7.1 and later for the `saro-dat` gem. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. This is the Ruby-specific checklist; see `dat-web/docs/public/llms.txt` for the protocol-wide checklist this extends.
+This document targets DAT 4.7.2 and later for the `saro-dat` gem. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. This is the Ruby-specific checklist; see `dat-web/docs/public/llms.txt` for the protocol-wide checklist this extends.
 
 ## Role and certificate deployment
 

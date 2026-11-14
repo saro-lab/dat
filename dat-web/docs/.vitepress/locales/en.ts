@@ -202,7 +202,7 @@ export const en = {
         Account for the configured <b>{cert_issue_delay}</b> and <b>{dat_issue_dur}</b> so the interval is not too long.<br/>
         Conversely, an interval that is too short creates unnecessary certificates too often and wastes resources on connected servers that synchronize and process them, so choose an appropriate operational interval.`,
     bench_title: 'Performance',
-    bench_note: 'Measured on a 2024 Mac mini M4 base model (10-core) · Graphs show IV-AES256-GCM only',
+    bench_note: 'Measured on {machine} · Graphs show IV-AES256-GCM only',
     bench_table: 'Raw data (ms per 10,000 operations)',
     bench_issue: 'Issue 10,000 DATs',
     bench_parse: 'Parse 10,000 DATs',

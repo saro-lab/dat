@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <div class="bb-note">{{ t('bench_note') }}</div>
+    <div class="bb-note">{{ t('bench_note').replace('{machine}', BENCH_MACHINE) }}</div>
 
     <details class="bb-details">
       <summary>{{ t('bench_table') }}</summary>
@@ -79,7 +79,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BENCH_CRYPTOS, BENCH_SERIES, BENCH_SIGS } from '../src/bench'
+import { BENCH_CRYPTOS, BENCH_MACHINE, BENCH_SERIES, BENCH_SIGS } from '../src/bench'
 import { useTranslate } from '../src/langs'
 
 const { t } = useTranslate()

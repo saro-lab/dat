@@ -1,6 +1,6 @@
 # DAT Ruby — Overview
 
-This document targets DAT 4.7.1 and later for the `saro-dat` gem (`dat-ruby`). Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. See https://dat.saro.me/llms.txt for the full cross-language protocol contract (wire grammar, certificate grammar, algorithm names, CMS v1 endpoints, and the complete `DAT_*` error catalog).
+This document targets DAT 4.7.2 and later for the `saro-dat` gem (`dat-ruby`). Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. See https://dat.saro.me/llms.txt for the full cross-language protocol contract (wire grammar, certificate grammar, algorithm names, CMS v1 endpoints, and the complete `DAT_*` error catalog).
 
 ## What this gem does
 
@@ -75,3 +75,7 @@ manager.stop # call on application shutdown
 `DatCmsManagerBuilder#build` appends `/v1/certs` (or `/v1/certs/verify-only` when `verify_only(true)`) to the given base URI and performs one best-effort `sync` during construction — see `api.md` and `integration.md`.
 
 See `api.md` for the full API surface, `errors.md` for the error contract, and `integration.md` for a Ruby-specific integration checklist.
+
+## Performance
+
+See the [Mac mini M6 measurements](https://dat.saro.me/llms/benchmarks.md) for this client's measured version, runtime, and complete Issue/Parse timing tables.

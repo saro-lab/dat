@@ -37,11 +37,11 @@ DAT is a bearer-token specification with a fixed five-field ASCII wire format, m
 
 ## Platforms
 
-The Go and C/C++ clients are version `4.7.0`; the other clients and the CMS server are version `4.7.1`. Each platform below has its own machine-oriented documentation set under `llms/<project>/`: an overview (purpose, install, quick usage), an API reference, and either an integration checklist (clients) or an operations reference (the CMS server). All platforms implement the same DAT wire protocol and CMS v1 contract described above; only language ergonomics, transport details, and lifecycle mechanics differ.
+The Go and C/C++ clients are version `4.7.1`; the other clients are version `4.7.2`, and the CMS server is version `4.7.3`. Each platform below has its own machine-oriented documentation set under `llms/<project>/`: an overview (purpose, install, quick usage), an API reference, and either an integration checklist (clients) or an operations reference (the CMS server). All platforms implement the same DAT wire protocol and CMS v1 contract described above; only language ergonomics, transport details, and lifecycle mechanics differ.
 
 ### DAT CMS server — `dat-cms`
 
-Version `4.7.1`. Optional certificate creation, storage, and version-cursor distribution service (Rust, scratch container image). Runs the CMS v1 HTTP API that every client manager below can synchronize against.
+Version `4.7.3`. Optional certificate creation, storage, and version-cursor distribution service (Rust, scratch container image). Runs the CMS v1 HTTP API that every client manager below can synchronize against.
 
 Container images listen on port `80` and ignore `PORT`; standalone binaries default to `8088` and accept `PORT`. Deployment mappings are described in the [operations reference](https://dat.saro.me/llms/dat-cms/operations.md).
 
@@ -108,7 +108,7 @@ Gem `saro-dat`.
 
 ### Rust — `dat-rust`
 
-Crate `dat`, version `4.7.1`.
+Crate `dat`, version `4.7.2`.
 
 - [Overview](https://dat.saro.me/llms/dat-rust/overview.md)
 - [API reference](https://dat.saro.me/llms/dat-rust/api.md)
@@ -123,6 +123,12 @@ vcpkg port `dat`.
 - [API reference](https://dat.saro.me/llms/dat-vcpkg/api.md)
 - [Errors](https://dat.saro.me/llms/dat-vcpkg/errors.md)
 - [Integration checklist](https://dat.saro.me/llms/dat-vcpkg/integration.md)
+
+## Performance measurements
+
+The eight client benchmarks were measured on a Mac mini M6 (12 cores, 32 GB), running macOS 27.2.1 (arm64), on 2026-11-11. Each signature/encryption combination records 10,000 Issue operations and 10,000 Parse operations in each runtime's multi-thread and single-thread modes.
+
+- [Measurement environment, versions, runtimes, and complete timing tables](https://dat.saro.me/llms/benchmarks.md)
 
 ## Validation and release status
 

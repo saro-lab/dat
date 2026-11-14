@@ -25,6 +25,8 @@
       <h2>{{ sharedText.libraryIndex.flowTitle }}</h2>
       <p>{{ sharedText.libraryIndex.flowBody }}</p>
     </template>
+    <h2>{{ t('bench_title') }}</h2>
+    <BenchBars />
   </article>
 </template>
 
@@ -32,9 +34,12 @@
 import { computed } from 'vue'
 import { useData } from 'vitepress'
 import LibraryList from './LibraryList.vue'
+import BenchBars from './BenchBars.vue'
 import { getGuideLocale } from '../src/guideLocales'
+import { useTranslate } from '../src/langs'
 
 const { localeIndex } = useData()
+const { t } = useTranslate()
 const isKorean = computed(() => localeIndex.value === 'ko')
 const isEnglish = computed(() => localeIndex.value === 'en')
 const sharedText = computed(() => getGuideLocale(localeIndex.value))

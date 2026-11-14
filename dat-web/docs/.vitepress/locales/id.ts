@@ -197,7 +197,7 @@ export const id = {
         Pertimbangkan <b>{cert_issue_delay}</b> dan <b>{dat_issue_dur}</b> agar interval tidak terlalu panjang.<br/>
         Sebaliknya, interval yang terlalu pendek terlalu sering membuat sertifikat yang tidak diperlukan dan membuang sumber daya server terhubung yang menyinkronkan serta memprosesnya; pilih interval operasi yang sesuai.`,
     bench_title: 'Performa',
-    bench_note: 'Diukur pada Mac mini M4 model dasar 2024 (10 core) · Grafik hanya menampilkan IV-AES256-GCM',
+    bench_note: 'Diukur pada {machine} · Grafik hanya menampilkan IV-AES256-GCM',
     bench_table: 'Data asli (ms per 10.000 operasi)',
     bench_issue: 'Terbitkan 10.000 DAT',
     bench_parse: 'Parse 10.000 DAT',

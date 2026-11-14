@@ -197,7 +197,7 @@ export const es = {
         Ten en cuenta <b>{cert_issue_delay}</b> y <b>{dat_issue_dur}</b> para que el intervalo no sea demasiado largo.<br/>
         Por el contrario, un intervalo demasiado corto genera demasiados certificados innecesarios y desperdicia recursos en los servidores conectados que deben sincronizarlos y procesarlos; elige un intervalo operativo adecuado.`,
     bench_title: 'Rendimiento',
-    bench_note: 'Medición en un Mac mini M4 básico de 2024 (10 núcleos) · Los gráficos solo muestran IV-AES256-GCM',
+    bench_note: 'Medición en {machine} · Los gráficos solo muestran IV-AES256-GCM',
     bench_table: 'Datos originales (ms por cada 10.000 operaciones)',
     bench_issue: 'Emitir 10.000 DAT',
     bench_parse: 'Analizar 10.000 DAT',

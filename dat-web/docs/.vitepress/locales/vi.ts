@@ -78,7 +78,7 @@ export const vi = {
         Biểu thức Cron để định kỳ tạo chứng chỉ mới.<br/>
         Cần tính đến <b>{cert_issue_delay}</b> và <b>{dat_issue_dur}</b> để chu kỳ không quá dài.<br/>
         Chu kỳ quá ngắn sẽ tạo quá nhiều chứng chỉ và lãng phí tài nguyên của các máy chủ đồng bộ, xử lý chúng; vì vậy cần chọn chu kỳ vận hành phù hợp.`,
-  bench_title: 'Hiệu năng', bench_note: 'Đo trên Mac mini M4 bản cơ sở 2024 (10 lõi) · Biểu đồ chỉ hiển thị IV-AES256-GCM',
+  bench_title: 'Hiệu năng', bench_note: 'Đo trên {machine} · Biểu đồ chỉ hiển thị IV-AES256-GCM',
   bench_table: 'Dữ liệu gốc (ms trên 10.000 thao tác)', bench_issue: 'Phát hành 10.000 DAT',
   bench_parse: 'Phân tích 10.000 DAT', bench_multi: 'Đa luồng', bench_single: 'Đơn luồng',
 }

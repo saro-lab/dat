@@ -1,6 +1,6 @@
 # dat-rust Integration Checklist
 
-This document targets DAT 4.7.1 and later for the `dat` crate. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here. See [main llms.txt](https://dat.saro.me/llms.txt) for the protocol-wide checklist; this file is the Rust-specific translation.
+This document targets DAT 4.7.2 and later for the `dat` crate. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here. See [main llms.txt](https://dat.saro.me/llms.txt) for the protocol-wide checklist; this file is the Rust-specific translation.
 
 ## Role and certificate deployment
 

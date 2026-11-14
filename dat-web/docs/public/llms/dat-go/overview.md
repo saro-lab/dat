@@ -84,3 +84,7 @@ datStr, err := cms.Issue("plain text", "secure text")
 | `IV-AES256-GCM` | 96-bit IV/nonce + AES-256-GCM |
 
 See [api.md](./api.md) for the full `Manager`/`CmsManager` surface, [errors.md](./errors.md) for the Go error type and the full `DAT_*` catalog, and [integration.md](./integration.md) for a Go-specific integration checklist.
+
+## Performance
+
+See the [Mac mini M6 measurements](https://dat.saro.me/llms/benchmarks.md) for this client's measured version, runtime, and complete Issue/Parse timing tables.

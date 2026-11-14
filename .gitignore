@@ -6,7 +6,7 @@
 .DS_Store
 
 /AGENTS.md
-/ailog
+/ai
 
 .claude/settings.local.json
 .idea/

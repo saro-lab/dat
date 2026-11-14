@@ -54,5 +54,5 @@ export const zh = {
         用于定期生成新证书的 Cron 表达式。<br/>
         请考虑设置的 <b>{cert_issue_delay}</b> 和 <b>{dat_issue_dur}</b>，避免间隔过长。<br/>
         反之，间隔过短会过于频繁地生成不必要的证书，并浪费连接服务器同步和处理它们的资源，因此请选择合适的运维间隔。`,
-    bench_title: '性能', bench_note: '在 2024 Mac mini M4 基础型 (10 核) 上实测 · 图表仅显示 IV-AES256-GCM', bench_table: '原始数据 (每 10,000 次操作的 ms)', bench_issue: '签发 10,000 个 DAT', bench_parse: '解析 10,000 个 DAT', bench_multi: '多线程', bench_single: '单线程',
+    bench_title: '性能', bench_note: '在 {machine} 上实测 · 图表仅显示 IV-AES256-GCM', bench_table: '原始数据 (每 10,000 次操作的 ms)', bench_issue: '签发 10,000 个 DAT', bench_parse: '解析 10,000 个 DAT', bench_multi: '多线程', bench_single: '单线程',
 }
