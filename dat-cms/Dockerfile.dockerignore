@@ -1,0 +1,11 @@
+*
+!dat-rust
+dat-rust/*
+!dat-rust/Cargo.toml
+!dat-rust/src
+!dat-cms
+dat-cms/*
+!dat-cms/Cargo.toml
+!dat-cms/Cargo.lock
+!dat-cms/.cargo
+!dat-cms/src

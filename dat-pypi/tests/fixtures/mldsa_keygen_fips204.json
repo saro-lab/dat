@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/usnistgov/ACVP-Server/tree/master/gen-val/json-files/ML-DSA-keyGen-FIPS204",
+  "files": {
+    "prompt.json": "e452891e6849605ece0dedaf0d4cd216cda283abd950d7503921e7b46a3f7953",
+    "expectedResults.json": "2de20e48f07d0e3895b84197917f564504670f17c368a36eae1eed4bc20dbf85"
+  },
+  "cases": [
+    {
+      "algorithm": "ML-DSA-44",
+      "tgId": 1,
+      "tcId": 1,
+      "seed": "0b12fa1c4d28bc2ee27d7973ae400991b26c7d97497b4f4eef66d2d945bdd22b",
+      "publicKeySha256": "a7c7d2055af14cf83f371b775bdc826a1f4c06ff753a141a9e99d15ddf27086b"
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "tgId": 2,
+      "tcId": 26,
+      "seed": "89fa68c4fb91ef4b99881feec9c101b9b58387d20ac49067fcd0948ee63abdf7",
+      "publicKeySha256": "2e1ce7bf4fa9e8fe95222ee73e72656b3fda0c15b5f0fc0f5906f4a20254c9e7"
+    },
+    {
+      "algorithm": "ML-DSA-87",
+      "tgId": 3,
+      "tcId": 51,
+      "seed": "8998d24ac3c5bc14f7a882db264ad148bda19ca0245b5ff3619c23886eaae8e8",
+      "publicKeySha256": "50fd0cb1bdcec5db75098c5acfd140cd0cf09ebae89b761fab699e549b81f8ef"
+    }
+  ]
+}
