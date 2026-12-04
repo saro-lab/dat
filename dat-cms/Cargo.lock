@@ -752,6 +752,8 @@ dependencies = [
 [[package]]
 name = "dat"
 version = "4.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "005b6767961ff5230ea2936f873212a132cb258ff12f70ee3eafd527b545b498"
 dependencies = [
  "aes",
  "aes-gcm",
