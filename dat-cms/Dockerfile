@@ -8,11 +8,9 @@ RUN mkdir -p /runtime/data
 
 WORKDIR /work/dat-cms
 
-COPY dat-rust/Cargo.toml /work/dat-rust/
-COPY dat-rust/src /work/dat-rust/src
-COPY dat-cms/Cargo.toml dat-cms/Cargo.lock ./
-COPY dat-cms/.cargo ./.cargo
-COPY dat-cms/src ./src
+COPY Cargo.toml Cargo.lock ./
+COPY .cargo/config.toml ./.cargo/config.toml
+COPY src ./src
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry,id=global-registry-${TARGETARCH} \
     --mount=type=cache,target=/usr/local/cargo/git,id=global-git-${TARGETARCH} \

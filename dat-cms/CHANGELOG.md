@@ -4,6 +4,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+### Fixed
+
+- Restored Docker and Podman image builds with `dat-cms/` as the build context.
+
 ## [4.8.0] - 2026-12-04
 
 ### Added
@@ -12,7 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ### Changed
 
-- Refreshed Cargo dependencies and the Rust builder image. Build the container with the repository root as its context.
+- Refreshed Cargo dependencies and the Rust builder image. The 4.8.0 Dockerfile used the repository root as its build context.
 
 ### Fixed
 

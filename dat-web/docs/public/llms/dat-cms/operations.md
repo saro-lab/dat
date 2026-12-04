@@ -4,6 +4,16 @@ This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- an
 
 ## Container
 
+Use `dat-cms/` as the build context. Run this command from that directory to build a local Podman manifest for both Linux architectures.
+
+```shell
+podman build --memory=16g --memory-swap=-1 \
+  --platform linux/amd64,linux/arm64 \
+  --manifest docker.io/sarolab/dat-cms:latest .
+```
+
+With Docker, run `docker build -t sarolab/dat-cms:4.8.0 .` from `dat-cms/`, or `docker build -t sarolab/dat-cms:4.8.0 ./dat-cms` from the repository root.
+
 The Dockerfile builds with the pinned `rust:1.100.1-alpine3.24` image (musl static target, `RUSTFLAGS=-C target-feature=+crt-static`) and produces a `scratch` runtime image containing the static `dat-cms` binary, the CA certificate bundle, and an empty `/data` directory owned by UID/GID `10001:10001`.
 
 - Runs as non-root `USER 10001:10001`.
@@ -37,7 +47,7 @@ OpenSSL 4.1.0 negotiated `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLK
 
 A full certificate carries the token signing key and the AES key. An ECDSA or ML-DSA verify-only certificate carries the public verification key and the same AES key, so its recipients can decrypt the token’s secure field. Protect both CMS responses as secrets.
 
-Build the CMS image from the repository root with `docker build -f dat-cms/Dockerfile -t sarolab/dat-cms:4.8.0 .`. Test the protected registration path and both role-specific endpoints on the new instance. A version cursor belongs to its certificate store. When moving a client to a separately initialized store, start a fresh manager and synchronize from the beginning. Keep the original verification material for unexpired tokens. Start issuing under a fresh CID after all verifiers can import the new feed. To roll back, stop issuing ML-DSA and retain its verification keys until outstanding tokens expire.
+Test the protected registration path and both role-specific endpoints on the new instance. A version cursor belongs to its certificate store. When moving a client to a separately initialized store, start a fresh manager and synchronize from the beginning. Keep the original verification material for unexpired tokens. Start issuing under a fresh CID after all verifiers can import the new feed. To roll back, stop issuing ML-DSA and retain its verification keys until outstanding tokens expire.
 
 ## Environment variables
 

@@ -46,6 +46,8 @@ DAT tokens can exceed cookie or HTTP header limits. Test the whole serialized to
 - Rust (`dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-rust/overview.md) · [API](https://dat.saro.me/llms/dat-rust/api.md) · [Errors](https://dat.saro.me/llms/dat-rust/errors.md) · [Integration](https://dat.saro.me/llms/dat-rust/integration.md)
 - C/C++ (`dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-vcpkg/overview.md) · [API](https://dat.saro.me/llms/dat-vcpkg/api.md) · [Errors](https://dat.saro.me/llms/dat-vcpkg/errors.md) · [Integration](https://dat.saro.me/llms/dat-vcpkg/integration.md)
 
+Build the CMS image with `dat-cms/` as the Docker or Podman build context. [Container build commands](https://dat.saro.me/llms/dat-cms/operations.md#container)
+
 CMS containers listen on port 80 regardless of `PORT`. Standalone CMS accepts `PORT` and defaults to 8088. With no `DB_URI`, CMS creates `./data/data.db` and missing SQLite parent directories. Containers provide `/data` owned by UID/GID `10001:10001`.
 
 ## Benchmarks and validation
