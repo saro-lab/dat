@@ -3,10 +3,10 @@ import os
 from enum import Enum
 from typing import Union, Optional, TypeAlias
 
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import ec, mldsa
 from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurve
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature, encode_dss_signature
 from cryptography.hazmat.primitives.hashes import HashAlgorithm
@@ -24,13 +24,21 @@ class DatSignatureAlgorithm(str, Enum):
     ECDSA_P256 = "ECDSA-P256"
     ECDSA_P384 = "ECDSA-P384"
     ECDSA_P521 = "ECDSA-P521"
+    ML_DSA_44 = "ML-DSA-44"
+    ML_DSA_65 = "ML-DSA-65"
+    ML_DSA_87 = "ML-DSA-87"
 
 
 CurveType: TypeAlias = Union[EllipticCurve]
 HashType: TypeAlias = Union[HashAlgorithm]
-ConfigValue: TypeAlias = dict[str, Union[str, CurveType, HashAlgorithm, int]]
+MlPrivateKey: TypeAlias = Union[mldsa.MLDSA44PrivateKey, mldsa.MLDSA65PrivateKey, mldsa.MLDSA87PrivateKey]
+MlPublicKey: TypeAlias = Union[mldsa.MLDSA44PublicKey, mldsa.MLDSA65PublicKey, mldsa.MLDSA87PublicKey]
+ConfigValue: TypeAlias = dict[str, Union[str, CurveType, HashAlgorithm, int, type[MlPrivateKey], type[MlPublicKey]]]
 
 SIGNATURE_CONFIG: dict[str, ConfigValue] = {
+    "ML-DSA-44": {"name": "ML-DSA", "private": mldsa.MLDSA44PrivateKey, "public": mldsa.MLDSA44PublicKey, "publicLen": 1312, "signatureLen": 2420},
+    "ML-DSA-65": {"name": "ML-DSA", "private": mldsa.MLDSA65PrivateKey, "public": mldsa.MLDSA65PublicKey, "publicLen": 1952, "signatureLen": 3309},
+    "ML-DSA-87": {"name": "ML-DSA", "private": mldsa.MLDSA87PrivateKey, "public": mldsa.MLDSA87PublicKey, "publicLen": 2592, "signatureLen": 4627},
     "HMAC-SHA256-MFS": {"name": "HMAC", "hash": hashes.SHA256(), "hmacLen": 32},
     "HMAC-SHA384-MFS": {"name": "HMAC", "hash": hashes.SHA384(), "hmacLen": 48},
     "HMAC-SHA512-MFS": {"name": "HMAC", "hash": hashes.SHA512(), "hmacLen": 64},
@@ -49,8 +57,8 @@ class DatSignature:
     def __init__(
             self,
             algorithm: DatSignatureAlgorithm,
-            signing_key: Optional[Union[ec.EllipticCurvePrivateKey, bytes]],
-            verifying_key: Union[ec.EllipticCurvePublicKey, bytes],
+            signing_key: Optional[Union[ec.EllipticCurvePrivateKey, MlPrivateKey, bytes]],
+            verifying_key: Union[ec.EllipticCurvePublicKey, MlPublicKey, bytes],
             config: ConfigValue
     ):
         if config is None:
@@ -61,12 +69,13 @@ class DatSignature:
         self._config = config
 
         self._is_hmac = config["name"] == "HMAC"
+        self._is_mldsa = config["name"] == "ML-DSA"
         if self._is_hmac:
             self._hmac_verify_proto = HMAC(verifying_key, config["hash"])
             self._hmac_sign_proto = HMAC(signing_key, config["hash"]) if signing_key is not None else None
             self._ecdsa_algorithm = None
             self._raw_len = 0
-        else:
+        elif not self._is_mldsa:
             self._hmac_verify_proto = None
             self._hmac_sign_proto = None
             self._ecdsa_algorithm = ec.ECDSA(config["hash"])
@@ -78,6 +87,12 @@ class DatSignature:
         if isinstance(algorithm, str):
             algorithm = DatSignatureAlgorithm(algorithm)
 
+        if config["name"] == "ML-DSA":
+            try:
+                private_key = config["private"].generate()
+            except UnsupportedAlgorithm as exc:
+                raise DatError(E.SIG_BACKEND, "ML-DSA unavailable in the cryptography backend", exc) from exc
+            return DatSignature(algorithm, private_key, private_key.public_key(), config)
         if config["name"] == "HMAC":
             key = os.urandom(config["hmacLen"])
             return DatSignature(algorithm, key, key, config)
@@ -94,6 +109,18 @@ class DatSignature:
 
         bytes_data = decode_base64_url(base64_str)
 
+        if config["name"] == "ML-DSA":
+            try:
+                if len(bytes_data) == 32:
+                    private_key = config["private"].from_seed_bytes(bytes_data)
+                    return DatSignature(algorithm, private_key, private_key.public_key(), config)
+                if len(bytes_data) == config["publicLen"]:
+                    return DatSignature(algorithm, None, config["public"].from_public_bytes(bytes_data), config)
+            except UnsupportedAlgorithm as exc:
+                raise DatError(E.SIG_BACKEND, "ML-DSA unavailable in the cryptography backend", exc) from exc
+            except ValueError as exc:
+                raise DatError(E.KEY_INVALID, "ML-DSA key rejected", exc) from exc
+            raise DatError(E.KEY_INVALID, "unexpected ML-DSA key size")
         if config["name"] == "HMAC":
             if len(bytes_data) != config["hmacLen"]:
                 raise DatError(E.KEY_INVALID, f"hmac key must be {config['hmacLen']} bytes, got {len(bytes_data)}")
@@ -127,6 +154,10 @@ class DatSignature:
         if verify_only and not self.support_verify_only():
             raise DatError(E.KEY_VERIFY_ONLY_UNSUPPORTED, str(self.algorithm.value))
 
+        if self._is_mldsa:
+            if verify_only or self.signing_key is None:
+                return encode_base64_url_str(self.verifying_key.public_bytes_raw())
+            return encode_base64_url_str(self.signing_key.private_bytes_raw())
         if self._is_hmac:
             return encode_base64_url_str(self.verifying_key)
         else:
@@ -156,6 +187,11 @@ class DatSignature:
         if not body:
             raise DatError(E.CONFIG_ARGUMENT_INVALID, "body to sign is empty")
 
+        if self._is_mldsa:
+            try:
+                return self.signing_key.sign(body)
+            except Exception as exc:
+                raise DatError(E.SIG_BACKEND, "ML-DSA signing failed", exc) from exc
         if self._is_hmac:
             h = self._hmac_sign_proto.copy()
             h.update(body)
@@ -172,6 +208,16 @@ class DatSignature:
 
         sig_bytes = decode_base64_url(signature) if isinstance(signature, str) else signature
 
+        if self._is_mldsa:
+            if len(sig_bytes) != self._config["signatureLen"]:
+                raise DatError(E.SIG_MALFORMED, "unexpected ML-DSA signature size")
+            try:
+                self.verifying_key.verify(sig_bytes, body)
+                return True
+            except InvalidSignature:
+                return False
+            except Exception as exc:
+                raise DatError(E.SIG_BACKEND, "ML-DSA verification failed", exc) from exc
         if self._is_hmac:
             try:
                 h = self._hmac_verify_proto.copy()

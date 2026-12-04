@@ -44,8 +44,11 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 | `ECDSA-P256` | ECDSA P-256 | समर्थित |
 | `ECDSA-P384` | ECDSA P-384 | समर्थित |
 | `ECDSA-P521` | ECDSA P-521 | समर्थित |
+| `ML-DSA-44` | FIPS 204 | समर्थित |
+| `ML-DSA-65` | FIPS 204 | समर्थित |
+| `ML-DSA-87` | FIPS 204 | समर्थित |
 
-HMAC एक ही कुंजी से हस्ताक्षर और सत्यापन करता है, इसलिए वह कुंजी सत्यापन सर्वर को देने से जारी करने का अधिकार भी मिल जाता है। जहाँ issuance authority अलग रखनी हो वहाँ ECDSA और verify-only प्रमाणपत्र उपयोग करें।
+HMAC एक ही कुंजी से हस्ताक्षर और सत्यापन करता है, इसलिए वह कुंजी सत्यापन सर्वर को देने से जारी करने का अधिकार भी मिल जाता है। जहाँ issuance authority अलग रखनी हो वहाँ ECDSA/ML-DSA और verify-only प्रमाणपत्र उपयोग करें।
 
 ## Encryption algorithms
 
@@ -58,7 +61,21 @@ Algorithm names wire contract का हिस्सा हैं। उन्�
 
 ## पूर्ण और verify-only प्रमाणपत्र
 
-पूर्ण ECDSA प्रमाणपत्र में हस्ताक्षर के लिए आवश्यक private key होती है। verify-only प्रमाणपत्र में केवल ECDSA public key रहती है, लेकिन `secure` decrypt करने वाली AES key भी रखी जाती है। इसलिए verify-only सेवा DAT सत्यापित और decrypt कर सकती है, पर नए DAT जारी नहीं कर सकती।
+पूर्ण ECDSA/ML-DSA प्रमाणपत्र में हस्ताक्षर के लिए आवश्यक private key होती है। verify-only प्रमाणपत्र में केवल ECDSA/ML-DSA public key रहती है, लेकिन `secure` decrypt करने वाली AES key भी रखी जाती है। इसलिए verify-only सेवा DAT सत्यापित और decrypt कर सकती है, पर नए DAT जारी नहीं कर सकती।
+
+## क्वांटम-प्रतिरोधी हस्ताक्षर {#ml-dsa}
+
+जारी करने वाला प्रमाणपत्र 32 बाइट का गुप्त सीड रखता है। केवल सत्यापन वाला प्रमाणपत्र सार्वजनिक कुंजी रखता है। दोनों में `secure` को डिक्रिप्ट करने की AES कुंजी होती है। शुद्ध ML-DSA खाली कॉन्टेक्स्ट के साथ पहले चार फ़ील्ड के मूल ASCII बाइट पर हस्ताक्षर करता है।
+
+| ML-DSA | सार्वजनिक कुंजी (बाइट) | हस्ताक्षर (बाइट) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+2 दिसंबर 2026 को ONCD, NSA और CISA ने बताया कि AI शोध के नए निष्कर्ष कुछ प्रचलित क्रिप्टोग्राफ़िक प्रणालियों को प्रभावित करते हैं। उन्होंने इसे तत्काल और व्यापक ख़तरा नहीं माना और RSA-2048 कुंजी की सफल पुनर्प्राप्ति की घोषणा नहीं की। DAT टोकन पर ML-DSA से हस्ताक्षर करता है और `secure` को AES-GCM से एन्क्रिप्ट करता है। CMS प्रमाणपत्रों के परिवहन का कुंजी विनिमय TLS एंडपॉइंट पर सेट करें। [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

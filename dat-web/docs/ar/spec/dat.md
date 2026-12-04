@@ -63,6 +63,19 @@ expire.cid.plain.secure.signature
 
 لا يحدّد DAT مخزن المستخدمين أو طريقة تسجيل الدخول أو نموذج الصلاحيات أو ترويسة نقل الرمز أو قائمة الإبطال. يقرر التطبيق الطلبات التي يسمح بها بناءً على payload الذي تم التحقق منه.
 
+## التوقيعات المقاومة للحوسبة الكمّية {#ml-dsa}
+
+يشغل حقل التوقيع وحده 3227 أو 4412 أو 6170 محرف ASCII عند استخدام ML-DSA-44 أو -65 أو -87 على الترتيب. اختبر الرمز كاملًا وفق حدود ملفات تعريف الارتباط وترويسات HTTP في المتصفح والوكيل والخادم.
+
+[التوقيعات المقاومة للحوسبة الكمّية](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

@@ -95,4 +95,6 @@ DAT 是一种由多个服务按同一规范签发和验证的访问令牌。令�
 
 </div>
 
+在演示中选择 ML-DSA 和 AES，生成完整证书并签发令牌。将同一证书导出为仅验证证书，即可验证并解密令牌。 [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

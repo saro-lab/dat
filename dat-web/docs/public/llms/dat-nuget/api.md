@@ -1,6 +1,6 @@
 # saro-dat (C# / .NET) — API Reference
 
-This document targets DAT 4.7.2 and later; any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. Source-verified against `Saro.Dat/*.cs`. All types live in namespace `Saro.Dat`.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `Saro.Dat/*.cs`. All types live in namespace `Saro.Dat`.
 
 ## `DatManager`
 

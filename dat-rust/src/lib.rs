@@ -10,4 +10,5 @@ pub mod payload;
 pub mod signature;
 pub(crate) mod signature_ecdsa;
 pub(crate) mod signature_hmac;
+pub(crate) mod signature_mldsa;
 pub mod util;

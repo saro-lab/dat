@@ -1,6 +1,6 @@
 # Certificates
 
-A DAT certificate expresses the time ranges, algorithms, and keys required to issue and verify tokens as a single string.
+A DAT certificate contains issuance times, TTL, algorithms, and keys.
 
 <WireFormat
   hint="A certificate also consists of dot-separated ASCII fields in a fixed order."
@@ -24,15 +24,15 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 
 <CertTimeline />
 
-- A certificate can issue DATs from `start` through `start + duration`, including both endpoints.
-- An issued DAT is valid for `ttl` from its issuance time.
-- The certificate is required for verification through `start + duration + ttl`. It remains verifiable at that exact time.
+- Issuance: `start <= now <= start + duration`.
+- Token expiration: issuance time + `ttl`.
+- Certificate verification: `now <= start + duration + ttl`.
 
-Deleting a certificate as soon as its issuance period ends makes it impossible to verify DATs that have already been issued. Managers and CMS treat issuability and verifiability separately.
+Keep certificates until their tokens expire.
 
 ## Certificate IDs and key rotation
 
-The `cid` is the public contract identifying a key and its time ranges. Never overwrite an existing `cid` with different keys. To rotate keys, create a new certificate with a new `cid`. Services synchronize the new certificate in advance and remove the old one only after every DAT it issued has expired.
+A `cid` binds keys and time ranges. Rotate with a new `cid`, synchronize it early, and retain the old certificate until its tokens expire.
 
 ## Signature algorithms
 
@@ -44,8 +44,11 @@ The `cid` is the public contract identifying a key and its time ranges. Never ov
 | `ECDSA-P256` | ECDSA P-256 | Supported |
 | `ECDSA-P384` | ECDSA P-384 | Supported |
 | `ECDSA-P521` | ECDSA P-521 | Supported |
+| `ML-DSA-44` | FIPS 204 | Supported |
+| `ML-DSA-65` | FIPS 204 | Supported |
+| `ML-DSA-87` | FIPS 204 | Supported |
 
-HMAC signs and verifies with the same key, so giving that key to a verifying server also grants issuance authority. Use ECDSA and verify-only certificates in environments where issuance authority must be separated.
+HMAC shares one key for signing and verification. Use ECDSA/ML-DSA to separate those privileges.
 
 ## Encryption algorithms
 
@@ -58,7 +61,21 @@ Algorithm names are part of the wire contract. Do not replace them with JWT alia
 
 ## Full and verify-only certificates
 
-A full ECDSA certificate includes the private key required for signing. A verify-only certificate retains only the ECDSA public key, but keeps the AES key required to decrypt `secure`. A verify-only service can therefore verify and decrypt DATs, but cannot issue new ones.
+Full ECDSA/ML-DSA certificates include the signing key. Verify-only certificates retain the ECDSA/ML-DSA public key and AES key for verification and decryption.
+
+## Post-quantum signatures {#ml-dsa}
+
+An issuer certificate stores a 32-byte secret seed. A verify-only certificate stores the public key. Both carry the AES key that decrypts `secure`. Pure ML-DSA signs the original ASCII bytes of the first four fields with an empty context.
+
+| ML-DSA | Public key (bytes) | Signature (bytes) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+On 2 December 2026, ONCD, NSA and CISA reported that recent AI findings affect some cryptography in use. They did not assess the findings as an immediate and widespread threat and did not announce a demonstrated RSA-2048 key recovery. DAT uses ML-DSA for token signatures and AES-GCM for `secure`. Configure key exchange for CMS certificate transport at the TLS endpoints. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

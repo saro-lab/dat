@@ -6,6 +6,7 @@
 
 #include "dat_util.h"
 #include "../include/dat/dat.h"
+#include "signature_provider.h"
 
 static void rand_string(char* buf, size_t len) {
     static const char CHARS[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -93,6 +94,7 @@ int main(void) {
 
     for (size_t sa = 0; sa < DAT_SIGNATURE_ALG_COUNT; sa++) {
         dat_signature_alg_t sig_alg = DAT_SIGNATURE_ALG_LIST[sa];
+        if (!test_provider_supports(sig_alg)) continue;
         for (size_t ca = 0; ca < DAT_CRYPTO_ALG_COUNT; ca++) {
             dat_crypto_alg_t crypto_alg = DAT_CRYPTO_ALG_LIST[ca];
             for (uint64_t i = 1; i < 20; i++) {

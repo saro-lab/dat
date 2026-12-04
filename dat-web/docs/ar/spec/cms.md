@@ -55,6 +55,18 @@ DAT CMS خدمة اختيارية تنشئ الشهادات وتحفظها وت�
 
 يشرح [دليل خدمة DAT CMS](../svc/docker-saro-lab-dat-cms) النشر وقاعدة البيانات ورموز الوصول وإعدادات التشغيل.
 
+## التوقيعات المقاومة للحوسبة الكمّية {#ml-dsa}
+
+حدّث خدمات التحقق قبل الإصدار باستخدام `cid` جديد. ما دام هناك عملاء بالإصدار 4.7 فاستخدم مثيل CMS ومخزنًا منفصلين. قد يرفض العميل القديم دفعة الشهادات كاملة عند مصادفة خوارزمية واحدة مجهولة. اضبط التبادل الهجين لمفاتيح TLS بشكل مستقل عند كل نقطة إنهاء TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

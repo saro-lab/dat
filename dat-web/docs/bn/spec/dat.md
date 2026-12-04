@@ -63,6 +63,19 @@ expire.cid.plain.secure.signature
 
 DAT user store, login method, authorization model, token transport header বা revocation list নির্ধারণ করে না। কোন অনুরোধ যাচাই করা payload ব্যবহার করবে তা অ্যাপ্লিকেশন ঠিক করে।
 
+## কোয়ান্টাম-প্রতিরোধী স্বাক্ষর {#ml-dsa}
+
+ML-DSA-44, -65 ও -87-এর স্বাক্ষর ক্ষেত্রেই যথাক্রমে ৩২২৭, ৪৪১২ ও ৬১৭০টি ASCII অক্ষর থাকে। সম্পূর্ণ টোকেন দিয়ে ব্রাউজার, প্রক্সি ও সার্ভারের কুকি এবং HTTP হেডারের সীমা পরীক্ষা করুন।
+
+[কোয়ান্টাম-প্রতিরোধী স্বাক্ষর](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

@@ -55,6 +55,18 @@ Khi kho dữ liệu tạm thời gặp sự cố, máy chủ có thể cung cấ
 
 Việc triển khai, cơ sở dữ liệu, token truy cập và cấu hình chạy được mô tả trong [hướng dẫn dịch vụ DAT CMS](../svc/docker-saro-lab-dat-cms).
 
+## Chữ ký hậu lượng tử {#ml-dsa}
+
+Cập nhật các dịch vụ xác minh trước khi cấp token bằng `cid` mới. Khi còn ứng dụng khách phiên bản 4.7, hãy dùng một bản CMS và kho lưu trữ riêng. Một thuật toán lạ có thể khiến ứng dụng khách cũ từ chối cả lô chứng thư. Cấu hình trao đổi khóa TLS lai riêng tại từng điểm kết thúc TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

@@ -98,4 +98,6 @@ DAT CMS es opcional; en entornos que distribuyen los certificados directamente, 
 
 </div>
 
+En la demostración, selecciona ML-DSA y AES, genera un certificado completo y emite un token. Exporta el mismo certificado en modo de verificación para verificar y descifrar el token. [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

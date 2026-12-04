@@ -63,6 +63,19 @@ API parsing yang tidak memverifikasi tanda tangan hanya digunakan untuk pengamat
 
 DAT tidak menetapkan penyimpanan pengguna, metode login, model otorisasi, header pengiriman token, atau daftar pencabutan. Aplikasi menentukan permintaan mana yang diizinkan berdasarkan payload yang sudah diverifikasi.
 
+## Tanda tangan pascakuantum {#ml-dsa}
+
+Kolom tanda tangan ML-DSA-44, -65, dan -87 masing-masing memuat 3.227, 4.412, dan 6.170 karakter ASCII. Uji token lengkap terhadap batas ukuran kuki dan header HTTP pada peramban, proksi, dan server.
+
+[Tanda tangan pascakuantum](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

@@ -5,7 +5,7 @@ export const zhGuideLocale: SharedGuideLocale = {
     title: '库',
     intro: '为应用所用语言选择 DAT 客户端。所有客户端均使用同一 DAT 和证书规范，并提供本地证书管理与 DAT CMS 同步。',
     criteriaTitle: '如何选择',
-    criteriaBody: '签发 DAT 的服务必须能使用完整证书。仅验证和解密的服务应使用 ECDSA 仅验证证书和 CMS 仅验证角色。',
+    criteriaBody: '签发 DAT 的服务必须能使用完整证书。仅验证和解密的服务应使用 ECDSA/ML-DSA 仅验证证书和 CMS 仅验证角色。',
     flowTitle: '指南结构',
     flowBody: '每份库指南都介绍安装、最简签发与验证流程、DAT CMS 连接、同步策略、关闭和错误处理。',
   },

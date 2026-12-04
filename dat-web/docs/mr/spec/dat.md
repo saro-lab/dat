@@ -63,6 +63,19 @@ expire.cid.plain.secure.signature
 
 DAT वापरकर्ता संग्रह, लॉगिन पद्धत, अधिकार मॉडेल, टोकन हस्तांतरण हेडर किंवा revocation list ठरवत नाही. पडताळलेला payload कोणत्या विनंतीला परवानगी देईल हे अॅप्लिकेशन ठरवते.
 
+## क्वांटम-प्रतिरोधक स्वाक्षऱ्या {#ml-dsa}
+
+ML-DSA-44, -65 आणि -87 यांच्या स्वाक्षरीच्या फील्डमध्ये अनुक्रमे ३२२७, ४४१२ आणि ६१७० ASCII अक्षरे असतात. पूर्ण टोकन वापरून ब्राउझर, प्रॉक्सी आणि सर्व्हरवरील कुकी व HTTP हेडरच्या मर्यादा तपासा.
+
+[क्वांटम-प्रतिरोधक स्वाक्षऱ्या](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

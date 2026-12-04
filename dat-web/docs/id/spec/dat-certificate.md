@@ -44,8 +44,11 @@ Jika sertifikat langsung dihapus ketika periode penerbitan berakhir, DAT yang su
 | `ECDSA-P256` | ECDSA P-256 | Didukung |
 | `ECDSA-P384` | ECDSA P-384 | Didukung |
 | `ECDSA-P521` | ECDSA P-521 | Didukung |
+| `ML-DSA-44` | FIPS 204 | Didukung |
+| `ML-DSA-65` | FIPS 204 | Didukung |
+| `ML-DSA-87` | FIPS 204 | Didukung |
 
-HMAC menggunakan kunci yang sama untuk menandatangani dan memverifikasi. Karena itu, memberikan kunci kepada server pemverifikasi juga memungkinkannya menerbitkan. Pada lingkungan yang harus memisahkan kewenangan penerbitan, gunakan ECDSA dan sertifikat khusus verifikasi.
+HMAC menggunakan kunci yang sama untuk menandatangani dan memverifikasi. Karena itu, memberikan kunci kepada server pemverifikasi juga memungkinkannya menerbitkan. Pada lingkungan yang harus memisahkan kewenangan penerbitan, gunakan ECDSA/ML-DSA dan sertifikat khusus verifikasi.
 
 ## Algoritme enkripsi
 
@@ -58,7 +61,21 @@ Nama algoritme merupakan bagian dari kontrak wire. Jangan menggantinya dengan al
 
 ## Sertifikat lengkap dan sertifikat khusus verifikasi
 
-Sertifikat ECDSA lengkap memuat kunci privat yang diperlukan untuk menandatangani. Sertifikat khusus verifikasi hanya menyimpan kunci publik ECDSA, tetapi tetap menyimpan kunci AES yang diperlukan untuk mendekripsi `secure`. Karena itu, layanan khusus verifikasi dapat memeriksa dan mendekripsi DAT, tetapi tidak dapat menerbitkan DAT baru.
+Sertifikat ECDSA/ML-DSA lengkap memuat kunci privat yang diperlukan untuk menandatangani. Sertifikat khusus verifikasi hanya menyimpan kunci publik ECDSA/ML-DSA, tetapi tetap menyimpan kunci AES yang diperlukan untuk mendekripsi `secure`. Karena itu, layanan khusus verifikasi dapat memeriksa dan mendekripsi DAT, tetapi tidak dapat menerbitkan DAT baru.
+
+## Tanda tangan pascakuantum {#ml-dsa}
+
+Sertifikat penerbit menyimpan seed rahasia 32 byte, sedangkan sertifikat khusus verifikasi menyimpan kunci publik. Keduanya memuat kunci AES untuk mendekripsi `secure`. ML-DSA murni menandatangani byte ASCII asli dari empat kolom pertama dengan konteks kosong.
+
+| ML-DSA | Kunci publik (byte) | Tanda tangan (byte) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+Pada 2 Desember 2026, ONCD, NSA, dan CISA melaporkan bahwa temuan AI baru berdampak pada sebagian sistem kriptografi yang digunakan. Mereka tidak menilainya sebagai ancaman langsung dan meluas atau mengumumkan bukti pemulihan kunci RSA-2048. DAT menandatangani token dengan ML-DSA dan mengenkripsi `secure` dengan AES-GCM. Atur pertukaran kunci untuk pengiriman sertifikat CMS di titik akhir TLS. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

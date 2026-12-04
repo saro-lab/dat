@@ -5,7 +5,7 @@ export const jaGuideLocale: SharedGuideLocale = {
     title: 'ライブラリ',
     intro: 'アプリケーションの言語に合わせて DAT クライアントを選びます。すべてのクライアントは同じ DAT と証明書の仕様を使い、ローカルの証明書管理と DAT CMS 同期を提供します。',
     criteriaTitle: '選び方',
-    criteriaBody: 'DAT を発行するサービスは完全な証明書を使用できる必要があります。検証と復号のみを行うサービスは、ECDSA 検証専用証明書と CMS の検証専用ロールを使用してください。',
+    criteriaBody: 'DAT を発行するサービスは完全な証明書を使用できる必要があります。検証と復号のみを行うサービスは、ECDSA/ML-DSA 検証専用証明書と CMS の検証専用ロールを使用してください。',
     flowTitle: 'ガイドの構成',
     flowBody: '各ライブラリガイドでは、インストール、最も簡単な発行と検証のフロー、DAT CMS 接続、同期ポリシー、終了、エラー処理を説明します。',
   },

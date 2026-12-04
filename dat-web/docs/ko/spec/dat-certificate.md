@@ -44,8 +44,11 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 | `ECDSA-P256` | ECDSA P-256 | 지원 |
 | `ECDSA-P384` | ECDSA P-384 | 지원 |
 | `ECDSA-P521` | ECDSA P-521 | 지원 |
+| `ML-DSA-44` | FIPS 204 | 지원 |
+| `ML-DSA-65` | FIPS 204 | 지원 |
+| `ML-DSA-87` | FIPS 204 | 지원 |
 
-HMAC은 같은 키로 서명과 검증을 하므로 검증 서버에 키를 주면 발급도 가능합니다. 발급 권한을 분리해야 하는 환경에서는 ECDSA와 검증 전용 인증서를 사용합니다.
+HMAC은 같은 키로 서명과 검증을 하므로 검증 서버에 키를 주면 발급도 가능합니다. 발급 권한을 분리해야 하는 환경에서는 ECDSA 또는 ML-DSA 검증 전용 인증서를 사용합니다.
 
 ## 암호 알고리즘
 
@@ -58,7 +61,21 @@ HMAC은 같은 키로 서명과 검증을 하므로 검증 서버에 키를 주�
 
 ## 전체 인증서와 검증 전용 인증서
 
-전체 ECDSA 인증서에는 서명에 필요한 개인 키가 포함됩니다. 검증 전용 인증서는 ECDSA 공개 키만 남기지만 `secure` 복호화에 필요한 AES 키는 유지합니다. 따라서 검증 전용 서비스는 DAT를 확인하고 복호화할 수 있지만 새 DAT를 발급할 수 없습니다.
+전체 ECDSA/ML-DSA 인증서에는 서명에 필요한 개인 키가 포함됩니다. 검증 전용 인증서는 ECDSA/ML-DSA 공개 키만 남기지만 `secure` 복호화에 필요한 AES 키는 유지합니다. 따라서 검증 전용 서비스는 DAT를 확인하고 복호화할 수 있지만 새 DAT를 발급할 수 없습니다.
+
+## 양자내성 서명 {#ml-dsa}
+
+발급용 인증서는 32바이트 비밀 시드를, 검증 전용 인증서는 공개키를 저장합니다. 두 인증서 모두 `secure`를 복호화할 AES 키를 포함합니다. 서명 대상은 앞의 네 필드에 해당하는 원래 ASCII 바이트이며, 빈 컨텍스트의 순수 ML-DSA를 사용합니다.
+
+| ML-DSA | 공개키(바이트) | 서명(바이트) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+2026년 12월 2일 미국 ONCD·NSA·CISA는 AI 연구가 현재 사용 중인 일부 암호에 영향을 준다고 밝혔습니다. 공동성명은 광범위하고 즉각적인 위협으로 평가하지 않았으며 RSA-2048 키 복구를 입증하지 않았습니다. DAT에서는 ML-DSA가 토큰에 서명하고 AES-GCM이 `secure`를 암호화합니다. CMS 인증서 전송의 키 교환은 TLS 종단에서 설정합니다. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

@@ -11,6 +11,10 @@ export const ja = {
     menu_libs: 'ライブラリ', menu_libs_index: 'すべてのライブラリ',
     libs_intro: '同じバイナリプロトコル上に構築された複数言語向けの公式クライアントです。言語を選択すると、インストールコマンド、基本例、証明書設定を確認できます。',
     menu_svc: 'サービス', menu_svc_cms: 'DAT CMS', menu_tool: 'ツール', menu_tool_bytes: 'バイト変換', menu_tool_time: 'Unix 時間変換', menu_projects: 'プロジェクト',
+    menu_nabi_family: 'ナビファミリー',
+    nabi_view_name: 'ナビビュー',
+    nabi_player_name: 'ナビプレイヤー',
+    nabi_screen_name: 'ナビスクリーン',
     external_link: '新しいタブで開きます', nav_prev: '前のページ', nav_next: '次のページ',
 
     platform_support: '対応プラットフォーム', download: 'ダウンロード', example: '例', manual_code: '手動実装', repository: 'リポジトリ', structure: '構造',
@@ -21,7 +25,7 @@ export const ja = {
     gen: '生成', gen_count: '生成数', cert: 'DAT 証明書', cert_cron: 'DAT 証明書生成スケジュール (Cron)', cert_exp: '証明書の有効期限',
     cert_issue_delay: '証明書の発行遅延', dat_issue_start: 'DAT 発行開始時刻', dat_issue_dur: 'DAT 発行期間', dat_ttl: 'DAT TTL (寿命)', gen_certs: 'DAT 証明書を生成',
     sig: '署名', alg: 'アルゴリズム', sig_alg: '署名アルゴリズム', sig_key: '署名鍵', crypto: '暗号化', crypto_alg: '暗号化アルゴリズム', crypto_key: '暗号化鍵',
-    export_key_pair: '鍵ペア (private, public) をエクスポート', export_verify_only: '検証鍵 (public) をエクスポート', import_certs: 'DAT 証明書をインポート', mgr_certs: 'DAT 証明書を管理',
+    export_key_pair: "発行用証明書をエクスポート", export_verify_only: "検証専用証明書をエクスポート", import_certs: 'DAT 証明書をインポート', mgr_certs: 'DAT 証明書を管理',
     issue_dat: 'DAT を発行', parse_dat: 'DAT を解析', paste_cert: 'DAT 証明書を貼り付け', paste_dat: 'DAT を貼り付け',
     expired: '失効', issue_over: '発行終了', not_issue_yet: 'まだ発行不可', verify_only: '検証専用',
 

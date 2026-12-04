@@ -63,6 +63,19 @@ expire.cid.plain.secure.signature
 
 DAT는 사용자 저장소, 로그인 방법, 권한 모델, 토큰 전달 헤더와 폐기 목록을 정하지 않습니다. 검증된 payload를 어떤 요청에 허용할지는 애플리케이션이 결정합니다.
 
+## 양자내성 서명 {#ml-dsa}
+
+ML-DSA-44, -65, -87의 서명 필드만 각각 3,227자, 4,412자, 6,170자입니다. 쿠키나 HTTP 헤더로 보내기 전에 실제 토큰 전체가 브라우저·프록시·서버의 한도를 통과하는지 확인하세요.
+
+[양자내성 서명](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

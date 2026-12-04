@@ -9,7 +9,10 @@ enum class DatSignatureAlgorithm(val text: String) {
     HMAC_SHA512_MFS("HMAC-SHA512-MFS"),
     ECDSA_P256("ECDSA-P256"),
     ECDSA_P384("ECDSA-P384"),
-    ECDSA_P521("ECDSA-P521");
+    ECDSA_P521("ECDSA-P521"),
+    ML_DSA_44("ML-DSA-44"),
+    ML_DSA_65("ML-DSA-65"),
+    ML_DSA_87("ML-DSA-87");
 
     override fun toString(): String {
         return text

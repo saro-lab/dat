@@ -98,4 +98,6 @@ DAT CMS isteğe bağlıdır; sertifikaların doğrudan dağıtıldığı ortamla
 
 </div>
 
+Demoda ML-DSA ve AES seçin, tam sertifika oluşturun ve bir belirteç düzenleyin. Belirteci doğrulamak ve şifresini çözmek için aynı sertifikayı yalnızca doğrulama modunda dışa aktarın. [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

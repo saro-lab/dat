@@ -4,8 +4,6 @@ DAT lässt sich leichter einführen, wenn Sie der AI Ihr aktuelles Projekt und d
 
 ## Einfache Implementierung
 
-Verwenden Sie diese Anfrage, wenn Sie schnell eine Grundstruktur erstellen möchten.
-
 ```text
 Ich verwende Kotlin und Spring Boot.
 Füge DAT-Authentifizierung zu Spring Security hinzu.
@@ -27,8 +25,6 @@ an die vorhandene Projektstruktur und den bestehenden Codestil an.
 ```
 
 ## Detaillierte Implementierung
-
-Verwenden Sie diese Anfrage, wenn Authentifizierung und Fehlerbehandlung genau festgelegt werden sollen.
 
 ```text
 Dieses Projekt verwendet Kotlin, Spring Boot und Spring Security.

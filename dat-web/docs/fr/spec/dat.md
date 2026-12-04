@@ -63,6 +63,19 @@ Une API d’analyse qui ne vérifie pas la signature sert uniquement à l’obse
 
 DAT ne définit ni le magasin d’utilisateurs, ni la méthode de connexion, ni le modèle d’autorisation, ni l’en-tête de transport du jeton, ni la liste de révocation. L’application décide quelles requêtes peuvent utiliser un payload vérifié.
 
+## Signatures post-quantiques {#ml-dsa}
+
+Le champ de signature de ML-DSA-44, -65 et -87 occupe respectivement 3 227, 4 412 et 6 170 caractères ASCII. Testez le jeton entier avec les limites de taille des cookies et des en-têtes HTTP du navigateur, du proxy et du serveur.
+
+[Signatures post-quantiques](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

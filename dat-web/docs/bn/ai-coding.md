@@ -4,8 +4,6 @@
 
 ## সহজ বাস্তবায়ন
 
-দ্রুত মৌলিক কাঠামো তৈরি করতে এই prompt ব্যবহার করুন।
-
 ```text
 আমি Kotlin ও Spring Boot ব্যবহার করছি।
 Spring Security-তে DAT authentication যোগ করুন।
@@ -27,8 +25,6 @@ official Java/Kotlin DAT library ব্যবহার করুন,
 ```
 
 ## বিস্তারিত বাস্তবায়ন
-
-authentication flow ও error handling নির্ভুলভাবে নির্ধারণ করতে এই prompt ব্যবহার করুন।
 
 ```text
 এই project Kotlin, Spring Boot ও Spring Security ব্যবহার করে।

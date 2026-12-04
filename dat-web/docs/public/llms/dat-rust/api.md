@@ -1,6 +1,6 @@
 # dat-rust API Reference
 
-This document targets DAT 4.7.2 and later. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here. Source-verified against `dat-rust/src/{manager,cms_manager,certificate,payload,dat,error}.rs`. Module paths below assume `use dat::...`.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-rust/src/{manager,cms_manager,certificate,payload,dat,error}.rs`. Module paths below assume `use dat::...`.
 
 ## `DatManager` (`dat::manager::DatManager`)
 
@@ -36,7 +36,7 @@ In-process certificate store. Not networked; `DatCmsManager` wraps one of these.
 | `generate` | `fn generate(cid: u64, start: u64, duration: u64, ttl: u64, sig_alg: DatSignatureAlgorithm, crypto_alg: DatCryptoAlgorithm) -> Result<Self, DatError>` | Generates fresh signing/AES key material for local/dev use |
 | `from` | `fn from(cid, start, duration, ttl, signature: DatSignature, crypto: DatCrypto) -> Result<Self, DatError>` | Builds a certificate from already-constructed key objects |
 | `FromStr` | `fn from_str(format: &str) -> Result<Self, DatError>` | Parses the 8-field certificate wire text |
-| `export` | `fn export(&self, verify_only: bool) -> Result<String, DatError>` | `verify_only=true` emits an HMAC error (`DAT_KEY_VERIFY_ONLY_UNSUPPORTED`) or an ECDSA public-key-only certificate |
+| `export` | `fn export(&self, verify_only: bool) -> Result<String, DatError>` | `verify_only=true` emits an HMAC error (`DAT_KEY_VERIFY_ONLY_UNSUPPORTED`) or an ECDSA or ML-DSA public-key-only certificate |
 | `expired()` / `issuable()` / `signable()` / `support_verify_only()` | `bool` | `issuable()` requires `signable()` and `start <= now <= end` |
 | `signature_algorithm()` / `crypto_algorithm()` | `DatSignatureAlgorithm` / `DatCryptoAlgorithm` | |
 | `try_clone()` | `Result<Self, DatError>` | Deep-clones key material |

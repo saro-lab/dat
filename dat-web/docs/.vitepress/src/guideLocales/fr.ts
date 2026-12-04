@@ -5,7 +5,7 @@ export const frGuideLocale: SharedGuideLocale = {
     title: 'Bibliothèques',
     intro: 'Sélectionnez le client DAT correspondant au langage de votre application. Tous les clients utilisent les mêmes spécifications DAT et de certificat, et proposent la gestion locale des certificats ainsi que la synchronisation avec DAT CMS.',
     criteriaTitle: 'Comment choisir',
-    criteriaBody: 'Un service qui émet des DAT doit pouvoir utiliser des certificats complets. Un service qui se limite à vérifier et déchiffrer doit utiliser des certificats ECDSA verify-only et le rôle verify-only du CMS.',
+    criteriaBody: 'Un service qui émet des DAT doit pouvoir utiliser des certificats complets. Un service qui se limite à vérifier et déchiffrer doit utiliser des certificats ECDSA/ML-DSA verify-only et le rôle verify-only du CMS.',
     flowTitle: 'Structure du guide',
     flowBody: 'Chaque guide de bibliothèque présente l’installation, le flux d’émission et de vérification le plus simple, la connexion à DAT CMS, la politique de synchronisation, l’arrêt et la gestion des erreurs.',
   },

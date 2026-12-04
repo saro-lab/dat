@@ -1,6 +1,6 @@
 # dat-maven Overview
 
-This document targets DAT 4.7.2 and later for the JVM (Java/Kotlin) DAT client. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible.
+This document targets DAT 4.8.0 and later for the JVM (Java/Kotlin) DAT client. All 4.8.x releases are fully wire- and API-compatible.
 
 `dat-maven` implements the DAT wire protocol and DAT CMS v1 client contract described at [https://dat.saro.me/llms.txt](https://dat.saro.me/llms.txt). Read that document first for the non-negotiable protocol rules; this document and its siblings (`api.md`, `errors.md`, `integration.md`) cover only JVM-specific mechanics.
 
@@ -9,12 +9,12 @@ This document targets DAT 4.7.2 and later for the JVM (Java/Kotlin) DAT client. 
 - Group: `me.saro`
 - Artifact: `dat`
 - Requires JVM 17 (`sourceCompatibility`/`targetCompatibility` = 17, Kotlin `jvmTarget` = 17).
-- Runtime dependencies: `org.bouncycastle:bcprov-jdk18on` (signature/crypto backend), `org.slf4j:slf4j-api` (logging facade — bring an SLF4J binding).
+- Runtime dependencies: `org.bouncycastle:bcprov-jdk18on:1.87` (signature/crypto backend), `org.slf4j:slf4j-api:2.0.20` (logging facade — bring an SLF4J binding).
 
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("me.saro:dat:4.7.2")
+    implementation("me.saro:dat:4.8.0")
 }
 ```
 
@@ -23,7 +23,7 @@ dependencies {
 <dependency>
   <groupId>me.saro</groupId>
   <artifactId>dat</artifactId>
-  <version>4.7.2</version>
+  <version>4.8.0</version>
 </dependency>
 ```
 
@@ -56,4 +56,8 @@ The CMS-backed manager (recommended when certificates are distributed by DAT CMS
 
 ## Performance
 
-See the [Mac mini M6 measurements](https://dat.saro.me/llms/benchmarks.md) for this client's measured version, runtime, and complete Issue/Parse timing tables.
+[Benchmark results](https://dat.saro.me/llms/benchmarks.md)
+
+## Post-quantum signatures
+
+Use `DatSignatureAlgorithm.ML_DSA_65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires Java 17 with Bouncy Castle 1.87. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)

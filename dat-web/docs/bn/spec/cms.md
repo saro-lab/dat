@@ -55,6 +55,18 @@ production environment-এর জন্য connection ও overall request timeou
 
 deployment, databases, access tokens ও runtime configuration-এর জন্য [DAT CMS service guide](../svc/docker-saro-lab-dat-cms) দেখুন।
 
+## কোয়ান্টাম-প্রতিরোধী স্বাক্ষর {#ml-dsa}
+
+নতুন `cid` দিয়ে ইস্যু করার আগে যাচাইকারী সেবাগুলো আপডেট করুন। 4.7 ক্লায়েন্ট থাকা পর্যন্ত আলাদা CMS ইনস্ট্যান্স ও স্টোরেজ ব্যবহার করুন। একটি অজানা অ্যালগরিদম পেলেই পুরোনো ক্লায়েন্ট সার্টিফিকেটের পুরো ব্যাচ প্রত্যাখ্যান করতে পারে। হাইব্রিড TLS কী বিনিময় প্রতিটি TLS প্রান্তে আলাদাভাবে কনফিগার করুন।
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

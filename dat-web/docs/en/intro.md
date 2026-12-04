@@ -1,6 +1,6 @@
 # What is DAT?
 
-DAT (Distributed Access Token) is an access-token specification used by issuing and verifying services that share the same certificates. Because verification does not require another request to the issuing service or a central session store, authentication results can be passed between less tightly coupled services.
+DAT (Distributed Access Token) lets services issue and verify tokens using shared certificates, without a callback to the issuer or a central session lookup.
 
 <WireFormat
   hint="The dot-separated fields form a single DAT."
@@ -17,7 +17,7 @@ DAT (Distributed Access Token) is an access-token specification used by issuing 
 
 ### DAT
 
-A string that a user or service sends with a request. It includes an expiration time and certificate ID, and can carry both public and encrypted data.
+A request token with an expiration time, certificate ID, public data, encrypted data, and a signature.
 
 ### Certificate
 
@@ -25,11 +25,11 @@ Contains the algorithms, keys, and time ranges required to create and verify DAT
 
 ### Manager
 
-The client library's manager stores certificates, creates DATs with a certificate that is currently issuable, and verifies each DAT with the certificate matching its `cid`.
+The client manager stores certificates, issues with an active certificate, and verifies by `cid`.
 
 ### DAT CMS
 
-An optional server that creates, stores, and distributes certificates to services. It can provide full certificates to issuing services and verify-only certificates to services that only verify tokens.
+Optional service that creates, stores, and distributes full or verify-only certificates.
 
 ## Issuance and verification
 
@@ -42,11 +42,11 @@ An optional server that creates, stores, and distributes certificates to service
   ]}"
 />
 
-The issuing service chooses the `plain` and `secure` data and creates a DAT. The verifying service checks the expiration time, signature, and ciphertext before passing both data regions to the application. Because `plain` is signed but not encrypted, do not put secrets or personal data in it.
+The issuer sets `plain` and `secure`. The verifier checks expiration, signature, and ciphertext before returning both. Keep secrets and personal data in `secure`.
 
 ## Why verification still works after certificates change
 
-Once a new certificate becomes issuable, subsequent DATs use its new `cid`. The previous certificate remains available for verification until the TTL of every DAT it issued has elapsed. This allows key rotation and the verification period of existing tokens to be managed together.
+New DATs use the new certificate once it becomes issuable. Keep the old certificate until every DAT it issued expires.
 
 ## Where DAT fits
 
@@ -55,7 +55,7 @@ Once a new certificate becomes issuable, subsequent DATs use its new `cid`. The 
 - Systems that need to carry short-lived authorization data without a central session lookup
 - Systems that need to separate public routing information from protected data within one token
 
-DAT does not define the authorization policy itself. A valid DAT and an application's decision to allow a request are separate matters.
+The application decides whether a verified DAT authorizes a request.
 
 ## Next steps
 

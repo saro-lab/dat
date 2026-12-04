@@ -1,6 +1,6 @@
 # DAT Ruby — API Reference
 
-This document targets DAT 4.7.2 and later for the `saro-dat` gem. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. This describes the actual API (`lib/saro/dat/*.rb`); all classes live under `Saro::Dat`.
+This document targets DAT 4.8.0 and later for the `saro-dat` gem. All 4.8.x releases are fully wire- and API-compatible. This describes the actual API (`lib/saro/dat/*.rb`); all classes live under `Saro::Dat`.
 
 ## `Saro::Dat::DatManager`
 
@@ -11,7 +11,7 @@ In-process certificate store. Not thread-unsafe for writes: `import_certificates
 | `new` | `DatManager.new` | Starts with an empty certificate state. |
 | `import_certificates` | `import_certificates(certs, clear: false)` | `certs` is an `Array<DatCertificate>`. Raises `DAT_CERT_DUPLICATE_CID` if the input array itself repeats a `cid`. Merge semantics (`clear: false`): existing `cid`s are kept as-is, new `cid`s are added, expired certificates are dropped, and the issuer is recomputed. Returns the count of newly added certificates. |
 | `imports` | `imports(format_str, clear: false)` | Parses newline-separated certificate wire lines (as returned by a CMS plain-text response body, minus the version line) via `DatCertificate.imports`, then calls `import_certificates`. |
-| `exports` | `exports(verify_only = false)` | Serializes all held certificates as newline-joined wire text. `verify_only: true` exports ECDSA certificates without the private scalar; raises `DAT_KEY_VERIFY_ONLY_UNSUPPORTED` per-key if an HMAC certificate is present (HMAC has no verify-only form). |
+| `exports` | `exports(verify_only = false)` | Serializes all held certificates as newline-joined wire text. `verify_only: true` exports the public signing key for ECDSA and ML-DSA certificates; raises `DAT_KEY_VERIFY_ONLY_UNSUPPORTED` per-key if an HMAC certificate is present (HMAC has no verify-only form). |
 | `issue` | `issue(plain, secure)` | Selects the current issuer certificate and returns a signed DAT wire string. Raises `DAT_MANAGER_NO_CERTIFICATE` (no certificates at all) or `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE` (certificates exist but none is currently signable/in-window), with `.cause` set to the specific `DAT_CERT_*` reason. |
 | `parse` | `parse(dat_input)` | `dat_input` is a `String` or an already-parsed `Dat`. Validates structure, expiry, resolves the certificate by `cid`, verifies the signature, and decrypts `secure`. Returns a `DatPayload`. Raises `Saro::Dat::Error` on any failure — see `errors.md`. |
 
@@ -82,4 +82,4 @@ Uses `Net::HTTP.start(host, port, use_ssl: scheme == "https", open_timeout:, rea
 
 `DatCertificate.new(cid, dat_issuance_start_seconds, dat_issuance_duration_seconds, dat_ttl_seconds, signature_key, crypto_key)` and `DatCertificate.generate(cid, start, duration, ttl, signature_algorithm, crypto_algorithm)` (generates fresh key material via `DatSignature.generate` / `DatCrypto.generate`). `.exports(verify_only = false)` / `.imports(wire_string)` round-trip the 8-field certificate wire format. `.issuable?`, `.expired?`, `.signable?` mirror the protocol's certificate time-boundary rules described in the shared contract.
 
-Algorithm name constants: `Saro::Dat::DatSignatureAlgorithm::{ECDSA_P256, ECDSA_P384, ECDSA_P521, HMAC_SHA256_MFS, HMAC_SHA384_MFS, HMAC_SHA512_MFS}` and `Saro::Dat::DatCryptoAlgorithm::{IV_AES128_GCM, IV_AES256_GCM}`.
+Algorithm name constants: `Saro::Dat::DatSignatureAlgorithm::{ECDSA_P256, ECDSA_P384, ECDSA_P521, HMAC_SHA256_MFS, HMAC_SHA384_MFS, HMAC_SHA512_MFS, ML_DSA_44, ML_DSA_65, ML_DSA_87}` and `Saro::Dat::DatCryptoAlgorithm::{IV_AES128_GCM, IV_AES256_GCM}`.

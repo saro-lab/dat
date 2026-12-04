@@ -150,6 +150,10 @@ Wateja wa sasa hawafichui moja kwa moja msimbo wa seva katika JSON isiyo 2xx; hu
 
 Makosa yenye sababu ya chini hukaguliwa kupitia mnyororo wa vighairi au API ya kupata sababu ya kila lugha.
 
+[Sahihi zinazostahimili kompyuta za kwanta](./dat-certificate#ml-dsa)
+
+Urefu usio sahihi wa sahihi baada ya kufumbua Base64Url huleta `DAT_SIG_MALFORMED`. Ikiwa urefu ni sahihi lakini uthibitishaji unashindikana, msimbo ni `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

@@ -1,6 +1,6 @@
 # dat-go Error Reference
 
-This document targets DAT 4.7.x and later, for `github.com/saro-lab/dat/dat-go/v4`. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. This file gives the Go-specific error type plus the full 57-code public catalog (47 client/common codes + 10 CMS-server codes) shared by every DAT client.
+This document targets DAT 4.8.x and later, for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible. This file gives the Go-specific error type plus the full 57-code public catalog (47 client/common codes + 10 CMS-server codes) shared by every DAT client.
 
 ## The `dat.Error` type
 
@@ -71,7 +71,7 @@ Only `DAT_CMS_VERSION_RESET` and `DAT_CMS_SYNC_IN_PROGRESS` use `RetryState`.
 | `DAT_CERT_EXPIRED` | `CodeCertExpired` | permanent | `start + duration + ttl < now`; the certificate can neither issue nor verify. Equality remains valid |
 | `DAT_CERT_NOT_YET_ISSUABLE` | `CodeCertNotYetIssuable` | transient | `now < start`; the inclusive issuance window has not opened |
 | `DAT_CERT_ISSUANCE_ENDED` | `CodeCertIssuanceEnded` | permanent | `now > start + duration` while certificate TTL remains; verification is possible but issuance is not |
-| `DAT_CERT_VERIFY_ONLY` | `CodeCertVerifyOnly` | permanent | ECDSA certificate has no signing private key; verification/decryption is possible but issuance is not |
+| `DAT_CERT_VERIFY_ONLY` | `CodeCertVerifyOnly` | permanent | The signature field contains an ECDSA or ML-DSA public key. The AES key remains available; verification/decryption is possible but issuance is not |
 | `DAT_CERT_NOT_FOUND` | `CodeCertNotFound` | permanent | Manager has no certificate for the token `cid` |
 | `DAT_CERT_NOT_SYNCED` | `CodeCertNotSynced` | transient | The certificate `cid` is expected from CMS but has not arrived yet |
 | `DAT_CERT_DUPLICATE_CID` | `CodeCertDuplicateCid` | permanent | One import input contains the same `cid` more than once; the import is rejected |
@@ -81,9 +81,9 @@ Only `DAT_CMS_VERSION_RESET` and `DAT_CMS_SYNC_IN_PROGRESS` use `RetryState`.
 
 | Code | Constant | Retry | Exact meaning |
 | --- | --- | --- | --- |
-| `DAT_SIG_MISMATCH` | `CodeSigMismatch` | permanent | HMAC comparison or ECDSA verification reports mismatch; security event |
+| `DAT_SIG_MISMATCH` | `CodeSigMismatch` | permanent | HMAC comparison or ECDSA/ML-DSA verification reports mismatch; security event |
 | `DAT_SIG_MALFORMED` | `CodeSigMalformed` | permanent | Signature field is empty, invalid Base64Url, or has an algorithm-invalid fixed signature layout/length |
-| `DAT_SIG_KEY_MISSING` | `CodeSigKeyMissing` | permanent | Signing was requested from an ECDSA public-only key |
+| `DAT_SIG_KEY_MISSING` | `CodeSigKeyMissing` | permanent | Signing was requested from an ECDSA or ML-DSA public-only key |
 | `DAT_SIG_BACKEND` | `CodeSigBackend` | permanent | The signature/verification operation could not execute because of key-handle, key-type, or crypto-backend failure |
 | `DAT_SIG_UNKNOWN` | `CodeSigUnknown` | permanent | Unexpected signature-area fallback |
 
@@ -102,7 +102,7 @@ An empty `secure` field is valid and round-trips as empty bytes; it produces no 
 
 | Code | Constant | Retry | Exact meaning |
 | --- | --- | --- | --- |
-| `DAT_KEY_INVALID` | `CodeKeyInvalid` | permanent | Key length or structure does not match its algorithm: HMAC 32/48/64 bytes, AES 16/32 bytes, ECDSA point/scalar/uncompressed format/pair invalid |
+| `DAT_KEY_INVALID` | `CodeKeyInvalid` | permanent | Key length or structure does not match its algorithm: HMAC 32/48/64 bytes, AES 16/32 bytes, invalid ECDSA key or incorrect ML-DSA seed/public-key length |
 | `DAT_KEY_VERIFY_ONLY_UNSUPPORTED` | `CodeKeyVerifyOnlyUnsupported` | permanent | Verify-only export was requested for HMAC, which has no public-key form |
 | `DAT_KEY_UNKNOWN` | `CodeKeyUnknown` | permanent | Unexpected key-area fallback |
 
@@ -167,3 +167,5 @@ Both permanent for the current operation.
 ## CMS server — 10 codes
 
 Emitted by the `dat-cms` server, not this client; current CMS clients (including this one) map non-2xx server responses to the `DAT_CMS_*` codes above by HTTP status only and do not parse the server's JSON `code`/`details`. See [dat-cms/errors.md](https://dat.saro.me/llms/dat-cms/errors.md) for the server-side catalog (`DAT_AUTH_*`, `DAT_REQ_*`, `DAT_STORE_*`).
+
+For ML-DSA, a decoded signature of the wrong length raises `DAT_SIG_MALFORMED`. A signature of the correct length that fails verification raises `DAT_SIG_MISMATCH`.

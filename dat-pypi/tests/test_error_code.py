@@ -6,6 +6,7 @@ from saro_dat import DatCertificate, DatCrypto, DatError, DatManager, DatRetry, 
 from saro_dat import error as E
 from saro_dat.crypto import DatCryptoAlgorithm
 from saro_dat.signature import DatSignatureAlgorithm
+from saro_dat.util import decode_base64_url, encode_base64_url_str
 
 SIG = DatSignatureAlgorithm.ECDSA_P256
 CRY = DatCryptoAlgorithm.IV_AES256_GCM
@@ -58,6 +59,19 @@ def test_empty_signature_is_sig_malformed():
     parts = token.split(".")
 
     assert code_of(lambda: manager.parse(".".join(parts[:4]) + ".")) == E.SIG_MALFORMED
+
+
+@pytest.mark.parametrize("algorithm", [DatSignatureAlgorithm.ML_DSA_44, DatSignatureAlgorithm.ML_DSA_65, DatSignatureAlgorithm.ML_DSA_87])
+def test_ml_dsa_signature_errors(algorithm):
+    cert = DatCertificate(7, int(time.time()) - 10, 200, 100, DatSignature.generate(algorithm), DatCrypto.generate(CRY))
+    manager = DatManager()
+    manager.import_certificates([cert], True)
+    body, encoded = manager.issue("p", "s").rsplit(".", 1)
+    signature = decode_base64_url(encoded)
+    for wrong_size in (signature[:-1], signature + b"\x00"):
+        assert code_of(lambda: manager.parse(f"{body}.{encode_base64_url_str(wrong_size)}")) == E.SIG_MALFORMED
+    forged = bytes([signature[0] ^ 1]) + signature[1:]
+    assert code_of(lambda: manager.parse(f"{body}.{encode_base64_url_str(forged)}")) == E.SIG_MISMATCH
 
 
 def test_forged_signature_is_sig_mismatch():

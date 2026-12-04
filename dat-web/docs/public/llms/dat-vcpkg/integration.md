@@ -1,12 +1,12 @@
 # dat-vcpkg Integration Checklist
 
-Applies to DAT 4.7.x and later; any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. DAT wire protocol and CMS v1 remain compatible with every other client.
+Applies to DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible. DAT wire protocol and CMS v1 remain compatible with every other client.
 
 ## Role and certificate deployment
 
 - [ ] Classify each service as an **issuer** (calls `dat_manager_issue`/`dat_cms_manager_issue`) or **verifier** (only `dat_manager_parse`/`dat_cms_manager_parse`).
 - [ ] Issuers create a CMS manager with `verify_only = false` against `/v1/certs` (needs a `TOKEN_CERT_FULL` credential server-side).
-- [ ] Verifiers create a CMS manager with `verify_only = true` against `/v1/certs/verify-only` (needs `TOKEN_CERT_VERIFY`) only when ECDSA is used.
+- [ ] Verifiers create a CMS manager with `verify_only = true` against `/v1/certs/verify-only` (needs `TOKEN_CERT_VERIFY`) when ECDSA or ML-DSA is used.
 - [ ] Never deploy a verify-only certificate set to an issuer process: issuance fails with `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE`, cause `DAT_CERT_VERIFY_ONLY` (query via `dat_manager_issuable_cause`).
 - [ ] Do not call `dat_signature_export_verify_only_key` / `dat_certificate_export(cert, true, ...)` on HMAC key material: it fails with `DAT_KEY_VERIFY_ONLY_UNSUPPORTED`.
 
@@ -52,7 +52,7 @@ Applies to DAT 4.7.x and later; any release sharing the same minor version (4.7.
 
 ## Build and release validation
 
-- [ ] Confirm OpenSSL, pthreads (or PThreads4W on Windows), and — if CMS support is required — libcurl are resolvable by CMake (`find_package`) before building; a missing libcurl silently degrades to `DAT_CMS_NOT_SUPPORTED` rather than a build failure.
+- [ ] Confirm OpenSSL (3.5 or newer for ML-DSA), pthreads (or PThreads4W on Windows), and — if CMS support is required — libcurl are resolvable by CMake (`find_package`) before building; a missing libcurl silently degrades to `DAT_CMS_NOT_SUPPORTED` rather than a build failure.
 - [ ] Preserve protocol compatibility: do not introduce a new DAT field, endpoint contract, or error-code meaning.
 - [ ] The current build has no Windows DLL export annotations (`DAT_EXPORT` was never applied) — `BUILD_SHARED_LIBS=ON` on Windows exports no symbols; consume this library as a static library until that is addressed.
 

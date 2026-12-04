@@ -1,6 +1,6 @@
 # DAT CMS
 
-DAT CMS is an optional service that creates, stores, and distributes certificates to client managers. This document describes the synchronization contract between clients and the server. For installation and operations, see the [DAT CMS service guide](../svc/docker-saro-lab-dat-cms).
+Optional DAT CMS creates, stores, and synchronizes certificates with client managers.
 
 <FlowDiagram
   title="Certificate synchronization"
@@ -27,33 +27,44 @@ Full and verify-only retrieval can be protected by separate token roles. Set the
 
 ## Version cursor
 
-The client sends the last version it applied to the server. If the server state is unchanged, the certificates do not need to be sent again. When new state is available, the response contains the version on the first line and certificates on subsequent lines.
+The client sends its last applied version. The response starts with the version, followed by certificates when state changes.
 
-If a successful response contains only a version and no certificates, the client preserves its existing certificates and issuer. A response whose server version is lower than the client's version is treated as an error rather than rolling state back.
+A successful version-only response preserves certificates, issuer, and the client version. A lower version in a certificate-bearing response signals a reset.
 
 ## Certificate import rules
 
 - If the same `cid` appears more than once in a response, reject the entire response.
 - If a new response contains a `cid` that is already held, keep the existing certificate.
-- Parse and validate every certificate before applying the state in one operation.
-- Do not leave a partial set of successfully imported certificates.
+- Validate all certificates and apply the new state atomically.
 - Select an appropriate issuer from the certificates that are issuable at the current time.
 
 ## Initial and manual synchronization
 
-The first synchronization during client manager construction is generally best-effort. If it fails, the manager is still created and retains the concrete last error. If the application must fail at startup, call the library's immediate synchronization API so the error reaches the caller.
+Construction attempts a best-effort sync and records failures. Use the immediate sync API to propagate startup errors.
 
-Environments that do not use automatic synchronization can disable the interval and synchronize directly when needed. When automatic synchronization is enabled, close or stop the manager during application shutdown.
+Disable the interval for manual-only sync. Close or stop the manager at shutdown.
 
 ## Network and errors
 
-Set connection and overall request timeouts for the production environment. Redirect policies differ by runtime, so consult the library documentation. Current clients classify non-2xx CMS responses as `DAT_CMS_*` errors based on the HTTP status and do not preserve the detailed error code from the server's JSON response.
+Set connection and request timeouts. Check the runtime’s redirect policy. Clients map non-2xx responses to `DAT_CMS_*` by HTTP status and discard JSON error details.
 
 During a temporary storage failure, the server may continue serving the last successful certificate snapshot. If no successful snapshot exists yet, it responds with `DAT_STORE_UNAVAILABLE`.
 
 ## Service documentation
 
 Continue to the [DAT CMS service guide](../svc/docker-saro-lab-dat-cms) for deployment, databases, access tokens, and runtime configuration.
+
+## Post-quantum signatures {#ml-dsa}
+
+Upgrade verifiers before issuing under a new `cid`. While 4.7 clients remain, use a separate CMS instance and store. One unknown algorithm can cause an older client to reject the entire certificate batch. Configure hybrid TLS key exchange separately at each TLS endpoint.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
 
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";

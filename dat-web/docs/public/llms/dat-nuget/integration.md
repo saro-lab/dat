@@ -1,12 +1,12 @@
 # saro-dat (C# / .NET) — Integration Checklist
 
-This document targets DAT 4.7.2 and later. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. DAT wire protocol and CMS v1 remain compatible with existing clients.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
 
 ## Role and certificate deployment
 
 - [ ] Classify each service as an **issuer** (calls `manager.Issue(...)`) or **verifier** (only calls `manager.Parse(...)`/decrypts).
 - [ ] Issuers build with `DatCmsManager.Builder().VerifyOnly(false)...` against `/v1/certs`, using a `TOKEN_CERT_FULL` credential.
-- [ ] Verifiers build with `.VerifyOnly(true)` against `/v1/certs/verify-only`, using a `TOKEN_CERT_VERIFY` credential, only when ECDSA is used.
+- [ ] Verifiers build with `.VerifyOnly(true)` against `/v1/certs/verify-only`, using a `TOKEN_CERT_VERIFY` credential, when ECDSA or ML-DSA is used.
 - [ ] Never deploy verify-only certificates to an issuer: `Issue()` throws `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE` with an inner `DAT_CERT_VERIFY_ONLY`.
 - [ ] Do not request HMAC verify-only export: `Exports(verifyOnly: true)` on an HMAC certificate fails with `DAT_KEY_VERIFY_ONLY_UNSUPPORTED` because HMAC has no public key.
 
@@ -46,7 +46,7 @@ This document targets DAT 4.7.2 and later. Any release sharing the same minor ve
 ## Release and environment validation
 
 - [ ] Preserve protocol compatibility: do not introduce a new DAT field, endpoint contract, or error-code meaning.
-- [ ] Confirm the target `saro-dat` NuGet version is 4.7.x or later before relying on the behavior described here.
+- [ ] Confirm the target `saro-dat` NuGet version is 4.8.x or later before relying on the behavior described here.
 - [ ] `Saro.Dat` targets `net8.0` and `net10.0`; verify your project's `TargetFramework` is compatible.
 - [ ] Treat CMS version (`cms.GetVersion()`) as a monotonic cursor, not a row count.
 

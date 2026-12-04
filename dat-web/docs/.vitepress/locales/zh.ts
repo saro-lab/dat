@@ -7,6 +7,10 @@ export const zh = {
     err_impact_critical: '严重', err_impact_partial: '部分', err_impact_none: '无影响', err_retry_transient: '短暂', err_retry_permanent: '永久', err_retry_state: '状态', err_suspect: '可疑', error_handling: '错误处理',
     menu_libs: '库', menu_libs_index: '所有库', libs_intro: '针对多种语言的官方客户端，均基于同一二进制协议构建。选择一种语言，可查看该客户端的安装命令、基本示例和证书配置。',
     menu_svc: '服务', menu_svc_cms: 'DAT CMS', menu_tool: '工具', menu_tool_bytes: '字节转换器', menu_tool_time: 'Unix 时间转换器', menu_projects: '项目',
+    menu_nabi_family: '纳比家族',
+    nabi_view_name: '娜比维尤',
+    nabi_player_name: '纳比普莱尔',
+    nabi_screen_name: '娜比斯克林',
     external_link: '在新标签页中打开', nav_prev: '上一页', nav_next: '下一页',
 
     platform_support: '支持的平台', download: '下载', example: '示例', manual_code: '手动实现', repository: '代码库', structure: '结构', page_not_found: '未找到页面', copy_code: '复制代码', clear: '清除',
@@ -16,7 +20,7 @@ export const zh = {
     gen: '生成', gen_count: '生成数量', cert: 'DAT 证书', cert_cron: 'DAT 证书生成计划 (Cron)', cert_exp: '证书过期', cert_issue_delay: '证书签发延迟',
     dat_issue_start: 'DAT 签发开始时间', dat_issue_dur: 'DAT 签发期间', dat_ttl: 'DAT TTL (寿命)', gen_certs: '生成 DAT 证书',
     sig: '签名', alg: '算法', sig_alg: '签名算法', sig_key: '签名密钥', crypto: '加密', crypto_alg: '加密算法', crypto_key: '加密密钥',
-    export_key_pair: '导出密钥对 (private, public)', export_verify_only: '导出验证密钥 (public)', import_certs: '导入 DAT 证书', mgr_certs: '管理 DAT 证书', issue_dat: '签发 DAT', parse_dat: '解析 DAT', paste_cert: '粘贴 DAT 证书', paste_dat: '粘贴 DAT',
+    export_key_pair: "导出签发证书", export_verify_only: "导出仅验证证书", import_certs: '导入 DAT 证书', mgr_certs: '管理 DAT 证书', issue_dat: '签发 DAT', parse_dat: '解析 DAT', paste_cert: '粘贴 DAT 证书', paste_dat: '粘贴 DAT',
     expired: '已过期', issue_over: '签发已结束', not_issue_yet: '尚不可签发', verify_only: '仅验证',
 
     access_control: '访问控制', master_token: 'Master 令牌', master_token_desc: '生成 DAT 证书并获取服务器版本',

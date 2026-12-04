@@ -1,6 +1,6 @@
 # dat-maven Error Contract
 
-This document targets DAT 4.7.2 and later. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
 
 Errors surface as `me.saro.dat.exception.DatException` (a `RuntimeException`). Its message is `"<code>"` or `"<code>: <detail>"` when a detail string was supplied.
 
@@ -62,7 +62,7 @@ Only `DAT_CMS_VERSION_RESET` and `DAT_CMS_SYNC_IN_PROGRESS` use `STATE`.
 | `DAT_CERT_EXPIRED` | permanent | `start + duration + ttl < now`; can neither issue nor verify. Equality remains valid |
 | `DAT_CERT_NOT_YET_ISSUABLE` | transient | `now < start`; issuance window has not opened |
 | `DAT_CERT_ISSUANCE_ENDED` | permanent | `now > start + duration` while TTL remains; verification possible, issuance is not |
-| `DAT_CERT_VERIFY_ONLY` | permanent | ECDSA certificate has no signing private key |
+| `DAT_CERT_VERIFY_ONLY` | permanent | The signature field contains an ECDSA or ML-DSA public key. The AES key remains available |
 | `DAT_CERT_NOT_FOUND` | permanent | Manager has no certificate for the token `cid` |
 | `DAT_CERT_NOT_SYNCED` | transient | The certificate `cid` is expected from CMS but has not arrived yet |
 | `DAT_CERT_DUPLICATE_CID` | permanent | One import input contains the same `cid` more than once; import rejected |
@@ -72,9 +72,9 @@ Only `DAT_CMS_VERSION_RESET` and `DAT_CMS_SYNC_IN_PROGRESS` use `STATE`.
 
 | Code | Retry | Exact meaning |
 | --- | --- | --- |
-| `DAT_SIG_MISMATCH` | permanent | HMAC comparison or ECDSA verification reports mismatch; **security event** |
+| `DAT_SIG_MISMATCH` | permanent | HMAC comparison or ECDSA/ML-DSA verification reports mismatch; **security event** |
 | `DAT_SIG_MALFORMED` | permanent | Signature field is empty, invalid Base64Url, or has an algorithm-invalid fixed layout/length |
-| `DAT_SIG_KEY_MISSING` | permanent | Signing was requested from an ECDSA public-only key |
+| `DAT_SIG_KEY_MISSING` | permanent | Signing was requested from an ECDSA or ML-DSA public-only key |
 | `DAT_SIG_BACKEND` | permanent | Signature/verification operation failed at the crypto-backend level |
 | `DAT_SIG_UNKNOWN` | permanent | Unexpected signature-area fallback |
 
@@ -147,3 +147,5 @@ Both permanent for the current operation.
 This client maps non-2xx CMS responses by HTTP status only (table above); it does not parse the server's JSON `code`/`details` fields. The server-side codes below exist for completeness when reading CMS logs or a raw HTTP response body:
 
 `DAT_AUTH_UNAUTHORIZED`, `DAT_AUTH_FORBIDDEN`, `DAT_AUTH_DISABLED`, `DAT_REQ_MALFORMED`, `DAT_REQ_ALG_UNSUPPORTED`, `DAT_REQ_NOT_FOUND`, `DAT_REQ_TOO_LARGE`, `DAT_REQ_UNKNOWN`, `DAT_STORE_UNAVAILABLE`, `DAT_STORE_UNKNOWN`. See [dat-cms/errors.md](../dat-cms/errors.md) for their exact meanings.
+
+For ML-DSA, a decoded signature of the wrong length raises `DAT_SIG_MALFORMED`. A signature of the correct length that fails verification raises `DAT_SIG_MISMATCH`.

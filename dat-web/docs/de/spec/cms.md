@@ -55,6 +55,18 @@ Bei einer vorübergehenden Störung des Speichers kann der Server den letzten er
 
 Bereitstellung, Datenbank, Zugriffstokens und Laufzeitkonfiguration werden im [Leitfaden zum DAT-CMS-Dienst](../svc/docker-saro-lab-dat-cms) beschrieben.
 
+## Postquanten-Signaturen {#ml-dsa}
+
+Aktualisieren Sie die Prüfer, bevor Sie eine neue `cid` zur Ausstellung verwenden. Nutzen Sie für Clients der Version 4.7 eine getrennte CMS-Instanz mit eigenem Speicher. Ein unbekannter Algorithmus kann dazu führen, dass ältere Clients den gesamten Zertifikatssatz ablehnen. Konfigurieren Sie den hybriden TLS-Schlüsselaustausch separat am TLS-Endpunkt.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

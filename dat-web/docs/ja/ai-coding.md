@@ -4,8 +4,6 @@
 
 ## シンプルな実装
 
-基本構造をすばやく作成したいときは、このプロンプトを使用します。
-
 ```text
 Kotlin と Spring Boot を使用しています。
 Spring Security に DAT 認証を追加してください。
@@ -22,8 +20,6 @@ Authorization ヘッダーの Bearer トークンを検証し、認証に成功�
 ```
 
 ## 詳細な実装
-
-認証フローとエラー処理を正確に指定したいときは、このプロンプトを使用します。
 
 ```text
 このプロジェクトは Kotlin、Spring Boot、Spring Security を使用しています。

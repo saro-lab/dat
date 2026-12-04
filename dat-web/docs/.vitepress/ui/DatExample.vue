@@ -14,7 +14,7 @@
           <label :for="`gen-sa-${sa}`">{{sa}}</label>
         </div>
       </div>
-      <div v-if="genCertSignAlg.startsWith('ECDSA-')" class="g-radio-group">
+      <div v-if="DatSignature.supportsVerifyOnly(genCertSignAlg)" class="g-radio-group">
         <div>
           <input type="radio" :id="`gen-sa-vo-0`" name="gen-sa-vo" :value="false" v-model="genCertExportVerifyOnly">
           <label :for="`gen-sa-vo-0`">{{t('export_key_pair')}}</label>
@@ -67,7 +67,7 @@
           <span class="g-label">{{t('gen_count')}}</span>
           <input class="w-full" type="text" inputmode="numeric" v-model="genCertCount" />
         </div>
-        <button class="btn primary click-here-bg" @click="doGenerate">{{t('gen')}}</button>
+        <button class="btn primary click-here-bg" :disabled="generating" @click="doGenerate">{{t('gen')}}</button>
       </div>
 
       <LogBox v-model="genCertLogList"/>
@@ -214,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from "vue";
+import {computed, ref, shallowRef} from "vue";
 import {
   DatCertificate, DatInteger,
   DatCryptoAlgorithm, DatCryptoAlgorithms, DatSignatureAlgorithm, DatSignatureAlgorithms, DatSignature, DatCrypto,
@@ -232,6 +232,7 @@ const cryptoAlgList = DatCryptoAlgorithms;
 const genCertSignAlg = ref<DatSignatureAlgorithm>('HMAC-SHA512-MFS');
 const genCertCryptoAlg = ref<DatCryptoAlgorithm>('IV-AES256-GCM');
 const genCertExportVerifyOnly = ref(false);
+const generating = ref(false);
 const genCertIssueBegin = ref((Unixtime.now().time - 10n).toString());
 const genCertIssueDuration = ref('3600');
 const genCertDatTtl = ref('1800');
@@ -315,6 +316,7 @@ function checkNumberInput(reset: boolean, withCount: boolean): boolean {
 async function doGenerate() {
   let certs = [];
   genCertLogList.value = [];
+  generating.value = true;
   try {
     checkNumberInput(true, true);
     let begin = BigInt(genCertIssueBegin.value);
@@ -323,20 +325,25 @@ async function doGenerate() {
     let count = BigInt(genCertCount.value);
 
     let cidList = makeRandomCid(Number(count));
+    const sigAlg = genCertSignAlg.value;
+    const cryptoAlg = genCertCryptoAlg.value;
+    const verifyOnly = genCertExportVerifyOnly.value && DatSignature.supportsVerifyOnly(sigAlg);
 
     for (let i = 0; i < count; i++) {
 
-      let signature = await DatSignature.generate(genCertSignAlg.value);
-      let crypto = await DatCrypto.generate(genCertCryptoAlg.value);
+      let signature = await DatSignature.generate(sigAlg);
+      let crypto = await DatCrypto.generate(cryptoAlg);
       let cert = new DatCertificate(cidList[i], begin, duration, ttl, signature, crypto);
 
-      certs.push(await cert.exports(genCertExportVerifyOnly.value));
+      certs.push(await cert.exports(verifyOnly));
     }
 
     importCertList.value = certs.join('\n');
     await doImportCertificate();
   } catch (e: any) {
     genCertLogList.value.push(LogItem.error(e.message || t('err_unknown')));
+  } finally {
+    generating.value = false;
   }
 }
 
@@ -364,23 +371,24 @@ async function doImportCertificate() {
     return;
   }
   mgrCertSelectCid.value = '-1';
-  mgrCertList.value = [];
+  const imported: DatCertificate[] = [];
   for (const format of certs.split(/[\r\n]+/)) {
     try {
       let cert = await DatCertificate.imports(format);
-      if (mgrCertList.value.find(e => e.cid === cert.cid)) {
+      if (imported.find(e => e.cid === cert.cid)) {
         throw new Error(`${t('ignored')}: ${t('err_cert_exists')} [cid:${cert.cid.toString(16)}]`);
       }
-      mgrCertList.value.push(cert);
+      imported.push(cert);
       mgrCertSelectCid.value = cert.cid.toString(16);
     } catch (e: any) {
       importCertLogList.value.push(LogItem.error(e.message || t('err_unknown')));
     }
   }
+  mgrCertList.value = imported;
 }
 
 const mgrCertLogList = ref<LogItem[]>([]);
-const mgrCertList = ref<DatCertificate[]>([]);
+const mgrCertList = shallowRef<DatCertificate[]>([]);
 const mgrCertSelectCid = ref('-1');
 
 const mgrCertCards = computed(() => mgrCertList.value.map(cert => {
@@ -429,8 +437,12 @@ async function doIssueDat() {
   if (!secureText) {
     mgrCertLogList.value.push(LogItem.info(t('msg_secure_empty')));
   }
-  parseDat.value = await DatManager.issue(cert as DatCertificate, plainText, secureText)
-  await doParseDat();
+  try {
+    parseDat.value = await DatManager.issue(cert, plainText, secureText);
+    await doParseDat();
+  } catch (e: any) {
+    mgrCertLogList.value.push(LogItem.error(e.message || t('err_unknown')));
+  }
 }
 
 const parseDat = ref('');
@@ -457,6 +469,7 @@ async function doParseDat() {
   clearParseDat();
   const dat = Dat.from(parseDat.value);
   try {
+    dat.throwIfInvalid();
     if (dat.format) {
       parseDatInfo.value = `CID: ${dat.cid.toString(16)}\nEXP:\n  ${dat.expire}\n  ${Unixtime.fromSeconds(dat.expire).format(`yyyy-MM-dd (E)\n  a hh:mm:ss XXX`)}`;
     }
@@ -476,7 +489,7 @@ async function doParseDat() {
     if (!payload.secure) {
       parseDatLogList.value.push(LogItem.info(`${t('msg_parse_ok')} - ${t('msg_secure_empty')}`));
     }
-    parseDatInfo.value += `\nSA: ${cert.signature.algorithm}\nCA: ${cert.crypto.algorithm}`
+    parseDatInfo.value += `\nSA: ${cert.signature.algorithm}\nCA: ${cert.crypto.algorithm}\nDAT: ${parseDat.value.length} B\nsignature: ${dat.signature.byteLength} B`;
   } catch (e: any) {
     parseDatLogList.value.push(LogItem.error(e.message || t('err_unknown')));
     try {

@@ -55,6 +55,18 @@ Saat penyimpanan mengalami gangguan sementara, server dapat menyediakan snapshot
 
 Deployment, basis data, token akses, dan konfigurasi runtime dijelaskan lebih lanjut dalam [panduan layanan DAT CMS](../svc/docker-saro-lab-dat-cms).
 
+## Tanda tangan pascakuantum {#ml-dsa}
+
+Perbarui layanan verifikasi sebelum menerbitkan token dengan `cid` baru. Selama klien 4.7 masih digunakan, pisahkan instans CMS beserta penyimpanannya. Satu algoritma yang tidak dikenal bisa membuat klien lama menolak seluruh kumpulan sertifikat. Konfigurasikan pertukaran kunci TLS hibrida secara terpisah pada setiap titik terminasi TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

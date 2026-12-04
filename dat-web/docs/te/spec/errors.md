@@ -150,6 +150,10 @@ AES-GCM ప్రామాణీకరణ tag సరిపోలడం లేద
 
 అంతర్గత కారణాలు ఉన్న లోపాలను ప్రతి భాషలోని exception chain లేదా కారణాన్ని పొందే APIతో తనిఖీ చేయాలి.
 
+[క్వాంటం నిరోధక సంతకాలు](./dat-certificate#ml-dsa)
+
+డీకోడ్ చేసిన సంతకం పొడవు తప్పైతే `DAT_SIG_MALFORMED` వస్తుంది. పొడవు సరైనదైనా ధృవీకరణ విఫలమైతే `DAT_SIG_MISMATCH` వస్తుంది.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

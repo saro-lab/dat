@@ -98,4 +98,6 @@ DAT CMS si lazima; katika mazingira yanayosambaza vyeti moja kwa moja, kidhibiti
 
 </div>
 
+Katika onyesho, chagua ML-DSA na AES, unda cheti kamili kisha utoe tokeni. Hamisha cheti hichohicho katika hali ya uthibitishaji pekee ili kuthibitisha na kusimbua tokeni. [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

@@ -20,6 +20,23 @@ class TestManager < Minitest::Test
     )
   end
 
+  def test_ml_dsa_signature_error_codes
+    ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"].each do |algorithm|
+      manager = Saro::Dat::DatManager.new
+      manager.imports(generate_certificate(1, algorithm, "IV-AES256-GCM").exports)
+      fields = manager.issue("public", "secret").split(".")
+      signature = Saro::Dat::Util.decode_base64_url(fields.last)
+      fields[-1] = Saro::Dat::Util.encode_base64_url_str(signature.byteslice(0, signature.bytesize - 1))
+      error = assert_raises(Saro::Dat::Error) { manager.parse(fields.join(".")) }
+      assert_equal Saro::Dat::ErrorCode::SIG_MALFORMED, error.code
+
+      signature.setbyte(0, signature.getbyte(0) ^ 1)
+      fields[-1] = Saro::Dat::Util.encode_base64_url_str(signature)
+      error = assert_raises(Saro::Dat::Error) { manager.parse(fields.join(".")) }
+      assert_equal Saro::Dat::ErrorCode::SIG_MISMATCH, error.code
+    end
+  end
+
   def test_manager
     original_plain = generate_base62(100)
     original_secure = generate_base62(100)

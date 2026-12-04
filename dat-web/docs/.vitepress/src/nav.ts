@@ -1,6 +1,6 @@
 import { computed, type ComputedRef } from 'vue'
 import { useData } from 'vitepress'
-import type { MessageKey } from '../locales'
+import { DEFAULT_LOCALE, type MessageKey } from '../locales'
 
 export type NavLink = {
   path: string
@@ -45,10 +45,28 @@ export function inLocale(entry: NavEntry, locale: string): boolean {
   return !isLink(entry) || !entry.locales || entry.locales.includes(locale)
 }
 
+const nabiApps = [
+  { slug: 'nabi-view', titleKey: 'nabi_view_name' },
+  { slug: 'nabi-player', titleKey: 'nabi_player_name' },
+  { slug: 'nabi-screen', titleKey: 'nabi_screen_name' },
+] as const
+
+function nabiFamilySection(locale: string): NavSection {
+  return {
+    titleKey: 'menu_nabi_family',
+    flat: true,
+    entries: nabiApps.map(({ slug, titleKey }) => ({
+      external: `https://lab.saro.me/${locale}/app/${slug}`,
+      titleKey,
+      icon: `/logo/${slug}.png`,
+    })),
+  }
+}
+
 export function useNavSections(): ComputedRef<NavSection[]> {
   const locale = useLocale()
   return computed(() =>
-    navSections
+    [...navSections, nabiFamilySection(locale.value || DEFAULT_LOCALE)]
       .map((section) => ({
         ...section,
         entries: section.entries.filter((entry) => inLocale(entry, locale.value)),

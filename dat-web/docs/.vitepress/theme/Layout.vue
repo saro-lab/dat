@@ -68,7 +68,6 @@
       </div>
     </template>
 
-    <!-- Shown at the un-prefixed root, which redirects to a language as soon as JS runs. -->
     <div v-else class="g-frame pt-[9rem] pb-[10rem] text-center">
       <Logo class="w-14 h-14 mx-auto mb-5" />
       <div class="text-3xl">DAT</div>

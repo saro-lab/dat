@@ -150,6 +150,10 @@ Les clients actuels n’exposent pas directement le code serveur des réponses J
 
 Pour les erreurs accompagnées d’une cause de niveau inférieur, examinez l’exception chain ou l’API d’accès à la cause du langage.
 
+[Signatures post-quantiques](./dat-certificate#ml-dsa)
+
+Une signature décodée de longueur incorrecte produit `DAT_SIG_MALFORMED`. Si la longueur est correcte et que la vérification échoue, le code est `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

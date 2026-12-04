@@ -4,8 +4,6 @@
 
 ## 简单实现
 
-想快速创建基本结构时，使用此提示词。
-
 ```text
 我正在使用 Kotlin 和 Spring Boot。
 请向 Spring Security 添加 DAT 认证。
@@ -27,8 +25,6 @@ DAT 规范和官方库文档。
 ```
 
 ## 详细实现
-
-想精确指定认证流程和错误处理时，使用此提示词。
 
 ```text
 此项目使用 Kotlin、Spring Boot 和 Spring Security。

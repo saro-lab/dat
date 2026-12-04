@@ -150,6 +150,10 @@ AES-GCM 인증 태그가 맞지 않습니다. 암호문 변조 또는 인증서 
 
 하위 원인이 있는 오류는 각 언어의 예외 체인이나 원인 조회 API로 확인합니다.
 
+[양자내성 서명](./dat-certificate#ml-dsa)
+
+서명을 디코딩한 바이트 길이가 규격과 다르면 `DAT_SIG_MALFORMED`입니다. 길이는 맞지만 서명이 본문과 일치하지 않으면 `DAT_SIG_MISMATCH`입니다.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

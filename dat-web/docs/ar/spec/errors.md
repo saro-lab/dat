@@ -150,6 +150,10 @@ DAT_<المجال>_<السبب>
 
 يمكن فحص الأخطاء ذات السبب الداخلي من خلال سلسلة الاستثناءات أو API الاستعلام عن السبب في كل لغة.
 
+[التوقيعات المقاومة للحوسبة الكمّية](./dat-certificate#ml-dsa)
+
+إذا كان طول التوقيع بعد فك الترميز خاطئًا، يُعاد `DAT_SIG_MALFORMED`. إذا كان الطول صحيحًا وفشل التحقق، يُعاد `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

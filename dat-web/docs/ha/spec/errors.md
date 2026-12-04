@@ -150,6 +150,10 @@ Abokan ciniki na yanzu ba sa nuna lambar sabar daga JSON mara 2xx kai tsaye; sun
 
 Ana duba kuskuren da ke da dalili na ƙasa ta exception chain ko cause lookup API na kowane harshe.
 
+[Sa hannun dijital mai jure wa kwamfutocin kwantam](./dat-certificate#ml-dsa)
+
+Idan tsawon sa hannun bayan warware Base64Url ya yi kuskure, ana dawo da `DAT_SIG_MALFORMED`. Idan tsawon ya yi daidai amma tabbatarwa ta gaza, ana dawo da `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

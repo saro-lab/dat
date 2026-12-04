@@ -1,15 +1,29 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8.x releases are fully wire- and API-compatible.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [4.8.0] - 2026-12-04
+
+### Added
+
+- Support ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures with both DAT AES-GCM algorithms.
+
+### Changed
+
+- Updated cryptography to 51.0.0, the Hatchling build floor to 1.33.0, and the dependency lockfile.
+
+## [4.7.2] - 2026-11-11
+
+### Changed
+
+- Updated benchmarks (Mac mini M6, 12 cores, 32 GB).
+- Raised dependency floors to cryptography 50.0.2 and pytest 9.2.0, and refreshed the dependency lockfile.
 
 ## [4.7.1] - 2026-09-25
 
 ### Changed
 
 - Raised the cryptography dependency floor to 50.0.1 and refreshed the dependency lockfile.
-- Retained DAT wire-protocol and CMS v1 API compatibility across the 4.7.x release line.
 
 ## [4.7.0] - 2026-08-29
 
@@ -21,4 +35,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Hardened canonical Base64Url and CMS response parsing, including truncated-body transport failures.
 - Cleared stopped background timer references while preserving the documented `urllib` in-flight cancellation limit.
-- Retained DAT wire-protocol and CMS v1 compatibility, including existing error codes and response-body behavior.

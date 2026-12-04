@@ -63,6 +63,19 @@ As API de parse que não verificam a assinatura servem apenas para observação 
 
 O DAT não define o armazenamento de usuários, o método de login, o modelo de autorização, o cabeçalho de transporte do token nem uma lista de revogação. A aplicação decide quais solicitações permite com base no payload verificado.
 
+## Assinaturas pós-quânticas {#ml-dsa}
+
+O campo de assinatura de ML-DSA-44, -65 e -87 ocupa, respetivamente, 3227, 4412 e 6170 caracteres ASCII. Teste o token completo com os limites de cookies e cabeçalhos HTTP do navegador, do proxy e do servidor.
+
+[Assinaturas pós-quânticas](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

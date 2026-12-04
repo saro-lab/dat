@@ -4,8 +4,6 @@ Unaweza kutumia DAT kwa urahisi zaidi kwa kuieleza AI mradi wako wa sasa na tabi
 
 ## Utekelezaji rahisi
 
-Tumia ombi hili unapotaka kuunda muundo wa msingi kwa haraka.
-
 ```text
 Ninatumia Kotlin na Spring Boot.
 Ongeza uthibitishaji wa DAT kwenye Spring Security.
@@ -27,8 +25,6 @@ na utekeleze kulingana na muundo na mtindo wa msimbo uliopo wa mradi.
 ```
 
 ## Utekelezaji wa kina
-
-Tumia ombi hili unapotaka kubainisha kwa usahihi mbinu ya uthibitishaji na ushughulikiaji wa makosa.
 
 ```text
 Mradi huu unatumia Kotlin, Spring Boot na Spring Security.

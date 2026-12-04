@@ -63,6 +63,19 @@ Parsing-API, die keine Signatur prüfen, dienen nur zur Beobachtung oder Diagnos
 
 DAT definiert weder Benutzerspeicher noch Anmeldeverfahren, Berechtigungsmodell, Header für die Tokenübertragung oder Sperrliste. Die Anwendung entscheidet, welche Anfragen sie anhand des geprüften payload zulässt.
 
+## Postquanten-Signaturen {#ml-dsa}
+
+Allein die Signatur umfasst bei ML-DSA-44, -65 und -87 jeweils 3.227, 4.412 und 6.170 ASCII-Zeichen. Prüfen Sie die Cookie- und HTTP-Header-Grenzen von Browser, Proxy und Server mit dem vollständigen Token.
+
+[Postquanten-Signaturen](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

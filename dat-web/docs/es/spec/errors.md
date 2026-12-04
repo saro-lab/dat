@@ -150,6 +150,10 @@ Actualmente, los clientes no exponen literalmente el código del servidor inclui
 
 Los errores con una causa subyacente pueden inspeccionarse mediante la cadena de excepciones o la API de consulta de causas de cada lenguaje.
 
+[Firmas poscuánticas](./dat-certificate#ml-dsa)
+
+Si la longitud de la firma decodificada es incorrecta, se devuelve `DAT_SIG_MALFORMED`. Si la longitud es correcta y falla la verificación, se devuelve `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

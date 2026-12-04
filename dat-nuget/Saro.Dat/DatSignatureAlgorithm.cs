@@ -8,6 +8,9 @@ public enum DatSignatureAlgorithm
     EcdsaP256,
     EcdsaP384,
     EcdsaP521,
+    MlDsa44,
+    MlDsa65,
+    MlDsa87,
 }
 
 public static class DatSignatureAlgorithmExtensions
@@ -20,6 +23,9 @@ public static class DatSignatureAlgorithmExtensions
         DatSignatureAlgorithm.EcdsaP256 => "ECDSA-P256",
         DatSignatureAlgorithm.EcdsaP384 => "ECDSA-P384",
         DatSignatureAlgorithm.EcdsaP521 => "ECDSA-P521",
+        DatSignatureAlgorithm.MlDsa44 => "ML-DSA-44",
+        DatSignatureAlgorithm.MlDsa65 => "ML-DSA-65",
+        DatSignatureAlgorithm.MlDsa87 => "ML-DSA-87",
         _ => throw new DatException(DatErrorCode.ConfigAlgUnsupported, $"unknown signature algorithm: {algorithm}")
     };
 
@@ -31,6 +37,9 @@ public static class DatSignatureAlgorithmExtensions
         "ECDSA-P256" => DatSignatureAlgorithm.EcdsaP256,
         "ECDSA-P384" => DatSignatureAlgorithm.EcdsaP384,
         "ECDSA-P521" => DatSignatureAlgorithm.EcdsaP521,
+        "ML-DSA-44" => DatSignatureAlgorithm.MlDsa44,
+        "ML-DSA-65" => DatSignatureAlgorithm.MlDsa65,
+        "ML-DSA-87" => DatSignatureAlgorithm.MlDsa87,
         _ => throw new DatException(DatErrorCode.ConfigAlgUnsupported, $"unknown signature algorithm: {text}")
     };
 }

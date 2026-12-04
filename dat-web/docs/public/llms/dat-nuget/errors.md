@@ -1,6 +1,6 @@
 # saro-dat (C# / .NET) — Error Contract
 
-This document describes the stable public error strings and targets DAT 4.7.x and later. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. DAT wire and CMS v1 error contracts are unchanged.
+This document describes the stable public error strings and targets DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible.
 
 ## C# error surface
 
@@ -58,7 +58,7 @@ It returns `false` for every other code. Malformed input, an unknown `cid`, inva
 | `DAT_CERT_EXPIRED` | Permanent | `start + duration + ttl < now`; the certificate can neither issue nor verify. Equality remains valid |
 | `DAT_CERT_NOT_YET_ISSUABLE` | Transient | `now < start`; the inclusive issuance window has not opened |
 | `DAT_CERT_ISSUANCE_ENDED` | Permanent | `now > start + duration` while certificate TTL remains; verification is possible but issuance is not |
-| `DAT_CERT_VERIFY_ONLY` | Permanent | ECDSA certificate has no signing private key; verification/decryption is possible but issuance is not |
+| `DAT_CERT_VERIFY_ONLY` | Permanent | The signature field contains an ECDSA or ML-DSA public key. The AES key remains available; verification/decryption is possible but issuance is not |
 | `DAT_CERT_NOT_FOUND` | Permanent | Manager has no certificate for the token `cid` |
 | `DAT_CERT_NOT_SYNCED` | Transient | The certificate `cid` is expected from CMS but has not arrived yet |
 | `DAT_CERT_DUPLICATE_CID` | Permanent | One import input contains the same `cid` more than once; the import is rejected |
@@ -68,9 +68,9 @@ It returns `false` for every other code. Malformed input, an unknown `cid`, inva
 
 | Code | Retry | Exact meaning |
 | --- | --- | --- |
-| `DAT_SIG_MISMATCH` | Permanent | HMAC comparison or ECDSA verification reports mismatch; security event |
+| `DAT_SIG_MISMATCH` | Permanent | HMAC comparison or ECDSA/ML-DSA verification reports mismatch; security event |
 | `DAT_SIG_MALFORMED` | Permanent | Signature field is empty, invalid Base64Url, or has an algorithm-invalid fixed signature layout/length |
-| `DAT_SIG_KEY_MISSING` | Permanent | Signing was requested from an ECDSA public-only key |
+| `DAT_SIG_KEY_MISSING` | Permanent | Signing was requested from an ECDSA or ML-DSA public-only key |
 | `DAT_SIG_BACKEND` | Permanent | The signature/verification operation could not execute because of key-handle, key-type, or crypto-backend failure |
 | `DAT_SIG_UNKNOWN` | Permanent | Unexpected signature-area fallback |
 
@@ -87,7 +87,7 @@ It returns `false` for every other code. Malformed input, an unknown `cid`, inva
 
 | Code | Retry | Exact meaning |
 | --- | --- | --- |
-| `DAT_KEY_INVALID` | Permanent | Key length or structure does not match its algorithm: HMAC 32/48/64 bytes, AES 16/32 bytes, ECDSA point/scalar/uncompressed format/pair invalid |
+| `DAT_KEY_INVALID` | Permanent | Key length or structure does not match its algorithm: HMAC 32/48/64 bytes, AES 16/32 bytes, invalid ECDSA key or incorrect ML-DSA seed/public-key length |
 | `DAT_KEY_VERIFY_ONLY_UNSUPPORTED` | Permanent | Verify-only export was requested for HMAC, which has no public-key form |
 | `DAT_KEY_UNKNOWN` | Permanent | Unexpected key-area fallback |
 
@@ -167,3 +167,5 @@ The CMS server (`dat-cms`) returns these in a JSON envelope: `{"code":"DAT_REQ_A
 | `DAT_STORE_UNKNOWN` | `500` | `DAT_CMS_SERVER_ERROR` |
 
 `DAT_CMS_VERSION_RESET` is never produced from an error envelope; it is a state observation from a valid 2xx certificate response carrying a lower version.
+
+For ML-DSA, a decoded signature of the wrong length raises `DAT_SIG_MALFORMED`. A signature of the correct length that fails verification raises `DAT_SIG_MISMATCH`.

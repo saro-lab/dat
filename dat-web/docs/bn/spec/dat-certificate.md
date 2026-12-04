@@ -44,8 +44,11 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 | `ECDSA-P256` | ECDSA P-256 | সমর্থিত |
 | `ECDSA-P384` | ECDSA P-384 | সমর্থিত |
 | `ECDSA-P521` | ECDSA P-521 | সমর্থিত |
+| `ML-DSA-44` | FIPS 204 | সমর্থিত |
+| `ML-DSA-65` | FIPS 204 | সমর্থিত |
+| `ML-DSA-87` | FIPS 204 | সমর্থিত |
 
-HMAC একই কী দিয়ে স্বাক্ষর ও যাচাই করে, তাই যাচাইকারী সার্ভারকে সেই কী দিলে ইস্যুর ক্ষমতাও দেওয়া হয়। যেখানে ইস্যুর ক্ষমতা আলাদা রাখতে হবে সেখানে ECDSA ও verify-only সার্টিফিকেট ব্যবহার করুন।
+HMAC একই কী দিয়ে স্বাক্ষর ও যাচাই করে, তাই যাচাইকারী সার্ভারকে সেই কী দিলে ইস্যুর ক্ষমতাও দেওয়া হয়। যেখানে ইস্যুর ক্ষমতা আলাদা রাখতে হবে সেখানে ECDSA/ML-DSA ও verify-only সার্টিফিকেট ব্যবহার করুন।
 
 ## এনক্রিপশন algorithms
 
@@ -58,7 +61,21 @@ Algorithm names wire contract-এর অংশ। JWT alias দিয়ে এ�
 
 ## পূর্ণ ও verify-only সার্টিফিকেট
 
-পূর্ণ ECDSA সার্টিফিকেটে স্বাক্ষরের private key থাকে। verify-only সার্টিফিকেটে শুধু ECDSA public key থাকে, তবে `secure` decrypt করার AES key বজায় থাকে। তাই verify-only সার্ভিস DAT যাচাই ও decrypt করতে পারে, কিন্তু নতুন DAT ইস্যু করতে পারে না।
+পূর্ণ ECDSA/ML-DSA সার্টিফিকেটে স্বাক্ষরের private key থাকে। verify-only সার্টিফিকেটে শুধু ECDSA/ML-DSA public key থাকে, তবে `secure` decrypt করার AES key বজায় থাকে। তাই verify-only সার্ভিস DAT যাচাই ও decrypt করতে পারে, কিন্তু নতুন DAT ইস্যু করতে পারে না।
+
+## কোয়ান্টাম-প্রতিরোধী স্বাক্ষর {#ml-dsa}
+
+ইস্যু করার সার্টিফিকেটে ৩২ বাইটের গোপন সিড থাকে। শুধু যাচাইয়ের সার্টিফিকেটে থাকে পাবলিক কী। উভয়টিতেই `secure` ডিক্রিপ্ট করার AES কী থাকে। বিশুদ্ধ ML-DSA খালি কনটেক্সট ব্যবহার করে প্রথম চারটি ফিল্ডের মূল ASCII বাইটে স্বাক্ষর করে।
+
+| ML-DSA | পাবলিক কী (বাইট) | স্বাক্ষর (বাইট) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+২০২৬ সালের ২ ডিসেম্বর ONCD, NSA ও CISA জানায় যে সাম্প্রতিক AI গবেষণার ফল ব্যবহৃত কিছু ক্রিপ্টোগ্রাফিক পদ্ধতিকে প্রভাবিত করে। তারা একে তাৎক্ষণিক ও ব্যাপক হুমকি বলেনি বা RSA-2048 কী পুনরুদ্ধারের প্রমাণ ঘোষণা করেনি। DAT টোকেনে ML-DSA দিয়ে স্বাক্ষর করে এবং AES-GCM দিয়ে `secure` এনক্রিপ্ট করে। CMS সার্টিফিকেট পরিবহনের কী বিনিময় TLS প্রান্তে কনফিগার করুন। [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

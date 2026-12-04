@@ -1,6 +1,6 @@
 # DAT
 
-DAT is an ASCII string separated by dots (`.`). Each field appears exactly once in a fixed order, and the signature verifies that the preceding fields are exactly as transmitted.
+DAT has five dot-separated ASCII fields. The signature covers the original bytes of the first four fields and their separators.
 
 <WireFormat
   hint="Field order and separators are part of the specification."
@@ -27,7 +27,7 @@ expire.cid.plain.secure.signature
 | `secure` | Unpadded Base64Url | Bytes protected by the certificate's encryption algorithm |
 | `signature` | Unpadded Base64Url | Signature over the original ASCII bytes of `expire.cid.plain.secure` |
 
-Because `plain` is covered by the signature, it cannot be altered, but anyone can decode it. Put secrets, personal data, and values used directly for authorization decisions in `secure`. An empty `secure` field is valid.
+`plain` is signed and publicly decodable. Put secrets, personal data, and authorization data in `secure`. Empty `secure` is valid.
 
 ## Canonical representation
 
@@ -36,8 +36,6 @@ Because `plain` is covered by the signature, it cannot be altered, but anyone ca
 - Base64Url uses the URL-safe alphabet and does not allow `=` padding or whitespace.
 - Non-canonical Base64Url strings that represent the same bytes in multiple ways are rejected.
 - A string with a different field count or order is not a DAT.
-
-These rules prevent different implementations from accepting different strings as the same DAT.
 
 ## Issuance
 
@@ -52,16 +50,29 @@ Issuance is allowed only within the certificate's issuance window: `start <= now
 ## Verification
 
 1. Parse the DAT according to the canonical rules.
-2. Check that `expire > now`. A DAT with `expire == now` is expired.
+2. Require `expire > now`.
 3. Find the certificate matching `cid` and confirm that it remains valid for verification.
 4. Verify the signature over the original `expire.cid.plain.secure` bytes.
 5. Authenticate and decrypt `secure`, then return it together with `plain`.
 
-A parsing API that does not verify the signature is only for observation or diagnostics. Never use its output for authentication or authorization.
+Use unverified parsing for diagnostics only.
 
 ## Responsibilities outside the specification
 
-DAT does not define the user store, login method, authorization model, token transport header, or revocation list. The application decides which requests may use a verified payload.
+The application owns user storage, login, authorization, transport headers, and revocation.
+
+## Post-quantum signatures {#ml-dsa}
+
+The signature field alone occupies 3,227, 4,412 or 6,170 ASCII characters for ML-DSA-44, -65 or -87. Test the complete token against the cookie and HTTP header limits of browsers, proxies and servers.
+
+[Post-quantum signatures](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

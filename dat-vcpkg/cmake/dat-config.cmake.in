@@ -2,11 +2,11 @@
 
 include(CMakeFindDependencyMacro)
 
-# dat links OpenSSL/Threads/CURL PRIVATE, but the port is static-only, so
-# consumers must resolve them too or they get undefined references to EVP_*,
-# HMAC and pthread_*.
-find_dependency(OpenSSL)
+find_dependency(OpenSSL 3.0)
 find_dependency(Threads)
+if(@PThreads4W_FOUND@)
+    find_dependency(PThreads4W)
+endif()
 if(@DAT_HAS_CURL@)
     find_dependency(CURL)
 endif()

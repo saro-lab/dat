@@ -7,6 +7,7 @@
 
 #include "dat_util.h"
 #include "../include/dat/dat.h"
+#include "signature_provider.h"
 
 #ifndef NDEBUG
 int main(void) {
@@ -185,6 +186,7 @@ int main(void) {
     size_t idx = 0;
     uint64_t now = now_unix_timestamp();
     for (size_t sa = 0; sa < DAT_SIGNATURE_ALG_COUNT; sa++) {
+        if (!test_provider_supports(DAT_SIGNATURE_ALG_LIST[sa])) continue;
         for (size_t ca = 0; ca < DAT_CRYPTO_ALG_COUNT; ca++) {
             dat_certificate_t* cert = NULL;
             dat_error_t err = dat_certificate_create(0, now - 10, 200, 100,
@@ -195,6 +197,7 @@ int main(void) {
         }
     }
 
+    cert_count = idx;
     int loop_size = 10000;
     loops(1, loop_size, certs, cert_count, plain_buf, secure_buf);
     loops(0, loop_size, certs, cert_count, plain_buf, secure_buf);

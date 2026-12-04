@@ -55,6 +55,18 @@ Durante un fallo temporal del almacén, el servidor puede proporcionar la últim
 
 La implementación, la base de datos, los tokens de acceso y la configuración de ejecución se describen en la [guía del servicio DAT CMS](../svc/docker-saro-lab-dat-cms).
 
+## Firmas poscuánticas {#ml-dsa}
+
+Actualiza los verificadores antes de emitir con un `cid` nuevo. Mientras queden clientes 4.7, utiliza una instancia de CMS y un almacenamiento independientes. Un algoritmo desconocido puede hacer que un cliente antiguo rechace todo el lote de certificados. Configura el intercambio híbrido de claves TLS por separado en cada extremo TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

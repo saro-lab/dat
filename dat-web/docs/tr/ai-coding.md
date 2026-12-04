@@ -4,8 +4,6 @@ AI'ye mevcut projenizi ve istediğiniz davranışı anlatarak DAT'yi daha kolay 
 
 ## Basit uygulama
 
-Temel yapıyı hızla oluşturmak istediğinizde bu istemi kullanın.
-
 ```text
 Kotlin ve Spring Boot kullanıyorum.
 Spring Security'ye DAT kimlik doğrulaması ekle.
@@ -27,8 +25,6 @@ uygulamayı mevcut proje yapısına ve kodlama stiline uygun yaz.
 ```
 
 ## Ayrıntılı uygulama
-
-Kimlik doğrulama yöntemini ve hata işlemeyi kesin olarak belirtmek istediğinizde bu istemi kullanın.
 
 ```text
 Bu proje Kotlin, Spring Boot ve Spring Security kullanıyor.

@@ -98,4 +98,6 @@ DAT CMS bersifat opsional; lingkungan yang membagikan sertifikat secara langsung
 
 </div>
 
+Pada demo, pilih ML-DSA dan AES, buat sertifikat lengkap, lalu terbitkan token. Ekspor sertifikat yang sama dalam mode khusus verifikasi untuk memverifikasi dan mendekripsi token. [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

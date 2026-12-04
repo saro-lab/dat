@@ -1,10 +1,8 @@
 # AI vibe coding
 
-Tell an AI about your current project and the behavior you want to make DAT easier to integrate. In the examples below, change only the URL and environment variable names to match your project.
+Use these prompts with your project’s CMS URL and environment variables.
 
 ## Simple implementation
-
-Use this prompt when you want to create the basic structure quickly.
 
 ```text
 I'm using Kotlin and Spring Boot.
@@ -27,8 +25,6 @@ and follow the existing project structure and coding style.
 ```
 
 ## Detailed implementation
-
-Use this prompt when you want to specify the authentication flow and error handling precisely.
 
 ```text
 This project uses Kotlin, Spring Boot, and Spring Security.

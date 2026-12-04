@@ -17,7 +17,10 @@ typedef enum {
     DAT_SIG_HMAC_SHA512_MFS,
     DAT_SIG_ECDSA_P256,
     DAT_SIG_ECDSA_P384,
-    DAT_SIG_ECDSA_P521
+    DAT_SIG_ECDSA_P521,
+    DAT_SIG_ML_DSA_44,
+    DAT_SIG_ML_DSA_65,
+    DAT_SIG_ML_DSA_87
 } dat_signature_alg_t;
 
 typedef enum {
@@ -25,7 +28,7 @@ typedef enum {
     DAT_CRYPTO_IV_AES256_GCM
 } dat_crypto_alg_t;
 
-extern const dat_signature_alg_t DAT_SIGNATURE_ALG_LIST[6];
+extern const dat_signature_alg_t DAT_SIGNATURE_ALG_LIST[9];
 extern const size_t DAT_SIGNATURE_ALG_COUNT;
 extern const dat_crypto_alg_t DAT_CRYPTO_ALG_LIST[2];
 extern const size_t DAT_CRYPTO_ALG_COUNT;

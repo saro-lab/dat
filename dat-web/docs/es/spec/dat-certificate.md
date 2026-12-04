@@ -44,8 +44,11 @@ Si el certificado se elimina en cuanto termina el periodo de emisión, los DAT y
 | `ECDSA-P256` | ECDSA P-256 | Compatible |
 | `ECDSA-P384` | ECDSA P-384 | Compatible |
 | `ECDSA-P521` | ECDSA P-521 | Compatible |
+| `ML-DSA-44` | FIPS 204 | Compatible |
+| `ML-DSA-65` | FIPS 204 | Compatible |
+| `ML-DSA-87` | FIPS 204 | Compatible |
 
-HMAC usa la misma clave para firmar y verificar, de modo que entregar la clave a un servidor verificador también le permite emitir. En entornos que deben separar el permiso de emisión, utiliza ECDSA y certificados exclusivos para verificación.
+HMAC usa la misma clave para firmar y verificar, de modo que entregar la clave a un servidor verificador también le permite emitir. En entornos que deben separar el permiso de emisión, utiliza ECDSA/ML-DSA y certificados exclusivos para verificación.
 
 ## Algoritmos de cifrado
 
@@ -58,7 +61,21 @@ Los nombres de los algoritmos forman parte del contrato de wire. No se sustituye
 
 ## Certificados completos y exclusivos para verificación
 
-Un certificado ECDSA completo incluye la clave privada necesaria para firmar. Un certificado exclusivo para verificación conserva únicamente la clave pública ECDSA, pero mantiene la clave AES necesaria para descifrar `secure`. Por ello, un servicio exclusivo para verificación puede comprobar y descifrar DAT, pero no puede emitir otros nuevos.
+Un certificado ECDSA/ML-DSA completo incluye la clave privada necesaria para firmar. Un certificado exclusivo para verificación conserva únicamente la clave pública ECDSA/ML-DSA, pero mantiene la clave AES necesaria para descifrar `secure`. Por ello, un servicio exclusivo para verificación puede comprobar y descifrar DAT, pero no puede emitir otros nuevos.
+
+## Firmas poscuánticas {#ml-dsa}
+
+El certificado de emisión guarda una semilla secreta de 32 bytes y el de verificación guarda la clave pública. Ambos incluyen la clave AES que descifra `secure`. ML-DSA puro firma los bytes ASCII originales de los cuatro primeros campos con un contexto vacío.
+
+| ML-DSA | Clave pública (bytes) | Firma (bytes) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+El 2 de diciembre de 2026, ONCD, NSA y CISA anunciaron que recientes hallazgos en IA afectan a algunos sistemas criptográficos en uso. No los calificaron como una amenaza inmediata y generalizada ni anunciaron que se hubiera recuperado una clave RSA-2048. DAT firma el token con ML-DSA y cifra `secure` con AES-GCM. El intercambio de claves para transportar certificados CMS se configura en los extremos TLS. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

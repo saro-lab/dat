@@ -98,4 +98,6 @@ DAT CMS est facultatif ; les environnements qui distribuent directement les cert
 
 </div>
 
+Dans la démo, choisissez ML-DSA et AES, générez un certificat complet et émettez un jeton. Exportez le même certificat en mode vérification pour vérifier et déchiffrer le jeton. [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

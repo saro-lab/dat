@@ -1,89 +1,74 @@
 # DAT - Distributed Access Token
 
-## Document
+[Spec overview](https://dat.saro.me/--/intro) · [C# Example](https://dat.saro.me/--/libs/nuget-saro-dat)
 
-### [DAT Run Online](https://dat.saro.me)
+[Clients and algorithms](https://github.com/saro-lab/dat)
 
-### [What is DAT](https://dat.saro.me/--/intro)
+This package targets DAT 4.8.0. All 4.8.x releases are fully wire- and API-compatible.
 
-### [C# Example](https://dat.saro.me/--/libs/nuget-saro-dat)
-
-## Support algorithm
-### Signature
-| name            | note                  |
-|-----------------|-----------------------|
-| ECDSA-P256      | = secp256r1           |
-| ECDSA-P384      | = secp384r1           |
-| ECDSA-P521      | = secp521r1           |
-| HMAC-SHA256-MFS | = 256Bit Fixed Secret |
-| HMAC-SHA384-MFS | = 384Bit Fixed Secret |
-| HMAC-SHA512-MFS | = 512Bit Fixed Secret |
-- MFS : Maximum(Same Bit) Fixed Secret
-
-### Crypto
-| name       | note                          |
-|------------|-------------------------------|
-| IV-AES128-GCM | (IV=NONCE:96BIT) + AES128 GCM |
-| IV-AES256-GCM | (IV=NONCE:96BIT) + AES256 GCM |
-
+ML-DSA-44, ML-DSA-65 and ML-DSA-87 use pure ML-DSA with an empty context and either DAT AES-GCM algorithm. A full certificate carries a 32-byte signing seed. A verify-only certificate carries the raw public key and retains the AES key. Upgrade all consumers of a certificate feed before adding an ML-DSA certificate.
 
 # Performance
 - random plain and secure test
-- mac mini m4 2024 basic (10 core)
+- Machine: Mac mini M6 (12 cores, 32 GB)
+- OS: macOS 27.2.1 (arm64)
+- Runtime: .NET 10.0.15; Release
+- DAT version: 4.7.2
+- Measured: 2026-11-11
 - [BenchTest.cs](Saro.Dat.Tests/BenchTest.cs)
 ```
-Plain : gBj61uokB2tkH3ARfxH9XRrEK1Zw2pAOE9toqUAdg1h6qJYoDuZQBnX8z3w0LeWxXwqkm4Pn5oYQh26N8oG2oGQEZSo5134DVi70
-Secure : 6LxD2YGHj15LfwWYDJqjPY16pnwRS2FQdQFi2tz2lqAmkqti80i1zvmb1C7qnUEhDhwYiaJ6x7CUjfcmiHj6dTajUHHNRRDBblJa
+Plain : M2zczwsrKB3GRWpfdEsuVJSOixRAKaF7udE00yVhAB2hZXuBrnx3k0VcYXbfYrhenBoA18eWQsMDKC3VsLmVhjeBqNGEgREqhEIT
+Secure : f8pfYEM8dDTFogvECo5iZpUyvn3hkCJD96Lh0ff8FhTX9DQmvZdsPb4UnMPYi8wOvR78ulkqNvwcGHk4BgjYAI9PvhNEO15z8QYL
 
 Multi-Thread
-HmacSha256Mfs IvAes128Gcm Issue * 10000 : 17ms
-HmacSha256Mfs IvAes128Gcm Parse * 10000 : 14ms
-HmacSha256Mfs IvAes256Gcm Issue * 10000 : 13ms
-HmacSha256Mfs IvAes256Gcm Parse * 10000 : 14ms
-HmacSha384Mfs IvAes128Gcm Issue * 10000 : 15ms
-HmacSha384Mfs IvAes128Gcm Parse * 10000 : 11ms
-HmacSha384Mfs IvAes256Gcm Issue * 10000 : 18ms
-HmacSha384Mfs IvAes256Gcm Parse * 10000 : 12ms
-HmacSha512Mfs IvAes128Gcm Issue * 10000 : 14ms
-HmacSha512Mfs IvAes128Gcm Parse * 10000 : 11ms
-HmacSha512Mfs IvAes256Gcm Issue * 10000 : 17ms
-HmacSha512Mfs IvAes256Gcm Parse * 10000 : 12ms
-EcdsaP256 IvAes128Gcm Issue * 10000 : 200ms
-EcdsaP256 IvAes128Gcm Parse * 10000 : 178ms
-EcdsaP256 IvAes256Gcm Issue * 10000 : 211ms
-EcdsaP256 IvAes256Gcm Parse * 10000 : 193ms
-EcdsaP384 IvAes128Gcm Issue * 10000 : 538ms
-EcdsaP384 IvAes128Gcm Parse * 10000 : 501ms
-EcdsaP384 IvAes256Gcm Issue * 10000 : 514ms
-EcdsaP384 IvAes256Gcm Parse * 10000 : 489ms
-EcdsaP521 IvAes128Gcm Issue * 10000 : 1438ms
-EcdsaP521 IvAes128Gcm Parse * 10000 : 1416ms
-EcdsaP521 IvAes256Gcm Issue * 10000 : 1449ms
-EcdsaP521 IvAes256Gcm Parse * 10000 : 1406ms
+HmacSha256Mfs IvAes128Gcm Issue * 10000 : 12ms
+HmacSha256Mfs IvAes128Gcm Parse * 10000 : 7ms
+HmacSha256Mfs IvAes256Gcm Issue * 10000 : 9ms
+HmacSha256Mfs IvAes256Gcm Parse * 10000 : 8ms
+HmacSha384Mfs IvAes128Gcm Issue * 10000 : 9ms
+HmacSha384Mfs IvAes128Gcm Parse * 10000 : 7ms
+HmacSha384Mfs IvAes256Gcm Issue * 10000 : 8ms
+HmacSha384Mfs IvAes256Gcm Parse * 10000 : 9ms
+HmacSha512Mfs IvAes128Gcm Issue * 10000 : 10ms
+HmacSha512Mfs IvAes128Gcm Parse * 10000 : 7ms
+HmacSha512Mfs IvAes256Gcm Issue * 10000 : 9ms
+HmacSha512Mfs IvAes256Gcm Parse * 10000 : 6ms
+EcdsaP256 IvAes128Gcm Issue * 10000 : 145ms
+EcdsaP256 IvAes128Gcm Parse * 10000 : 131ms
+EcdsaP256 IvAes256Gcm Issue * 10000 : 147ms
+EcdsaP256 IvAes256Gcm Parse * 10000 : 130ms
+EcdsaP384 IvAes128Gcm Issue * 10000 : 371ms
+EcdsaP384 IvAes128Gcm Parse * 10000 : 359ms
+EcdsaP384 IvAes256Gcm Issue * 10000 : 370ms
+EcdsaP384 IvAes256Gcm Parse * 10000 : 363ms
+EcdsaP521 IvAes128Gcm Issue * 10000 : 1026ms
+EcdsaP521 IvAes128Gcm Parse * 10000 : 1029ms
+EcdsaP521 IvAes256Gcm Issue * 10000 : 1027ms
+EcdsaP521 IvAes256Gcm Parse * 10000 : 1003ms
 
 Single-Thread
-HmacSha256Mfs IvAes128Gcm Issue * 10000 : 31ms
-HmacSha256Mfs IvAes128Gcm Parse * 10000 : 32ms
-HmacSha256Mfs IvAes256Gcm Issue * 10000 : 29ms
-HmacSha256Mfs IvAes256Gcm Parse * 10000 : 31ms
-HmacSha384Mfs IvAes128Gcm Issue * 10000 : 33ms
-HmacSha384Mfs IvAes128Gcm Parse * 10000 : 37ms
-HmacSha384Mfs IvAes256Gcm Issue * 10000 : 35ms
-HmacSha384Mfs IvAes256Gcm Parse * 10000 : 36ms
-HmacSha512Mfs IvAes128Gcm Issue * 10000 : 32ms
-HmacSha512Mfs IvAes128Gcm Parse * 10000 : 34ms
-HmacSha512Mfs IvAes256Gcm Issue * 10000 : 33ms
-HmacSha512Mfs IvAes256Gcm Parse * 10000 : 35ms
-EcdsaP256 IvAes128Gcm Issue * 10000 : 870ms
-EcdsaP256 IvAes128Gcm Parse * 10000 : 806ms
-EcdsaP256 IvAes256Gcm Issue * 10000 : 868ms
-EcdsaP256 IvAes256Gcm Parse * 10000 : 793ms
-EcdsaP384 IvAes128Gcm Issue * 10000 : 2205ms
-EcdsaP384 IvAes128Gcm Parse * 10000 : 2133ms
-EcdsaP384 IvAes256Gcm Issue * 10000 : 2200ms
-EcdsaP384 IvAes256Gcm Parse * 10000 : 2123ms
-EcdsaP521 IvAes128Gcm Issue * 10000 : 6215ms
-EcdsaP521 IvAes128Gcm Parse * 10000 : 6251ms
-EcdsaP521 IvAes256Gcm Issue * 10000 : 6218ms
-EcdsaP521 IvAes256Gcm Parse * 10000 : 6194ms
+HmacSha256Mfs IvAes128Gcm Issue * 10000 : 24ms
+HmacSha256Mfs IvAes128Gcm Parse * 10000 : 18ms
+HmacSha256Mfs IvAes256Gcm Issue * 10000 : 18ms
+HmacSha256Mfs IvAes256Gcm Parse * 10000 : 16ms
+HmacSha384Mfs IvAes128Gcm Issue * 10000 : 23ms
+HmacSha384Mfs IvAes128Gcm Parse * 10000 : 19ms
+HmacSha384Mfs IvAes256Gcm Issue * 10000 : 21ms
+HmacSha384Mfs IvAes256Gcm Parse * 10000 : 19ms
+HmacSha512Mfs IvAes128Gcm Issue * 10000 : 23ms
+HmacSha512Mfs IvAes128Gcm Parse * 10000 : 20ms
+HmacSha512Mfs IvAes256Gcm Issue * 10000 : 23ms
+HmacSha512Mfs IvAes256Gcm Parse * 10000 : 20ms
+EcdsaP256 IvAes128Gcm Issue * 10000 : 718ms
+EcdsaP256 IvAes128Gcm Parse * 10000 : 651ms
+EcdsaP256 IvAes256Gcm Issue * 10000 : 724ms
+EcdsaP256 IvAes256Gcm Parse * 10000 : 626ms
+EcdsaP384 IvAes128Gcm Issue * 10000 : 1877ms
+EcdsaP384 IvAes128Gcm Parse * 10000 : 1808ms
+EcdsaP384 IvAes256Gcm Issue * 10000 : 1875ms
+EcdsaP384 IvAes256Gcm Parse * 10000 : 1796ms
+EcdsaP521 IvAes128Gcm Issue * 10000 : 4904ms
+EcdsaP521 IvAes128Gcm Parse * 10000 : 4981ms
+EcdsaP521 IvAes256Gcm Issue * 10000 : 4884ms
+EcdsaP521 IvAes256Gcm Parse * 10000 : 4861ms
 ```

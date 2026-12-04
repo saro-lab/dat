@@ -1,6 +1,7 @@
 <template>
   <article>
     <h1>DAT CMS</h1>
+    <p><a :href="`${root}/spec/cms#ml-dsa`">ML-DSA · TLS</a></p>
 
     <template v-if="isKorean">
       <p>DAT CMS는 인증서를 생성하고 데이터베이스에 보관하며, 발급 서비스와 검증 서비스에 역할에 맞는 인증서를 전달합니다. 프로토콜 동작은 <a :href="`${root}/spec/cms`">DAT CMS 규격</a>에서 설명합니다.</p>

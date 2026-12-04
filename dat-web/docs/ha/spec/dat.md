@@ -63,6 +63,19 @@ Parsing API da ba sa tabbatar da sa hannu na lura ko bincike ne kawai. Kada a yi
 
 DAT ba ya ayyana ma'ajiyar masu amfani, hanyar login, tsarin izini, header na isar da token ko jerin soke token. Manhaja ce ke yanke shawarar wace buƙata za ta amince da verified payload.
 
+## Sa hannun dijital mai jure wa kwamfutocin kwantam {#ml-dsa}
+
+Filin sa hannun ML-DSA-44, -65 da -87 kaɗai yana ɗaukar haruffan ASCII 3,227, 4,412 da 6,170 bi da bi. Gwada cikakken token da iyakokin girman kuki da kanun HTTP na burauza, wakili da sabar.
+
+[Sa hannun dijital mai jure wa kwamfutocin kwantam](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

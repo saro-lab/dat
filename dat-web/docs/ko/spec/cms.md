@@ -55,6 +55,18 @@ DAT CMS는 인증서를 생성·보관하고 클라이언트 매니저에 전달
 
 배포, 데이터베이스, 접근 토큰과 실행 구성은 [DAT CMS 서비스 가이드](../svc/docker-saro-lab-dat-cms)에서 이어집니다.
 
+## 양자내성 서명 {#ml-dsa}
+
+먼저 검증기를 업데이트한 뒤 새 `cid`로 발급하세요. 4.7 클라이언트가 남아 있는 동안 별도 CMS와 저장소를 사용하세요. 구버전은 모르는 이름 하나 때문에 인증서 배치 전체를 거부할 수 있습니다. CMS 연결의 하이브리드 TLS 키 교환은 TLS 종단에서 별도로 설정합니다.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

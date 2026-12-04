@@ -44,8 +44,11 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 | `ECDSA-P256` | ECDSA P-256 | 支持 |
 | `ECDSA-P384` | ECDSA P-384 | 支持 |
 | `ECDSA-P521` | ECDSA P-521 | 支持 |
+| `ML-DSA-44` | FIPS 204 | 支持 |
+| `ML-DSA-65` | FIPS 204 | 支持 |
+| `ML-DSA-87` | FIPS 204 | 支持 |
 
-HMAC 使用同一密钥签名和验证，因此向验证服务器提供该密钥也会授予签发权。在需要分离签发权的环境中，请使用 ECDSA 和仅验证证书。
+HMAC 使用同一密钥签名和验证，因此向验证服务器提供该密钥也会授予签发权。在需要分离签发权的环境中，请使用 ECDSA/ML-DSA 和仅验证证书。
 
 ## 加密算法
 
@@ -58,7 +61,21 @@ HMAC 使用同一密钥签名和验证，因此向验证服务器提供该密钥
 
 ## 完整证书与仅验证证书
 
-完整 ECDSA 证书包含签名所需的私钥。仅验证证书只保留 ECDSA 公钥，但保留解密 `secure` 所需的 AES 密钥。因此，仅验证服务可验证和解密 DAT，但不能签发新 DAT。
+完整 ECDSA/ML-DSA 证书包含签名所需的私钥。仅验证证书只保留 ECDSA/ML-DSA 公钥，但保留解密 `secure` 所需的 AES 密钥。因此，仅验证服务可验证和解密 DAT，但不能签发新 DAT。
+
+## 后量子签名 {#ml-dsa}
+
+签发证书保存 32 字节的秘密种子，仅验证证书保存公钥。两者都含有解密 `secure` 的 AES 密钥。纯 ML-DSA 使用空上下文，对前四个字段的原始 ASCII 字节签名。
+
+| ML-DSA | 公钥（字节） | 签名（字节） |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+2026年12月2日，美国 ONCD、NSA 和 CISA 表示，近期 AI 研究影响到部分正在使用的密码技术。三家机构未将其评为迫在眉睫且普遍的威胁，也未公布恢复 RSA-2048 密钥的实证。DAT 用 ML-DSA 对令牌签名，使用 AES-GCM 加密 `secure`。传输 CMS 证书所用的密钥交换在 TLS 端点配置。 [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

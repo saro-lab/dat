@@ -63,6 +63,19 @@ expire.cid.plain.secure.signature
 
 DAT はユーザーストア、ログイン方法、認可モデル、トークン転送ヘッダー、失効リストを定義しません。検証済みペイロードの使用を許可するリクエストはアプリケーションが決定します。
 
+## 耐量子署名 {#ml-dsa}
+
+ML-DSA-44、-65、-87 の署名フィールドだけでそれぞれ 3,227、4,412、6,170 文字です。トークン全体がブラウザー、プロキシ、サーバーの Cookie・HTTP ヘッダーの上限に収まることを確認してください。
+
+[耐量子署名](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

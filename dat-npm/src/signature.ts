@@ -1,18 +1,20 @@
 import {DatArrayBuffer, DatUint8Array,} from "./index.js";
 import {DatError, DatErrorCodes} from "./error.js";
+import {exportMlDsaKey, importMlDsaKeys, isMlDsa, mlDsaSizes, PortableMlDsaKey, type MlDsaAlgorithm} from "./signature.mldsa.js";
 
 export type DatSignatureAlgorithm =
     "HMAC-SHA256-MFS" | "HMAC-SHA384-MFS" | "HMAC-SHA512-MFS" |
-    "ECDSA-P256" | "ECDSA-P384" | "ECDSA-P521";
+    "ECDSA-P256" | "ECDSA-P384" | "ECDSA-P521" | MlDsaAlgorithm;
 
 export const DatSignatureAlgorithms: DatSignatureAlgorithm[] = [
     "HMAC-SHA256-MFS", "HMAC-SHA384-MFS", "HMAC-SHA512-MFS",
-    "ECDSA-P256", "ECDSA-P384", "ECDSA-P521"
+    "ECDSA-P256", "ECDSA-P384", "ECDSA-P521",
+    "ML-DSA-44", "ML-DSA-65", "ML-DSA-87"
 ];
 
 type SignatureConfig = {
     name: string;
-    hash: { name: string };
+    hash?: { name: string };
     namedCurve?: string;
     privateLen?: number;
     publicLen?: number;
@@ -29,9 +31,11 @@ const SIGNATURE_CONFIG: Record<string, SignatureConfig> = {
 };
 
 function getCryptoConfig(algorithm: string): SignatureConfig {
-    const config = SIGNATURE_CONFIG[algorithm];
-    if (config) {
-        return config;
+    if (isMlDsa(algorithm)) {
+        return { name: algorithm };
+    }
+    if (Object.hasOwn(SIGNATURE_CONFIG, algorithm)) {
+        return SIGNATURE_CONFIG[algorithm];
     }
     throw new DatError(DatErrorCodes.CONFIG_ALG_UNSUPPORTED, `unknown signature algorithm: ${algorithm}`);
 }
@@ -40,12 +44,12 @@ export class DatSignature {
     private readonly config: SignatureConfig;
     public readonly algorithm: DatSignatureAlgorithm;
     private readonly signingKey: CryptoKey | null;
-    private readonly verifyingKey: CryptoKey;
+    private readonly verifyingKey: CryptoKey | PortableMlDsaKey;
 
     constructor(
         algorithm: DatSignatureAlgorithm,
         signingKey: CryptoKey | null,
-        verifyingKey: CryptoKey,
+        verifyingKey: CryptoKey | PortableMlDsaKey,
         config: SignatureConfig = getCryptoConfig(algorithm),
     ) {
         this.algorithm = algorithm;
@@ -56,9 +60,17 @@ export class DatSignature {
 
     static async generate(algorithm: DatSignatureAlgorithm): Promise<DatSignature> {
         const config = getCryptoConfig(algorithm);
+        if (isMlDsa(algorithm)) {
+            const seed = crypto.getRandomValues(new Uint8Array(32));
+            try {
+                return new DatSignature(algorithm, ...await importMlDsaKeys(algorithm, seed), config);
+            } finally {
+                seed.fill(0);
+            }
+        }
         if (config.name === "HMAC") {
             const key = await crypto.subtle.generateKey(
-                { name: "HMAC", hash: config.hash, length: config.hmacLen! * 8 },
+                { name: "HMAC", hash: config.hash!, length: config.hmacLen! * 8 },
                 true,
                 ["sign", "verify"]
             );
@@ -75,6 +87,19 @@ export class DatSignature {
 
     static async imports(algorithm: string, base64: string): Promise<DatSignature> {
         const config = getCryptoConfig(algorithm);
+        if (isMlDsa(algorithm)) {
+            let bytes: Uint8Array<ArrayBuffer>;
+            try {
+                bytes = DatUint8Array.fromBase64Url(base64);
+            } catch (error) {
+                throw new DatError(DatErrorCodes.KEY_INVALID, "ML-DSA key is not base64url", error);
+            }
+            try {
+                return new DatSignature(algorithm, ...await importMlDsaKeys(algorithm, bytes), config);
+            } finally {
+                bytes.fill(0);
+            }
+        }
         const bytes = DatUint8Array.fromBase64Url(base64);
 
         if (config.name === "HMAC") {
@@ -83,7 +108,7 @@ export class DatSignature {
             }
             const key = await crypto.subtle.importKey(
                 "raw", bytes,
-                { name: "HMAC", hash: config.hash },
+                { name: "HMAC", hash: config.hash! },
                 true,
                 ["sign", "verify"]
             );
@@ -143,6 +168,18 @@ export class DatSignature {
         if (verifyOnly && !this.supportVerifyOnly()) {
             throw new DatError(DatErrorCodes.KEY_VERIFY_ONLY_UNSUPPORTED, this.algorithm);
         }
+        if (this.verifyingKey instanceof PortableMlDsaKey) {
+            return DatUint8Array.toBase64Url(verifyOnly ? this.verifyingKey.publicKey : this.verifyingKey.seed ?? this.verifyingKey.publicKey);
+        }
+        if (isMlDsa(this.algorithm)) {
+            const privateKey = verifyOnly ? null : this.signingKey;
+            const bytes = new Uint8Array(await exportMlDsaKey(privateKey ?? this.verifyingKey));
+            try {
+                return DatUint8Array.toBase64Url(bytes);
+            } finally {
+                bytes.fill(0);
+            }
+        }
         if (this.config.name === "HMAC") {
             const bytes = await crypto.subtle.exportKey("raw", this.verifyingKey);
             return DatArrayBuffer.toBase64Url(bytes);
@@ -159,22 +196,28 @@ export class DatSignature {
     }
 
     async sign(body: ArrayBufferLike | Uint8Array | string | null | undefined): Promise<ArrayBuffer> {
-        if (!this.signingKey) {
+        if (!this.signable()) {
             throw new DatError(DatErrorCodes.SIG_KEY_MISSING, "this key is verify-only");
         }
         const bytes = DatArrayBuffer.from(body);
         if (!bytes.byteLength) {
             throw new DatError(DatErrorCodes.CONFIG_ARGUMENT_INVALID, "body to sign is empty");
         }
+        if (this.verifyingKey instanceof PortableMlDsaKey) {
+            return this.verifyingKey.sign(bytes);
+        }
+        if (isMlDsa(this.algorithm)) {
+            return crypto.subtle.sign(this.algorithm, this.signingKey!, bytes);
+        }
         if (this.config.name === "HMAC") {
             return crypto.subtle.sign(
                 { name: "HMAC" },
-                this.signingKey, bytes
+                this.signingKey!, bytes
             );
         } else {
             return crypto.subtle.sign(
-                { name: "ECDSA", hash: this.config.hash },
-                this.signingKey, bytes
+                { name: "ECDSA", hash: this.config.hash! },
+                this.signingKey!, bytes
             );
         }
     }
@@ -185,6 +228,15 @@ export class DatSignature {
             return false;
         }
         const sigBytes = DatArrayBuffer.fromBase64Url(signature);
+        if (isMlDsa(this.algorithm) && sigBytes.byteLength !== mlDsaSizes[this.algorithm].signature) {
+            throw new DatError(DatErrorCodes.SIG_MALFORMED, `expected ${mlDsaSizes[this.algorithm].signature} signature bytes`);
+        }
+        if (this.verifyingKey instanceof PortableMlDsaKey) {
+            return this.verifyingKey.verify(bodyBytes, sigBytes);
+        }
+        if (isMlDsa(this.algorithm)) {
+            return crypto.subtle.verify(this.algorithm, this.verifyingKey, sigBytes, bodyBytes);
+        }
         if (this.config.name === "HMAC") {
             return crypto.subtle.verify(
                 { name: "HMAC" },
@@ -193,7 +245,7 @@ export class DatSignature {
             );
         } else {
             return crypto.subtle.verify(
-                { name: "ECDSA", hash: this.config.hash },
+                { name: "ECDSA", hash: this.config.hash! },
                 this.verifyingKey,
                 sigBytes, bodyBytes
             );
@@ -201,11 +253,15 @@ export class DatSignature {
     }
 
     signable(): boolean {
-        return this.signingKey !== null;
+        return this.verifyingKey instanceof PortableMlDsaKey ? this.verifyingKey.seed !== null : this.signingKey !== null;
     }
 
     pair(): boolean {
-        return this.config.name === "ECDSA";
+        return DatSignature.supportsVerifyOnly(this.algorithm);
+    }
+
+    static supportsVerifyOnly(algorithm: DatSignatureAlgorithm): boolean {
+        return getCryptoConfig(algorithm).name !== "HMAC";
     }
 
     supportVerifyOnly(): boolean {

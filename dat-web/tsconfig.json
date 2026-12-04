@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    /* 기본 설정 */
     "target": "esnext",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "module": "esnext",

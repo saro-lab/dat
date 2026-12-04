@@ -9,6 +9,7 @@ import {
     DatSignature,
     DatSignatureAlgorithm,
     DatSignatureAlgorithms,
+    DatUint8Array,
     randomBase62,
 } from "./index.test.js";
 import {Unixtime} from "infinite-unixtime";
@@ -23,6 +24,19 @@ async function generate(cid: bigint|number, signatureAlgorithm: DatSignatureAlgo
 }
 
 describe('DAT Manager Test', () => {
+    it.each(['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'] as const)('%s classifies signature errors', async algorithm => {
+        const certificate = await generate(1, algorithm, 'IV-AES256-GCM');
+        const manager = DatManager.from([certificate]);
+        const fields = (await manager.issue('public', 'secret')).split('.');
+        const signature = DatUint8Array.fromBase64Url(fields.pop()!);
+        const tokenWith = (signatureBytes: Uint8Array) => [...fields, DatUint8Array.toBase64Url(signatureBytes)].join('.');
+
+        await expect(manager.parse(tokenWith(signature.subarray(1)))).rejects.toMatchObject({code: 'DAT_SIG_MALFORMED'});
+        await expect(manager.parse(tokenWith(DatUint8Array.concat(signature, Uint8Array.of(0))))).rejects.toMatchObject({code: 'DAT_SIG_MALFORMED'});
+        signature[0] ^= 1;
+        await expect(manager.parse(tokenWith(signature))).rejects.toMatchObject({code: 'DAT_SIG_MISMATCH'});
+    });
+
     it('DAT Manager Test', async () => {
 
         let cid: number = 1;

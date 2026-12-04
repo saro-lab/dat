@@ -1,6 +1,8 @@
 package test.kt
 
 import me.saro.dat.Unixtime
+import me.saro.dat.DatUtils.Companion.decodeBase64Url
+import me.saro.dat.DatUtils.Companion.encodeBase64Url
 import me.saro.dat.crypto.DatCrypto
 import me.saro.dat.crypto.DatCryptoAlgorithm
 import me.saro.dat.dat.Dat
@@ -73,6 +75,22 @@ class ErrorCodeTest {
         val body = token.substring(0, token.lastIndexOf('.'))
 
         assertEquals(DatErrorCode.SIG_MALFORMED.code, codeOfResult(Dat.parse("$body.")))
+    }
+
+    @Test
+    fun mlDsaSignatureErrors() {
+        for (algorithm in listOf(DatSignatureAlgorithm.ML_DSA_44, DatSignatureAlgorithm.ML_DSA_65, DatSignatureAlgorithm.ML_DSA_87)) {
+            val cert = DatCertificate.generate(7, Unixtime.now() - 10, 200, 100, algorithm, cryAlg)
+            val token = DatManager.issue(cert, "p", "s").getOrThrow()
+            val body = token.substringBeforeLast('.')
+            val signature = decodeBase64Url(token.substringAfterLast('.'))
+            for (length in listOf(signature.size - 1, signature.size + 1)) {
+                val encoded = encodeBase64Url(signature.copyOf(length))
+                assertEquals(DatErrorCode.SIG_MALFORMED.code, codeOfResult(DatManager.parse(cert, "$body.$encoded")))
+            }
+            signature[0] = (signature[0].toInt() xor 1).toByte()
+            assertEquals(DatErrorCode.SIG_MISMATCH.code, codeOfResult(DatManager.parse(cert, "$body.${encodeBase64Url(signature)}")))
+        }
     }
 
     @Test

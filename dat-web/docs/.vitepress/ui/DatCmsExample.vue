@@ -216,7 +216,7 @@ import {computed, onMounted, ref} from "vue";
 import { CronExpressionParser } from 'cron-parser';
 import LogBox, {LogItem} from "./LogBox.vue";
 import {
-  DatCryptoAlgorithm, DatCryptoAlgorithms, DatSignatureAlgorithm, DatSignatureAlgorithms,
+  DatCryptoAlgorithm, DatCryptoAlgorithms, DatSignature, DatSignatureAlgorithm, DatSignatureAlgorithms,
 } from "saro-dat";
 import CodeBox from "./CodeBox.vue";
 import {useTranslate} from "../src/langs";
@@ -489,7 +489,7 @@ async function makeCode() {
   _curlCommand += `\ncurl ${curlAuthCertFull}"${curlHost}/${_apiVer}/certs?version=0"`;
   _curlCommand += `\n# json`;
   _curlCommand += `\ncurl ${curlAuthCertFull}"${curlHost}/${_apiVer}/certs.json?version=0"`;
-  if (_sa.startsWith('ECDSA-')) {
+  if (DatSignature.supportsVerifyOnly(_sa)) {
     _curlCommand += `\n\n# get certificate list (verify-only)`;
     _curlCommand += `\ncurl ${curlAuthCertVerify}${curlHost}/${_apiVer}/certs/verify-only`;
     _curlCommand += `\n# with version - to reduce network traffic`;

@@ -1,6 +1,6 @@
 # Error codes
 
-DAT implementations provide stable error codes separately from human-readable messages. Programs should make decisions from the code and retry classification, not by comparing message strings.
+Branch on stable error codes and retry classes.
 
 ## Code format
 
@@ -119,7 +119,7 @@ A cryptographic or network capability required by the current platform is unavai
 | `DAT_CMS_IMPORT_FAILED` | Received certificates could not be applied | Inspect the cause chain |
 | `DAT_CMS_STOPPED` | A stopped manager was used | Create a new manager or fix the call order |
 
-Libraries whose initial synchronization is best-effort store the error in their last-error field. If startup must fail, use the immediate synchronization API that returns or throws the error directly.
+Best-effort startup sync stores its error. Use immediate sync to propagate it.
 
 ## CMS server
 
@@ -133,7 +133,7 @@ Libraries whose initial synchronization is best-effort store the error in their 
 | `DAT_STORE_UNAVAILABLE` | 503 | Storage is temporarily unavailable |
 | `DAT_STORE_UNKNOWN` | 500 | Unclassified storage-processing error |
 
-Current clients do not expose the server code from non-2xx JSON responses directly; they convert the HTTP status to a `DAT_CMS_*` code. Server logs and client error codes may therefore differ.
+Clients map non-2xx HTTP status to `DAT_CMS_*` and discard JSON error codes.
 
 ## Access by language
 
@@ -148,7 +148,11 @@ Current clients do not expose the server code from non-2xx JSON responses direct
 | C# | `error.Code` | `error.Retry` |
 | C / C++ | `dat_error_code(error)` | `dat_error_retry(error)` |
 
-For errors with a lower-level cause, inspect the language's exception chain or cause-access API.
+Inspect the exception chain for underlying causes.
+
+[Post-quantum signatures](./dat-certificate#ml-dsa)
+
+A decoded signature of the wrong length raises `DAT_SIG_MALFORMED`. A correctly sized signature that fails verification raises `DAT_SIG_MISMATCH`.
 
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';

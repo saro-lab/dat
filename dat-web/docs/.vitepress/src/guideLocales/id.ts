@@ -5,7 +5,7 @@ export const idGuideLocale: SharedGuideLocale = {
     title: 'Pustaka',
     intro: 'Pilih klien DAT untuk bahasa aplikasi Anda. Setiap klien menggunakan spesifikasi DAT dan sertifikat yang sama, serta menyediakan pengelolaan sertifikat lokal dan sinkronisasi DAT CMS.',
     criteriaTitle: 'Cara memilih',
-    criteriaBody: 'Layanan yang menerbitkan DAT harus dapat menggunakan sertifikat lengkap. Layanan yang hanya memverifikasi dan mendekripsi sebaiknya menggunakan sertifikat ECDSA khusus verifikasi dan peran verify-only CMS.',
+    criteriaBody: 'Layanan yang menerbitkan DAT harus dapat menggunakan sertifikat lengkap. Layanan yang hanya memverifikasi dan mendekripsi sebaiknya menggunakan sertifikat ECDSA/ML-DSA khusus verifikasi dan peran verify-only CMS.',
     flowTitle: 'Struktur panduan',
     flowBody: 'Setiap panduan pustaka membahas instalasi, alur penerbitan dan verifikasi paling sederhana, koneksi DAT CMS, kebijakan sinkronisasi, penghentian, dan penanganan kesalahan.',
   },

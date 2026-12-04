@@ -55,6 +55,18 @@ DAT CMS ही प्रमाणपत्रे तयार करणारी
 
 डिप्लॉयमेंट, डेटाबेस, अॅक्सेस टोकन आणि runtime configuration साठी [DAT CMS सेवा मार्गदर्शक](../svc/docker-saro-lab-dat-cms) पहा.
 
+## क्वांटम-प्रतिरोधक स्वाक्षऱ्या {#ml-dsa}
+
+नवीन `cid` वापरून टोकन जारी करण्यापूर्वी पडताळणी सेवा अद्ययावत करा. 4.7 क्लायंट वापरात असेपर्यंत स्वतंत्र CMS इन्स्टन्स व स्टोरेज वापरा. एका अज्ञात अल्गोरिदममुळे जुना क्लायंट प्रमाणपत्रांचा पूर्ण संच नाकारू शकतो. प्रत्येक TLS टोकावर हायब्रिड TLS की एक्स्चेंज स्वतंत्रपणे कॉन्फिगर करा.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

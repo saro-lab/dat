@@ -98,4 +98,6 @@ DAT CMS zaɓi ne; a wuraren da ake rarraba takardu kai tsaye, ana iya amfani da 
 
 </div>
 
+A misalin gwaji, zaɓi ML-DSA da AES, samar da cikakkiyar takardar shaida sannan ka bayar da token. Fitar da takardar a yanayin tantancewa kaɗai don tantance token da buɗe bayanansa. [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

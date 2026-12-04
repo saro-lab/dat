@@ -429,6 +429,65 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn ml_dsa_snapshot_distributes_verification_keys_across_large_responses() {
+        use dat::certificate::DatCertificate;
+        use dat::manager::DatManager;
+
+        let db = Database::connect("sqlite::memory:").await.unwrap();
+        crate::schema::sync(&db).await.unwrap();
+        let service = CertificateService::new(Duration::from_secs(30));
+        for _ in 0..6 {
+            for sig in ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"] {
+                for aes in ["IV-AES128-GCM", "IV-AES256-GCM"] {
+                    let cmd = RegisterCertificateCommand {
+                        signature_algorithm: sig.to_string(),
+                        crypto_algorithm: aes.to_string(),
+                        certificate_propagation_delay_seconds: 0,
+                        dat_issuance_duration_seconds: 3600,
+                        dat_ttl_seconds: 3600,
+                    };
+                    cmd.validate_algorithms().unwrap();
+                    service.register(cmd, &db).await.unwrap();
+                }
+            }
+        }
+        let full = service
+            .list(
+                ListCertificatesQuery {
+                    version: 0,
+                    verify_only: false,
+                },
+                &db,
+            )
+            .await
+            .unwrap();
+        let public = service
+            .list(
+                ListCertificatesQuery {
+                    version: 0,
+                    verify_only: true,
+                },
+                &db,
+            )
+            .await
+            .unwrap();
+        assert_eq!(full.version, public.version);
+        assert_eq!(full.list.len(), 36);
+        assert_eq!(public.list.len(), 36);
+        let wire = public.export(false);
+        assert!(wire.len() > 65_536);
+        let verifier = DatManager::new();
+        assert_eq!(verifier.import(&wire, false).unwrap(), 36);
+        for (issuer_wire, verifier_wire) in full.list.iter().zip(&public.list) {
+            let issuer: DatCertificate = issuer_wire.parse().unwrap();
+            assert!(issuer.export(true).unwrap() == *verifier_wire);
+            let token = DatManager::_issue(&issuer, "public", "secret").unwrap();
+            let payload = verifier.parse(token).unwrap();
+            assert_eq!(payload.secure(), b"secret");
+        }
+    }
+
+    #[tokio::test]
     async fn independent_services_do_not_share_cache_or_ttl() {
         let short = CertificateService::new(Duration::ZERO);
         let long = CertificateService::new(Duration::from_secs(30));

@@ -34,13 +34,11 @@ const features = [
 <div class="hero-sub">Distributed Access Token</div>
 
 <div class="hero-desc">
-DAT is an access token that multiple services issue and verify under the same specification. A token contains an expiration time,
-certificate ID, public data, encrypted data, and a signature. A verifying server checks the token with its own certificate instead of asking the issuing server every time.
+DAT lets services issue and verify signed, expiring tokens using local certificates.
 </div>
 
 <div class="hero-desc">
-A certificate combines the token's signature and encryption methods, keys, issuance period, and TTL. With DAT CMS, services can synchronize
-full or verify-only certificates instead of distributing certificates themselves.
+Certificates define keys, algorithms, issuance windows, and TTL. Optional DAT CMS syncs full and verify-only certificates.
 </div>
 
 <div class="feature-grid">
@@ -63,8 +61,7 @@ full or verify-only certificates instead of distributing certificates themselves
 />
 
 <div class="hero-desc">
-The issuing service creates DATs with full certificates, while the verifying service checks them with verify-only certificates.
-DAT CMS is optional; environments that distribute certificates directly can use only the client's local manager.
+Issuers use full certificates. ECDSA verifiers can use verify-only certificates. For direct distribution, use the local manager.
 </div>
 
 <div class="section-title">DAT structure</div>
@@ -84,7 +81,7 @@ DAT CMS is optional; environments that distribute certificates directly can use 
     <div class="cta-icon">📘</div>
     <div class="cta-text">
         <div class="cta-title">Start with DAT</div>
-        <div class="cta-desc">Learn the roles of tokens, certificates, issuing services, and verifying services in order.</div>
+        <div class="cta-desc">Explore tokens, certificates, issuers, and verifiers.</div>
     </div>
     <div class="cta-arrow">→</div>
 </a>
@@ -97,5 +94,7 @@ DAT CMS is optional; environments that distribute certificates directly can use 
 </div>
 
 </div>
+
+In the demo, select ML-DSA and AES, generate a full certificate, and issue a token. Export the same certificate for verification to verify and decrypt the token. [ML-DSA](./spec/dat-certificate#ml-dsa)
 
 <DatExample />

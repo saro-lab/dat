@@ -44,8 +44,11 @@ Nếu xóa chứng chỉ ngay khi giai đoạn phát hành kết thúc, DAT đã
 | `ECDSA-P256` | ECDSA P-256 | Hỗ trợ |
 | `ECDSA-P384` | ECDSA P-384 | Hỗ trợ |
 | `ECDSA-P521` | ECDSA P-521 | Hỗ trợ |
+| `ML-DSA-44` | FIPS 204 | Hỗ trợ |
+| `ML-DSA-65` | FIPS 204 | Hỗ trợ |
+| `ML-DSA-87` | FIPS 204 | Hỗ trợ |
 
-HMAC dùng cùng một khóa để ký và xác minh, nên cung cấp khóa cho dịch vụ xác minh cũng trao cho dịch vụ đó khả năng phát hành. Khi cần tách quyền phát hành, hãy dùng ECDSA và chứng chỉ chỉ xác minh.
+HMAC dùng cùng một khóa để ký và xác minh, nên cung cấp khóa cho dịch vụ xác minh cũng trao cho dịch vụ đó khả năng phát hành. Khi cần tách quyền phát hành, hãy dùng ECDSA/ML-DSA và chứng chỉ chỉ xác minh.
 
 ## Thuật toán mã hóa
 
@@ -58,7 +61,21 @@ Tên thuật toán là một phần của hợp đồng wire. Không thay chúng
 
 ## Chứng chỉ đầy đủ và chứng chỉ chỉ xác minh
 
-Chứng chỉ ECDSA đầy đủ chứa khóa riêng cần để ký. Chứng chỉ chỉ xác minh chỉ giữ khóa công khai ECDSA nhưng vẫn giữ khóa AES cần để giải mã `secure`. Do đó dịch vụ chỉ xác minh có thể kiểm tra và giải mã DAT nhưng không thể phát hành DAT mới.
+Chứng chỉ ECDSA/ML-DSA đầy đủ chứa khóa riêng cần để ký. Chứng chỉ chỉ xác minh chỉ giữ khóa công khai ECDSA/ML-DSA nhưng vẫn giữ khóa AES cần để giải mã `secure`. Do đó dịch vụ chỉ xác minh có thể kiểm tra và giải mã DAT nhưng không thể phát hành DAT mới.
+
+## Chữ ký hậu lượng tử {#ml-dsa}
+
+Chứng thư cấp phát lưu hạt giống bí mật dài 32 byte. Chứng thư chỉ xác minh lưu khóa công khai. Cả hai đều chứa khóa AES để giải mã `secure`. ML-DSA thuần túy ký các byte ASCII gốc của bốn trường đầu tiên với ngữ cảnh rỗng.
+
+| ML-DSA | Khóa công khai (byte) | Chữ ký (byte) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+Ngày 2 tháng 12 năm 2026, ONCD, NSA và CISA cho biết các kết quả nghiên cứu AI gần đây ảnh hưởng đến một số hệ mật mã đang được sử dụng. Các cơ quan này không đánh giá đây là mối đe dọa tức thời và trên diện rộng, cũng không công bố bằng chứng khôi phục khóa RSA-2048. DAT ký token bằng ML-DSA và mã hóa `secure` bằng AES-GCM. Việc trao đổi khóa khi truyền chứng thư CMS được cấu hình tại hai đầu TLS. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

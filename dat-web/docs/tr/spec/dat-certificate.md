@@ -44,8 +44,11 @@ Token verme süresi sona erer ermez sertifika silinirse daha önce verilmiş DAT
 | `ECDSA-P256` | ECDSA P-256 | Desteklenir |
 | `ECDSA-P384` | ECDSA P-384 | Desteklenir |
 | `ECDSA-P521` | ECDSA P-521 | Desteklenir |
+| `ML-DSA-44` | FIPS 204 | Desteklenir |
+| `ML-DSA-65` | FIPS 204 | Desteklenir |
+| `ML-DSA-87` | FIPS 204 | Desteklenir |
 
-HMAC aynı anahtarla imzalama ve doğrulama yaptığından anahtarı doğrulama sunucusuna vermek token verme yetkisini de verir. Token verme yetkisinin ayrılması gereken ortamlarda ECDSA ve yalnızca doğrulama sertifikaları kullanın.
+HMAC aynı anahtarla imzalama ve doğrulama yaptığından anahtarı doğrulama sunucusuna vermek token verme yetkisini de verir. Token verme yetkisinin ayrılması gereken ortamlarda ECDSA/ML-DSA ve yalnızca doğrulama sertifikaları kullanın.
 
 ## Şifreleme algoritmaları
 
@@ -58,7 +61,21 @@ Algoritma adları aktarım sözleşmesinin parçasıdır. JWT'de kullanılan tak
 
 ## Tam sertifika ve yalnızca doğrulama sertifikası
 
-Tam ECDSA sertifikası imzalama için gereken özel anahtarı içerir. Yalnızca doğrulama sertifikasında sadece ECDSA açık anahtarı bırakılır, ancak `secure` verisinin şifresini çözmek için gereken AES anahtarı korunur. Bu nedenle yalnızca doğrulama servisi DAT'yi denetleyip şifresini çözebilir, fakat yeni DAT veremez.
+Tam ECDSA/ML-DSA sertifikası imzalama için gereken özel anahtarı içerir. Yalnızca doğrulama sertifikasında sadece ECDSA/ML-DSA açık anahtarı bırakılır, ancak `secure` verisinin şifresini çözmek için gereken AES anahtarı korunur. Bu nedenle yalnızca doğrulama servisi DAT'yi denetleyip şifresini çözebilir, fakat yeni DAT veremez.
+
+## Kuantum sonrası imzalar {#ml-dsa}
+
+Düzenleyici sertifikası 32 baytlık gizli bir tohum, yalnızca doğrulama sertifikası ise açık anahtarı saklar. Her ikisi de `secure` alanının şifresini çözen AES anahtarını içerir. Saf ML-DSA, ilk dört alanın özgün ASCII baytlarını boş bağlamla imzalar.
+
+| ML-DSA | Açık anahtar (bayt) | İmza (bayt) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+2 Aralık 2026’da ONCD, NSA ve CISA, güncel yapay zekâ araştırmalarının kullanılan bazı kriptografik sistemleri etkilediğini bildirdi. Kurumlar tehdidi acil ve yaygın olarak nitelemedi ve bir RSA-2048 anahtarının geri elde edildiğini gösteren bir sonuç açıklamadı. DAT, belirteçleri ML-DSA ile imzalar ve `secure` alanını AES-GCM ile şifreler. CMS sertifikalarının taşınmasında anahtar değişimini TLS uçlarında yapılandırın. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

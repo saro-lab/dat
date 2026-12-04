@@ -1,12 +1,12 @@
 # dat-go Integration Checklist
 
-This document targets DAT 4.7.x and later, for `github.com/saro-lab/dat/dat-go/v4`. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible.
+This document targets DAT 4.8.x and later, for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible.
 
 ## Role and certificate deployment
 
 - [ ] Classify each service as an **issuer** (calls `Issue`) or **verifier** (only calls `Parse`/`ParseDat`).
 - [ ] Issuers build with `NewDatCmsManagerBuilder()...VerifyOnly(false).Build()` (the default) to synchronize `/v1/certs`.
-- [ ] Verifiers that need ECDSA verify-only distribution use `.VerifyOnly(true)` to synchronize `/v1/certs/verify-only`.
+- [ ] Verifiers that need ECDSA and ML-DSA verify-only distribution use `.VerifyOnly(true)` to synchronize `/v1/certs/verify-only`.
 - [ ] Never deploy a verify-only-synced manager as an issuer: `Issue` fails with `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE`, cause `DAT_CERT_VERIFY_ONLY`.
 - [ ] Do not call `(*Certificate).Export(true)` / `ExportVerifyOnlyKey()` on an HMAC certificate/key: it fails with `DAT_KEY_VERIFY_ONLY_UNSUPPORTED`.
 

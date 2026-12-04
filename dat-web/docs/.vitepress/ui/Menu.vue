@@ -26,7 +26,18 @@
                   rel="noreferrer"
                   :title="t('external_link')"
                 >
-                  <img v-if="entry.icon" class="menu-icon" :src="entry.icon" alt="" width="16" height="16" />
+                  <img
+                    v-if="entry.icon"
+                    class="menu-icon"
+                    :class="{
+                      'scale-[0.875]': entry.icon === '/logo/saro-lab.svg',
+                      'scale-[1.375]': section.titleKey === 'menu_nabi_family',
+                    }"
+                    :src="entry.icon"
+                    alt=""
+                    width="16"
+                    height="16"
+                  />
                   <span class="menu-label">{{ entry.title || t(entry.titleKey!) }}</span>
                   <span translate="no" class="material-symbols-outlined menu-out-icon">open_in_new</span>
                 </a>

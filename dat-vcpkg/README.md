@@ -1,101 +1,81 @@
 # DAT - Distributed Access Token
 
-### Document
-- [DAT Run Online](https://dat.saro.me)
-- [What is DAT](https://dat.saro.me/intro)
-- [Example](https://dat.saro.me/libs/vcpkg-dat)
-- [AI Vibe Coding](https://dat.saro.me/ai-coding)
+[Spec overview](https://dat.saro.me/intro) · [Example](https://dat.saro.me/libs/vcpkg-dat) · [AI prompts](https://dat.saro.me/ai-coding)
 
-### Support Platform
-- [Rust](https://github.com/saro-lab/dat/tree/master/dat-rust)
-- [Java, Kotlin](https://github.com/saro-lab/dat/tree/master/dat-maven)
-- [Javascript, Typescript](https://github.com/saro-lab/dat/tree/master/dat-npm)
-- [C#](https://github.com/saro-lab/dat/tree/master/dat-nuget)
-- [Python](https://github.com/saro-lab/dat/tree/master/dat-pypi)
-- [Go](https://github.com/saro-lab/dat/tree/master/dat-go)
-- [Ruby](https://github.com/saro-lab/dat/tree/master/dat-ruby)
-- [C/C++ (Vcpkg)](https://github.com/saro-lab/dat/tree/master/dat-vcpkg)
-- [Cert(Key) Server (Docker)](https://github.com/saro-lab/dat)
+[Clients and algorithms](https://github.com/saro-lab/dat)
 
+## ML-DSA signatures
 
+This document targets DAT 4.8.0. All 4.8.x releases are fully wire- and API-compatible.
 
-## Support algorithm
-### Signature
-| name            | note                  |
-|-----------------|-----------------------|
-| ECDSA-P256      | = secp256r1           |
-| ECDSA-P384      | = secp384r1           |
-| ECDSA-P521      | = secp521r1           |
-| HMAC-SHA256-MFS | = 256Bit Fixed Secret |
-| HMAC-SHA384-MFS | = 384Bit Fixed Secret |
-| HMAC-SHA512-MFS | = 512Bit Fixed Secret |
-- MFS : Maximum(Same Bit) Fixed Secret
+Use `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` in the certificate signing-algorithm field. The signing key field holds a 32-byte seed for issuance or the raw public key for verification, encoded with unpadded Base64URL. Sign the original token body with pure ML-DSA and an empty context. Verify-only certificates retain the AES key. Give ML-DSA certificates a separate CMS feed until every consumer supports them.
 
-### Crypto
-| name       | note                          |
-|------------|-------------------------------|
-| IV-AES128-GCM | (IV=NONCE:96BIT) + AES128 GCM |
-| IV-AES256-GCM | (IV=NONCE:96BIT) + AES256 GCM |
+OpenSSL 3.0 or later supports HMAC, ECDSA, and AES-GCM. ML-DSA requires an OpenSSL provider with ML-DSA support, included in OpenSSL 3.5 and later. Creating or importing an ML-DSA key returns `DAT_CONFIG_ALG_UNSUPPORTED` when the provider does not support that algorithm. The pinned vcpkg baseline includes OpenSSL 3.6.5 with ML-DSA.
 
+Install the source checkout directly as a vcpkg overlay port. The port builds the sources next to its manifest. A separately distributed registry port will need the SHA-512 digest of its published source archive.
 
 # Performance
 - random plain and secure test
-- mac mini m4 2024 basic (10 core)
+- Machine: Mac mini M6 (12 cores, 32 GB)
+- OS: macOS 27.2.1 (arm64)
+- Runtime: Apple Clang 21.0.0; Release; OpenSSL 4.1.0; libcurl 8.23.0
+- DAT version: 4.7.1
+- Measured: 2026-11-11
 - release mode
 - [bench_test.c](tests/bench_test.c)
 ```
-plain: NwaFHujW23BeN6zIsFKzORkOha0R1cgwdjrImsjDIpuDpVZAX08aigQBI8pS1103K7uuLo8Arp8euYNbAha49t5bcZ2P0QLzjSzR
-secure: t3QD0n3QxmY1JytcUpoGBSHQo9pPDVMyoXebG5ZVPQ9ZOlFReLauuKPIOlcY1nc97tbkQyqWm12UuHbZOR9Li1962Ye85uddWfrC
+plain: pI4xep0MFX2RAoGbVUGpqhqKyqtzZqCbPKdbxwwMUBFjXmgAjTgXX3Cu9hb7vbmJjmZ1UTjMYYIuCoU79VQtRLBhLosiyFuE61Y8
+secure: PEqYWaNSRKzMNOnZAyJXAY6OxfYfPIeJ07tZURlRMbgADjKHQtA5e8ZpyIgfxTNIDxFaZo4MkTSomI2CmDjX5jyvdxBaERYNnUBm
 
 Multi-Thread
-HMAC-SHA256-MFS IV-AES128-GCM Issue * 10000 : 8ms
-HMAC-SHA256-MFS IV-AES128-GCM Parse * 10000 : 8ms
-HMAC-SHA256-MFS IV-AES256-GCM Issue * 10000 : 8ms
-HMAC-SHA256-MFS IV-AES256-GCM Parse * 10000 : 8ms
-HMAC-SHA384-MFS IV-AES128-GCM Issue * 10000 : 8ms
-HMAC-SHA384-MFS IV-AES128-GCM Parse * 10000 : 8ms
-HMAC-SHA384-MFS IV-AES256-GCM Issue * 10000 : 8ms
-HMAC-SHA384-MFS IV-AES256-GCM Parse * 10000 : 8ms
-HMAC-SHA512-MFS IV-AES128-GCM Issue * 10000 : 8ms
-HMAC-SHA512-MFS IV-AES128-GCM Parse * 10000 : 8ms
-HMAC-SHA512-MFS IV-AES256-GCM Issue * 10000 : 8ms
-HMAC-SHA512-MFS IV-AES256-GCM Parse * 10000 : 8ms
-ECDSA-P256 IV-AES128-GCM Issue * 10000 : 29ms
-ECDSA-P256 IV-AES128-GCM Parse * 10000 : 65ms
-ECDSA-P256 IV-AES256-GCM Issue * 10000 : 29ms
-ECDSA-P256 IV-AES256-GCM Parse * 10000 : 64ms
-ECDSA-P384 IV-AES128-GCM Issue * 10000 : 177ms
-ECDSA-P384 IV-AES128-GCM Parse * 10000 : 362ms
-ECDSA-P384 IV-AES256-GCM Issue * 10000 : 180ms
-ECDSA-P384 IV-AES256-GCM Parse * 10000 : 363ms
-ECDSA-P521 IV-AES128-GCM Issue * 10000 : 239ms
-ECDSA-P521 IV-AES128-GCM Parse * 10000 : 420ms
-ECDSA-P521 IV-AES256-GCM Issue * 10000 : 236ms
-ECDSA-P521 IV-AES256-GCM Parse * 10000 : 421ms
+HMAC-SHA256-MFS IV-AES128-GCM Issue * 10000 : 9ms
+HMAC-SHA256-MFS IV-AES128-GCM Parse * 10000 : 6ms
+HMAC-SHA256-MFS IV-AES256-GCM Issue * 10000 : 5ms
+HMAC-SHA256-MFS IV-AES256-GCM Parse * 10000 : 4ms
+HMAC-SHA384-MFS IV-AES128-GCM Issue * 10000 : 4ms
+HMAC-SHA384-MFS IV-AES128-GCM Parse * 10000 : 4ms
+HMAC-SHA384-MFS IV-AES256-GCM Issue * 10000 : 3ms
+HMAC-SHA384-MFS IV-AES256-GCM Parse * 10000 : 3ms
+HMAC-SHA512-MFS IV-AES128-GCM Issue * 10000 : 3ms
+HMAC-SHA512-MFS IV-AES128-GCM Parse * 10000 : 3ms
+HMAC-SHA512-MFS IV-AES256-GCM Issue * 10000 : 3ms
+HMAC-SHA512-MFS IV-AES256-GCM Parse * 10000 : 3ms
+ECDSA-P256 IV-AES128-GCM Issue * 10000 : 22ms
+ECDSA-P256 IV-AES128-GCM Parse * 10000 : 53ms
+ECDSA-P256 IV-AES256-GCM Issue * 10000 : 22ms
+ECDSA-P256 IV-AES256-GCM Parse * 10000 : 56ms
+ECDSA-P384 IV-AES128-GCM Issue * 10000 : 146ms
+ECDSA-P384 IV-AES128-GCM Parse * 10000 : 296ms
+ECDSA-P384 IV-AES256-GCM Issue * 10000 : 145ms
+ECDSA-P384 IV-AES256-GCM Parse * 10000 : 292ms
+ECDSA-P521 IV-AES128-GCM Issue * 10000 : 217ms
+ECDSA-P521 IV-AES128-GCM Parse * 10000 : 356ms
+ECDSA-P521 IV-AES256-GCM Issue * 10000 : 203ms
+ECDSA-P521 IV-AES256-GCM Parse * 10000 : 361ms
 
 Single-Thread
-HMAC-SHA256-MFS IV-AES128-GCM Issue * 10000 : 14ms
-HMAC-SHA256-MFS IV-AES128-GCM Parse * 10000 : 13ms
-HMAC-SHA256-MFS IV-AES256-GCM Issue * 10000 : 14ms
-HMAC-SHA256-MFS IV-AES256-GCM Parse * 10000 : 13ms
-HMAC-SHA384-MFS IV-AES128-GCM Issue * 10000 : 16ms
-HMAC-SHA384-MFS IV-AES128-GCM Parse * 10000 : 15ms
-HMAC-SHA384-MFS IV-AES256-GCM Issue * 10000 : 15ms
-HMAC-SHA384-MFS IV-AES256-GCM Parse * 10000 : 15ms
-HMAC-SHA512-MFS IV-AES128-GCM Issue * 10000 : 16ms
-HMAC-SHA512-MFS IV-AES128-GCM Parse * 10000 : 15ms
-HMAC-SHA512-MFS IV-AES256-GCM Issue * 10000 : 16ms
-HMAC-SHA512-MFS IV-AES256-GCM Parse * 10000 : 15ms
-ECDSA-P256 IV-AES128-GCM Issue * 10000 : 130ms
-ECDSA-P256 IV-AES128-GCM Parse * 10000 : 344ms
-ECDSA-P256 IV-AES256-GCM Issue * 10000 : 133ms
-ECDSA-P256 IV-AES256-GCM Parse * 10000 : 343ms
-ECDSA-P384 IV-AES128-GCM Issue * 10000 : 1027ms
-ECDSA-P384 IV-AES128-GCM Parse * 10000 : 2135ms
-ECDSA-P384 IV-AES256-GCM Issue * 10000 : 1025ms
-ECDSA-P384 IV-AES256-GCM Parse * 10000 : 2141ms
-ECDSA-P521 IV-AES128-GCM Issue * 10000 : 1320ms
-ECDSA-P521 IV-AES128-GCM Parse * 10000 : 2360ms
-ECDSA-P521 IV-AES256-GCM Issue * 10000 : 1324ms
-ECDSA-P521 IV-AES256-GCM Parse * 10000 : 2358ms
+HMAC-SHA256-MFS IV-AES128-GCM Issue * 10000 : 9ms
+HMAC-SHA256-MFS IV-AES128-GCM Parse * 10000 : 8ms
+HMAC-SHA256-MFS IV-AES256-GCM Issue * 10000 : 9ms
+HMAC-SHA256-MFS IV-AES256-GCM Parse * 10000 : 8ms
+HMAC-SHA384-MFS IV-AES128-GCM Issue * 10000 : 11ms
+HMAC-SHA384-MFS IV-AES128-GCM Parse * 10000 : 10ms
+HMAC-SHA384-MFS IV-AES256-GCM Issue * 10000 : 11ms
+HMAC-SHA384-MFS IV-AES256-GCM Parse * 10000 : 10ms
+HMAC-SHA512-MFS IV-AES128-GCM Issue * 10000 : 11ms
+HMAC-SHA512-MFS IV-AES128-GCM Parse * 10000 : 10ms
+HMAC-SHA512-MFS IV-AES256-GCM Issue * 10000 : 11ms
+HMAC-SHA512-MFS IV-AES256-GCM Parse * 10000 : 10ms
+ECDSA-P256 IV-AES128-GCM Issue * 10000 : 106ms
+ECDSA-P256 IV-AES128-GCM Parse * 10000 : 292ms
+ECDSA-P256 IV-AES256-GCM Issue * 10000 : 104ms
+ECDSA-P256 IV-AES256-GCM Parse * 10000 : 290ms
+ECDSA-P384 IV-AES128-GCM Issue * 10000 : 836ms
+ECDSA-P384 IV-AES128-GCM Parse * 10000 : 1796ms
+ECDSA-P384 IV-AES256-GCM Issue * 10000 : 839ms
+ECDSA-P384 IV-AES256-GCM Parse * 10000 : 1786ms
+ECDSA-P521 IV-AES128-GCM Issue * 10000 : 1118ms
+ECDSA-P521 IV-AES128-GCM Parse * 10000 : 2008ms
+ECDSA-P521 IV-AES256-GCM Issue * 10000 : 1112ms
+ECDSA-P521 IV-AES256-GCM Parse * 10000 : 1998ms
 ```

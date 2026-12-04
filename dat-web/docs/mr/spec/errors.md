@@ -150,6 +150,10 @@ AES-GCM authentication tag जुळत नाही. सांकेतिक �
 
 अंतर्निहित कारण असलेल्या त्रुटी प्रत्येक भाषेच्या exception chain किंवा cause lookup API ने तपासा.
 
+[क्वांटम-प्रतिरोधक स्वाक्षऱ्या](./dat-certificate#ml-dsa)
+
+डिकोड केलेल्या स्वाक्षरीची लांबी चुकीची असल्यास `DAT_SIG_MALFORMED` मिळतो. लांबी योग्य असूनही पडताळणी अयशस्वी झाल्यास `DAT_SIG_MISMATCH` मिळतो.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

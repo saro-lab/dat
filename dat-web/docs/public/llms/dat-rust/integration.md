@@ -1,10 +1,10 @@
 # dat-rust Integration Checklist
 
-This document targets DAT 4.7.2 and later for the `dat` crate. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here. See [main llms.txt](https://dat.saro.me/llms.txt) for the protocol-wide checklist; this file is the Rust-specific translation.
+This document targets DAT 4.8.0 and later for the `dat` crate. All 4.8.x releases are fully wire- and API-compatible. See [main llms.txt](https://dat.saro.me/llms.txt) for the protocol-wide checklist; this file is the Rust-specific translation.
 
 ## Role and certificate deployment
 
-- [ ] Classify the service as an **issuer** (`verify_only(false)` / import full certificates) or **verifier** (`verify_only(true)` / import verify-only certificates when using ECDSA).
+- [ ] Classify the service as an **issuer** (`verify_only(false)` / import full certificates) or **verifier** (`verify_only(true)` / import verify-only certificates when using ECDSA or ML-DSA).
 - [ ] Never import verify-only certificates into an issuer process: `issue()` fails with `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE`, cause `DAT_CERT_VERIFY_ONLY`.
 - [ ] Do not call `DatCertificate::export(true)` on an HMAC certificate — it fails with `DAT_KEY_VERIFY_ONLY_UNSUPPORTED`; HMAC has no public-key form.
 
@@ -44,3 +44,5 @@ This document targets DAT 4.7.2 and later for the `dat` crate. Any release shari
 - [ ] The 4.7.0 core and strictness test suites passed under Miri. The full macOS async test suite cannot run under Miri because Miri does not implement the `kqueue` syscall it depends on — do not treat a Miri run on macOS as covering the async/CMS path; rely on the native async test run for that coverage.
 
 See [api.md](./api.md) for exact signatures and [errors.md](./errors.md) for the full code catalog.
+
+When migrating from 4.7 to 4.8, update exhaustive matches on the public signature and algorithm enums to handle ML-DSA. Exchanged legacy tokens and certificates keep their wire representation.

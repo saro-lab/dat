@@ -150,6 +150,10 @@ Máy khách hiện tại không để lộ nguyên mã máy chủ trong JSON kh�
 
 Với lỗi có nguyên nhân bên dưới, hãy kiểm tra chuỗi ngoại lệ hoặc API truy vấn nguyên nhân của từng ngôn ngữ.
 
+[Chữ ký hậu lượng tử](./dat-certificate#ml-dsa)
+
+Chữ ký sau khi giải mã Base64Url có độ dài sai sẽ trả về `DAT_SIG_MALFORMED`. Nếu độ dài đúng nhưng xác minh thất bại, mã lỗi là `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

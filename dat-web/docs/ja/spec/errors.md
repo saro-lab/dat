@@ -150,6 +150,10 @@ AES-GCM 認証タグが一致しません。暗号文の改ざんまたは証明
 
 下位の cause を持つエラーは、各言語の例外チェーンまたは cause 参照 API で確認してください。
 
+[耐量子署名](./dat-certificate#ml-dsa)
+
+デコード後の署名長が不正な場合は `DAT_SIG_MALFORMED`、長さが正しく署名の検証に失敗した場合は `DAT_SIG_MISMATCH` です。
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

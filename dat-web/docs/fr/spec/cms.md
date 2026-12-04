@@ -55,6 +55,18 @@ Lors d’une défaillance temporaire du stockage, le serveur peut continuer à s
 
 Consultez le [guide du service DAT CMS](../svc/docker-saro-lab-dat-cms) pour le déploiement, les bases de données, les tokens d’accès et la configuration du runtime.
 
+## Signatures post-quantiques {#ml-dsa}
+
+Mettez à jour les vérificateurs avant d’émettre avec un nouveau `cid`. Tant que des clients 4.7 subsistent, utilisez une instance CMS et un stockage distincts. Un algorithme inconnu peut entraîner le rejet du lot entier par un ancien client. Configurez séparément l’échange hybride de clés TLS à chaque terminaison TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

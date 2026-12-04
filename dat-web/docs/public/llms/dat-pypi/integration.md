@@ -42,6 +42,6 @@ Python-specific checklist derived from the shared DAT integration checklist ([da
 
 ## Release and environment validation
 
-- [ ] Confirm the installed `saro-dat` version is 4.7.x or later; any 4.7.x release is fully wire- and API-compatible with this document.
+- [ ] Confirm the installed `saro-dat` version is 4.8.x or later; any 4.8.x release is fully wire- and API-compatible with this document.
 - [ ] Require Python `>=3.10` per `pyproject.toml`; the source suite is validated on 3.10–3.13.
 - [ ] Re-test shutdown-latency assumptions in the target deployment given the `urllib` non-forcible-cancellation limitation above.

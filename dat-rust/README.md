@@ -1,41 +1,16 @@
 # DAT - Distributed Access Token
 
-### Document
-- [DAT Run Online](https://dat.saro.me)
-- [What is DAT](https://dat.saro.me/intro)
-- [Rust Example](https://dat.saro.me/libs/cargo-dat)
-- [AI Vibe Coding](https://dat.saro.me/ai-coding)
+[Spec overview](https://dat.saro.me/intro) · [Rust Example](https://dat.saro.me/libs/cargo-dat) · [AI prompts](https://dat.saro.me/ai-coding)
 
-### Support Platform
-- [Rust](https://github.com/saro-lab/dat/tree/master/dat-rust)
-- [Java, Kotlin](https://github.com/saro-lab/dat/tree/master/dat-maven)
-- [Javascript, Typescript](https://github.com/saro-lab/dat/tree/master/dat-npm)
-- [C#](https://github.com/saro-lab/dat/tree/master/dat-nuget)
-- [Python](https://github.com/saro-lab/dat/tree/master/dat-pypi)
-- [Go](https://github.com/saro-lab/dat/tree/master/dat-go)
-- [Ruby](https://github.com/saro-lab/dat/tree/master/dat-ruby)
-- [C/C++ (Vcpkg)](https://github.com/saro-lab/dat/tree/master/dat-vcpkg)
-- [Cert(Key) Server (Docker)](https://github.com/saro-lab/dat)
+[Clients and algorithms](https://github.com/saro-lab/dat)
 
+## ML-DSA signatures
 
-## Support algorithm
-### Signature
-| name            | note                  |
-|-----------------|-----------------------|
-| ECDSA-P256      | = secp256r1           |
-| ECDSA-P384      | = secp384r1           |
-| ECDSA-P521      | = secp521r1           |
-| HMAC-SHA256-MFS | = 256Bit Fixed Secret |
-| HMAC-SHA384-MFS | = 384Bit Fixed Secret |
-| HMAC-SHA512-MFS | = 512Bit Fixed Secret |
-- MFS : Maximum(Same Bit) Fixed Secret
+This document targets DAT 4.8.0. All 4.8.x releases are fully wire- and API-compatible.
 
-### Crypto
-| name       | note                          |
-|------------|-------------------------------|
-| IV-AES128-GCM | (IV=NONCE:96BIT) + AES128 GCM |
-| IV-AES256-GCM | (IV=NONCE:96BIT) + AES256 GCM |
+Use `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` in the certificate signing-algorithm field. The signing key field holds a 32-byte seed for issuance or the raw public key for verification, encoded with unpadded Base64URL. Sign the original token body with pure ML-DSA and an empty context. Verify-only certificates retain the AES key. Give ML-DSA certificates a separate CMS feed until every consumer supports them.
 
+The crate uses AWS-LC for ML-DSA signing and verification.
 
 # Performance
 - random plain and secure test

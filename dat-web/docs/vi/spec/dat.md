@@ -63,6 +63,19 @@ API phân tích không xác minh chữ ký chỉ dùng để quan sát hoặc ch
 
 DAT không quy định kho người dùng, phương thức đăng nhập, mô hình phân quyền, header truyền token hay danh sách thu hồi. Ứng dụng quyết định payload đã xác minh được phép dùng cho yêu cầu nào.
 
+## Chữ ký hậu lượng tử {#ml-dsa}
+
+Riêng trường chữ ký ML-DSA-44, -65 và -87 lần lượt chiếm 3.227, 4.412 và 6.170 ký tự ASCII. Hãy thử toàn bộ token với giới hạn kích thước cookie và tiêu đề HTTP của trình duyệt, proxy và máy chủ.
+
+[Chữ ký hậu lượng tử](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

@@ -85,4 +85,6 @@ DAT CMS là tùy chọn; môi trường tự phân phối chứng chỉ có th�
     </a>
 </div>
 </div>
+<p>Trong bản demo, chọn ML-DSA và AES, tạo chứng thư đầy đủ rồi cấp token. Xuất cùng chứng thư đó ở chế độ chỉ xác minh để xác minh và giải mã token. <a :href="`${root}/spec/dat-certificate#ml-dsa`">ML-DSA</a></p>
+
 <DatExample />

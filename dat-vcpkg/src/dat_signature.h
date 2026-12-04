@@ -9,7 +9,8 @@
 
 typedef enum {
     DAT_SIG_FAMILY_ECDSA,
-    DAT_SIG_FAMILY_HMAC
+    DAT_SIG_FAMILY_HMAC,
+    DAT_SIG_FAMILY_ML_DSA
 } dat_sig_family_t;
 
 struct evp_pkey_st;
@@ -30,6 +31,11 @@ struct dat_signature {
             uint8_t key[64];
             size_t  key_len;
         } hmac;
+        struct {
+            struct evp_pkey_st* pkey;
+            uint8_t seed[32];
+            bool has_seed;
+        } ml_dsa;
     };
 };
 

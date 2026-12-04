@@ -63,6 +63,19 @@ expire.cid.plain.secure.signature
 
 DAT వినియోగదారు నిల్వ, లాగిన్ విధానం, అనుమతి నమూనా, టోకెన్ పంపే హెడర్ లేదా రద్దు జాబితాను నిర్ణయించదు. ధృవీకరించిన payloadను ఏ అభ్యర్థనలకు అనుమతించాలో అప్లికేషన్ నిర్ణయిస్తుంది.
 
+## క్వాంటం నిరోధక సంతకాలు {#ml-dsa}
+
+ML-DSA-44, -65, -87 సంతకం ఫీల్డ్‌లలో వరుసగా 3,227, 4,412, 6,170 ASCII అక్షరాలు ఉంటాయి. పూర్తి టోకెన్‌తో బ్రౌజర్, ప్రాక్సీ, సర్వర్‌లో కుకీ, HTTP హెడర్ పరిమితులను పరీక్షించండి.
+
+[క్వాంటం నిరోధక సంతకాలు](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

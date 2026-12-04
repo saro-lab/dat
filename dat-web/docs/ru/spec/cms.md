@@ -55,6 +55,18 @@ DAT CMS — необязательный сервис, который созда
 
 Сведения о deployment, databases, access tokens и runtime configuration см. в [руководстве по сервису DAT CMS](../svc/docker-saro-lab-dat-cms).
 
+## Постквантовые подписи {#ml-dsa}
+
+До выпуска с новым `cid` обновите сервисы проверки. Пока остаются клиенты версии 4.7, используйте отдельный экземпляр CMS и отдельное хранилище. Из-за одного неизвестного алгоритма старый клиент может отклонить весь пакет сертификатов. Гибридный обмен ключами TLS настраивается отдельно в точке завершения TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

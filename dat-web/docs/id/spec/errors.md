@@ -150,6 +150,10 @@ Saat ini klien tidak menampilkan kode server dalam JSON non-2xx apa adanya, teta
 
 Kesalahan yang memiliki penyebab di bawahnya dapat diperiksa melalui rantai pengecualian atau API untuk mengambil penyebab pada setiap bahasa.
 
+[Tanda tangan pascakuantum](./dat-certificate#ml-dsa)
+
+Jika panjang tanda tangan setelah dekode salah, kode galatnya `DAT_SIG_MALFORMED`. Jika panjangnya benar tetapi verifikasi gagal, kodenya `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

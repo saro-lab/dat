@@ -1,6 +1,6 @@
 # dat-go API Reference
 
-This document targets DAT 4.7.x and later, for `github.com/saro-lab/dat/dat-go/v4`. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. Package name is `dat`.
+This document targets DAT 4.8.x and later, for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible. Package name is `dat`.
 
 ## Local manager (no CMS)
 

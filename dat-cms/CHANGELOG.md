@@ -1,10 +1,18 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8.x releases are fully wire- and API-compatible.
 
 ## [Unreleased]
+
+## [4.8.0] - 2026-12-04
+
+### Added
+
+- Added ML-DSA-44, ML-DSA-65, and ML-DSA-87 certificate creation and distribution with the shared Rust core.
+
+### Changed
+
+- Refreshed Cargo dependencies and the Rust builder image. Build the container with the repository root as its context.
 
 ### Fixed
 
@@ -18,14 +26,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Updated SeaORM, serde_json, and Tokio to their latest stable releases and refreshed compatible transitive dependencies.
-- Retained DAT wire-protocol and CMS v1 API compatibility with the 4.7.x release line.
 
 ## [4.7.1] - 2026-09-25
 
 ### Changed
 
 - Updated the CMS server version and deployment examples to 4.7.1.
-- Retained DAT wire-protocol and CMS v1 API compatibility with the 4.7.x release line.
 
 ## [4.7.0] - 2026-08-29
 
@@ -41,4 +47,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Hardened corrupt-row reporting, structured error responses, certificate-registration failure handling, and server logging.
 - Added bounded retry for database transaction deadlocks and serialization conflicts during concurrent certificate registration.
 - Prevented a cache read/write lock self-deadlock while returning a last-known-good snapshot.
-- Retained DAT wire-protocol and CMS v1 compatibility, including existing error codes and response-body behavior.

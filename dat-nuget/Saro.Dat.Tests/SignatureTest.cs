@@ -24,6 +24,30 @@ public class SignatureTest
         Assert.That(signatureKeyFail.Verify(body, sign), Is.False);
     }
 
+    [TestCase(DatSignatureAlgorithm.MlDsa44, 1312, 2420)]
+    [TestCase(DatSignatureAlgorithm.MlDsa65, 1952, 3309)]
+    [TestCase(DatSignatureAlgorithm.MlDsa87, 2592, 4627)]
+    public void MlDsaWireKeys(DatSignatureAlgorithm algorithm, int publicSize, int signatureSize)
+    {
+        var seed = Enumerable.Range(0, 32).Select(i => (byte)i).ToArray();
+        var key = IDatSignature.FromKey(algorithm, seed);
+        var oldSeed = (byte[])seed.Clone();
+        Array.Clear(seed);
+        Assert.That(key.ExportKey(), Is.EqualTo(oldSeed));
+        var pub = key.ExportKey(true);
+        Assert.That(pub, Has.Length.EqualTo(publicSize));
+        var verifier = IDatSignature.FromKey(algorithm, pub);
+        var body = Encoding.ASCII.GetBytes("dat-wire");
+        var sig = key.Sign(body);
+        Assert.That(sig, Has.Length.EqualTo(signatureSize));
+        Assert.That(verifier.Verify(body, sig), Is.True);
+        Assert.That(Assert.Throws<DatException>(() => verifier.Verify(body, sig[..^1]))!.Code, Is.EqualTo(DatErrorCode.SigMalformed));
+        sig[0] ^= 1;
+        Assert.That(verifier.Verify(body, sig), Is.False);
+        Assert.That(Assert.Throws<DatException>(() => verifier.Sign(body))!.Code, Is.EqualTo(DatErrorCode.SigKeyMissing));
+        Assert.That(Assert.Throws<DatException>(() => IDatSignature.FromKey(algorithm, new byte[33]))!.Code, Is.EqualTo(DatErrorCode.KeyInvalid));
+    }
+
     [Test]
     public void Test()
     {

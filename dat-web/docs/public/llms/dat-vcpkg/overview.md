@@ -1,19 +1,21 @@
 # dat-vcpkg Overview
 
-This document targets DAT 4.7.x and later for the C/C++ (vcpkg) DAT implementation. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. See https://dat.saro.me/llms.txt for the full DAT protocol contract that this library implements unchanged.
+This document targets DAT 4.8.x and later for the C/C++ (vcpkg) DAT implementation. All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
 
 ## What this is
 
-`dat` is a static C library (C11) implementing the DAT wire format, certificate management, HMAC/ECDSA signatures, and AES-GCM encryption, plus an optional CMS v1 HTTP sync client (`dat_cms_manager_t`) built on libcurl. It links OpenSSL for crypto, pthreads for the CMS background sync thread, and (optionally) libcurl — a build without libcurl compiles the core DAT/certificate API but CMS manager calls return `DAT_CMS_NOT_SUPPORTED`.
+`dat` is a static C library (C11) implementing the DAT wire format, certificate management, HMAC/ECDSA/ML-DSA signatures, and AES-GCM encryption, plus an optional CMS v1 HTTP sync client (`dat_cms_manager_t`) built on libcurl. It links OpenSSL for crypto, pthreads for the CMS background sync thread, and (optionally) libcurl — a build without libcurl compiles the core DAT/certificate API but CMS manager calls return `DAT_CMS_NOT_SUPPORTED`.
 
 Package identity: vcpkg port name `dat`, CMake package `dat` (`find_package(dat CONFIG REQUIRED)`, target `dat::dat` after `vcpkg_cmake_config_fixup`).
 
 The 4.7.1 client has been built and functionally tested with OpenSSL `4.1.0` and libcurl `8.23.0`. These are validation versions, not new minimum dependency requirements.
 
+The manifest pins the 2026.10.16 vcpkg release baseline and preserves OpenSSL 3.0 compatibility for HMAC, ECDSA and AES-GCM. ML-DSA needs a provider implementing ML-DSA, included with OpenSSL 3.5 or later. If the algorithm is unavailable, key generation and import return `DAT_CONFIG_ALG_UNSUPPORTED`. The 4.8.0 arm64-osx overlay was tested with OpenSSL 3.6.5#2, curl 8.23.0 and pthreads 3.0.0#14.
+
 ## Install
 
 ```shell
-vcpkg install dat
+vcpkg install dat --overlay-ports=/path/to/dat/dat-vcpkg
 ```
 
 or in a manifest (`vcpkg.json`):
@@ -24,7 +26,7 @@ or in a manifest (`vcpkg.json`):
 }
 ```
 
-To consume this port directly from the repository, use it as an overlay port: `vcpkg install dat --overlay-ports=<path-to>/dat-vcpkg`, or add it as a git registry entry in `vcpkg-configuration.json`.
+For manifest mode, set `overlay-ports` in `vcpkg-configuration.json` to the local `dat-vcpkg` source directory.
 
 ## Minimal usage
 
@@ -79,6 +81,9 @@ Link against `dat::dat` (CMake) and OpenSSL/pthreads/(curl) as pulled in transit
 | `ECDSA-P256` | secp256r1 |
 | `ECDSA-P384` | secp384r1 |
 | `ECDSA-P521` | secp521r1 |
+| `ML-DSA-44` | FIPS 204, category 2 |
+| `ML-DSA-65` | FIPS 204, category 3 |
+| `ML-DSA-87` | FIPS 204, category 5 |
 | `HMAC-SHA256-MFS` | 256-bit fixed secret |
 | `HMAC-SHA384-MFS` | 384-bit fixed secret |
 | `HMAC-SHA512-MFS` | 512-bit fixed secret |
@@ -88,8 +93,12 @@ Link against `dat::dat` (CMake) and OpenSSL/pthreads/(curl) as pulled in transit
 | `IV-AES128-GCM` | 96-bit IV + AES-128-GCM |
 | `IV-AES256-GCM` | 96-bit IV + AES-256-GCM |
 
-See [api.md](./api.md) for the full C API, [errors.md](./errors.md) for the error catalog, and [integration.md](./integration.md) for a deployment checklist.
+[API](./api.md) · [Errors](./errors.md) · [Integration](./integration.md)
 
 ## Performance
 
-See the [Mac mini M6 measurements](https://dat.saro.me/llms/benchmarks.md) for this client's measured version, runtime, and complete Issue/Parse timing tables.
+[Benchmark results](https://dat.saro.me/llms/benchmarks.md)
+
+## Post-quantum signatures
+
+Use `DAT_SIG_ML_DSA_65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires OpenSSL 3.5+ with the ML-DSA provider available. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)

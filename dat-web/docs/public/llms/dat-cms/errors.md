@@ -1,6 +1,6 @@
 # DAT CMS — Server Error Reference
 
-This document targets DAT 4.7.3 and later; the error-code catalog below is unchanged across the 4.7.x line. Source-verified against `dat-cms/src/codes.rs`.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-cms/src/codes.rs`.
 
 All server error responses are the JSON envelope `{"code":"<CODE>","details":{...}}`; `details` is optional. See [api.md](./api.md) for where each code is emitted.
 

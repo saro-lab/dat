@@ -1,6 +1,6 @@
 # dat-rust Error Reference
 
-This document targets DAT 4.7.2 and later. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
 
 `dat::error::DatError` is a `Clone + Eq + std::error::Error` enum. Match on `.code()` (the stable `DAT_*` string), not the enum variant name or the `Display`/message text, for cross-language and cross-version stability.
 
@@ -50,7 +50,7 @@ Only `DAT_CMS_VERSION_RESET` and `DAT_CMS_SYNC_IN_PROGRESS` use `DatRetry::State
 | `DAT_CERT_EXPIRED` | permanent | `start + duration + ttl < now`; equality remains valid |
 | `DAT_CERT_NOT_YET_ISSUABLE` | transient | `now < start` |
 | `DAT_CERT_ISSUANCE_ENDED` | permanent | `now > start + duration` while the certificate is not yet expired |
-| `DAT_CERT_VERIFY_ONLY` | permanent | ECDSA certificate has no signing private key |
+| `DAT_CERT_VERIFY_ONLY` | permanent | The signature field contains an ECDSA or ML-DSA public key. The AES key remains available |
 | `DAT_CERT_NOT_FOUND` | permanent | `DatManager` has no certificate for the token's `cid` |
 | `DAT_CERT_NOT_SYNCED` | transient | Certificate `cid` expected from CMS has not arrived yet |
 | `DAT_CERT_DUPLICATE_CID` | permanent | `import`/`import_certificates` input itself repeats a `cid` |
@@ -60,9 +60,9 @@ Only `DAT_CMS_VERSION_RESET` and `DAT_CMS_SYNC_IN_PROGRESS` use `DatRetry::State
 
 | Code | Retry | Exact meaning |
 | --- | --- | --- |
-| `DAT_SIG_MISMATCH` | permanent | HMAC comparison or ECDSA verification reports mismatch; **security event** |
+| `DAT_SIG_MISMATCH` | permanent | HMAC comparison or ECDSA/ML-DSA verification reports mismatch; **security event** |
 | `DAT_SIG_MALFORMED` | permanent | Signature field empty, invalid Base64Url, or algorithm-invalid fixed length |
-| `DAT_SIG_KEY_MISSING` | permanent | Signing requested from an ECDSA public-only key |
+| `DAT_SIG_KEY_MISSING` | permanent | Signing requested from an ECDSA or ML-DSA public-only key |
 | `DAT_SIG_BACKEND` | permanent | `aws-lc-rs` sign/verify operation could not execute (key-handle/key-type/backend failure) |
 | `DAT_SIG_UNKNOWN` | permanent | Unexpected signature-area fallback |
 
@@ -146,3 +146,5 @@ Both permanent for the current operation.
 ## CMS server — 10 codes
 
 Only reachable if you also operate `dat-cms`; see [dat-cms/errors.md](../dat-cms/errors.md) for the full table (`AUTH_*`, `REQ_*`, `STORE_*`). This crate's CMS client never parses these from the server response — it maps HTTP status only, as shown in the CMS client table above.
+
+For ML-DSA, a decoded signature of the wrong length raises `DAT_SIG_MALFORMED`. A signature of the correct length that fails verification raises `DAT_SIG_MISMATCH`.

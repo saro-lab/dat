@@ -44,8 +44,11 @@ Wird ein Zertifikat unmittelbar nach Ende des Ausstellungszeitraums gelöscht, k
 | `ECDSA-P256` | ECDSA P-256 | Unterstützt |
 | `ECDSA-P384` | ECDSA P-384 | Unterstützt |
 | `ECDSA-P521` | ECDSA P-521 | Unterstützt |
+| `ML-DSA-44` | FIPS 204 | Unterstützt |
+| `ML-DSA-65` | FIPS 204 | Unterstützt |
+| `ML-DSA-87` | FIPS 204 | Unterstützt |
 
-HMAC verwendet denselben Schlüssel zum Signieren und Prüfen. Erhält ein Prüfdienst den Schlüssel, kann er deshalb ebenfalls Tokens ausstellen. Verwenden Sie in Umgebungen mit getrennter Ausstellungsberechtigung ECDSA und Zertifikate nur zur Prüfung.
+HMAC verwendet denselben Schlüssel zum Signieren und Prüfen. Erhält ein Prüfdienst den Schlüssel, kann er deshalb ebenfalls Tokens ausstellen. Verwenden Sie in Umgebungen mit getrennter Ausstellungsberechtigung ECDSA/ML-DSA und Zertifikate nur zur Prüfung.
 
 ## Verschlüsselungsalgorithmen
 
@@ -59,6 +62,20 @@ Die Algorithmusnamen sind Teil des wire-Vertrags. Sie werden nicht durch die in 
 ## Vollständige Zertifikate und Zertifikate nur zur Prüfung
 
 Ein vollständiges ECDSA-Zertifikat enthält den privaten Schlüssel zum Signieren. Ein Zertifikat nur zur Prüfung behält lediglich den öffentlichen ECDSA-Schlüssel, enthält aber weiterhin den AES-Schlüssel zur Entschlüsselung von `secure`. Ein reiner Prüfdienst kann DAT daher prüfen und entschlüsseln, aber keine neuen DAT ausstellen.
+
+## Postquanten-Signaturen {#ml-dsa}
+
+Ein Ausstellerzertifikat enthält einen geheimen Seed von 32 Byte, ein Prüfzertifikat den öffentlichen Schlüssel. Beide enthalten den AES-Schlüssel zum Entschlüsseln von `secure`. Reines ML-DSA signiert die ursprünglichen ASCII-Bytes der ersten vier Felder mit leerem Kontext.
+
+| ML-DSA | Öffentlicher Schlüssel (Byte) | Signatur (Byte) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+Am 2. Dezember 2026 meldeten ONCD, NSA und CISA, dass KI-Forschung einzelne eingesetzte Kryptoverfahren betrifft. Die Behörden sahen keine unmittelbar bevorstehende, weitverbreitete Bedrohung und meldeten keine nachgewiesene Wiederherstellung von RSA-2048-Schlüsseln. DAT signiert Token mit ML-DSA und verschlüsselt `secure` mit AES-GCM. Der Schlüsselaustausch für den Transport von CMS-Zertifikaten wird an den TLS-Endpunkten konfiguriert. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

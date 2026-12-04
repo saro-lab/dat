@@ -9,7 +9,6 @@ class TestSignature < Minitest::Test
   end
 
   def algorithm_test(algorithm)
-    tag = algorithm
     gen_key = Saro::Dat::DatSignature.generate(algorithm)
 
     export_key_pair = gen_key.exports(false)
@@ -17,8 +16,6 @@ class TestSignature < Minitest::Test
 
     copy_export_key_pair = Saro::Dat::DatSignature.imports(algorithm, export_key_pair)
     copy_export_key_verifying = Saro::Dat::DatSignature.imports(algorithm, export_key_verifying)
-
-    puts "#{tag} Generated-Imported key: #{export_key_pair}"
 
     original_text = ">!#2 유니코드" + generate_base62(80)
     sign1 = gen_key.sign(original_text)
@@ -29,7 +26,14 @@ class TestSignature < Minitest::Test
     assert copy_export_key_verifying.verify(original_text, sign1)
     assert !copy_export_key_verifying.verify("".b, sign1)
 
-    puts "#{tag} Signing-Verify key"
+    if algorithm.start_with?("ML-DSA-")
+      assert_equal 32, Saro::Dat::Util.decode_base64_url(export_key_pair).bytesize
+      assert_equal export_key_verifying, copy_export_key_verifying.exports(false)
+      refute copy_export_key_verifying.signable
+      error = assert_raises(Saro::Dat::Error) { copy_export_key_verifying.verify(original_text, sign1[0...-1]) }
+      assert_equal Saro::Dat::ErrorCode::SIG_MALFORMED, error.code
+      refute copy_export_key_verifying.verify(original_text + "x", sign1)
+    end
   end
 
   def test_signature

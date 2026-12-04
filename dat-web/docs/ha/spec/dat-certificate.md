@@ -44,8 +44,11 @@ Idan an goge takardar da zarar lokacin bayarwa ya ƙare, ba za a iya tabbatar da
 | `ECDSA-P256` | ECDSA P-256 | Ana goyon baya |
 | `ECDSA-P384` | ECDSA P-384 | Ana goyon baya |
 | `ECDSA-P521` | ECDSA P-521 | Ana goyon baya |
+| `ML-DSA-44` | FIPS 204 | Ana goyon baya |
+| `ML-DSA-65` | FIPS 204 | Ana goyon baya |
+| `ML-DSA-87` | FIPS 204 | Ana goyon baya |
 
-HMAC yana amfani da maɓalli iri ɗaya don sa hannu da tabbatarwa, don haka bai wa sabar tabbatarwa maɓallin yana ba ta ikon bayarwa ma. A wuraren da dole a raba ikon bayarwa, yi amfani da ECDSA da takardun tabbatarwa kaɗai.
+HMAC yana amfani da maɓalli iri ɗaya don sa hannu da tabbatarwa, don haka bai wa sabar tabbatarwa maɓallin yana ba ta ikon bayarwa ma. A wuraren da dole a raba ikon bayarwa, yi amfani da ECDSA/ML-DSA da takardun tabbatarwa kaɗai.
 
 ## Algorithms na ɓoyewa
 
@@ -58,7 +61,21 @@ Sunayen algorithm suna cikin yarjejeniyar waya. Kada a maye gurbinsu da sunayen 
 
 ## Cikakkiyar takarda da takardar tabbatarwa kaɗai
 
-Cikakkiyar takardar ECDSA tana da private key da ake buƙata don sa hannu. Takardar tabbatarwa kaɗai tana barin public key na ECDSA, amma tana riƙe maɓallin AES da ake buƙata don decrypt `secure`. Don haka aikin tabbatarwa kaɗai na iya duba da decrypt DAT amma ba zai iya bayar da sabon DAT ba.
+Cikakkiyar takardar ECDSA/ML-DSA tana da private key da ake buƙata don sa hannu. Takardar tabbatarwa kaɗai tana barin public key na ECDSA/ML-DSA, amma tana riƙe maɓallin AES da ake buƙata don decrypt `secure`. Don haka aikin tabbatarwa kaɗai na iya duba da decrypt DAT amma ba zai iya bayar da sabon DAT ba.
+
+## Sa hannun dijital mai jure wa kwamfutocin kwantam {#ml-dsa}
+
+Takardar shaidar mai bayarwa tana riƙe da irin sirri mai tsawon byte 32. Takardar tantancewa kaɗai tana riƙe da maɓallin jama’a. Dukansu suna ɗauke da maɓallin AES na buɗe `secure`. ML-DSA na asali yana sanya hannu kan asalin bayanan ASCII na filaye huɗu na farko tare da mahalli marar komai.
+
+| ML-DSA | Maɓallin jama’a (byte) | Sa hannu (byte) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+A ranar 2 ga Disamba 2026, ONCD, NSA da CISA sun ce sabon binciken AI ya shafi wasu hanyoyin ɓoye bayanai da ake amfani da su. Ba su bayyana barazanar a matsayin mai gaggawa kuma mai yaɗuwa ba, kuma ba su sanar da tabbatacciyar hanyar dawo da maɓallin RSA-2048 ba. DAT yana sa wa token hannu da ML-DSA kuma yana ɓoye `secure` da AES-GCM. A saita musayar maɓallan jigilar takardun shaidar CMS a ƙarshen haɗin TLS. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

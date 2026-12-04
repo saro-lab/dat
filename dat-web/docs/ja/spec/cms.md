@@ -55,6 +55,18 @@ DAT CMS は、証明書を作成・保存し、クライアントマネージャ
 
 デプロイ、データベース、アクセストークン、ランタイム設定については [DAT CMS サービスガイド](../svc/docker-saro-lab-dat-cms) へ進んでください。
 
+## 耐量子署名 {#ml-dsa}
+
+検証側を先に更新し、新しい `cid` で発行してください。4.7のクライアントが残る間はCMSとストレージを分けてください。旧クライアントは未知のアルゴリズムが1件でもあると証明書のバッチ全体を拒否する場合があります。ハイブリッドTLS鍵交換はTLS終端で別途設定します。
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

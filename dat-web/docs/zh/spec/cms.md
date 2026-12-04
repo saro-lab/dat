@@ -55,6 +55,18 @@ DAT CMS 是一个可选服务，用于创建、存储证书并将其分发给客
 
 有关部署、数据库、访问令牌和运行时配置，请继续阅读 [DAT CMS 服务指南](../svc/docker-saro-lab-dat-cms)。
 
+## 后量子签名 {#ml-dsa}
+
+先升级验证端，再使用新的 `cid` 签发。仍有 4.7 客户端时，请使用独立的 CMS 实例和存储。旧客户端遇到未知算法可能拒绝整批证书。混合 TLS 密钥交换需在 TLS 端点单独配置。
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

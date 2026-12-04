@@ -63,6 +63,19 @@ API za uchanganuzi zisizothibitisha sahihi ni za uchunguzi au utambuzi pekee. Us
 
 DAT haibainishi hifadhi ya watumiaji, mbinu ya kuingia, modeli ya ruhusa, kichwa cha kusafirisha tokeni wala orodha ya kubatilisha. Programu ndiyo huamua payload iliyothibitishwa iruhusiwe kwa maombi gani.
 
+## Sahihi zinazostahimili kompyuta za kwanta {#ml-dsa}
+
+Sehemu ya sahihi ya ML-DSA-44, -65 na -87 ina vibambo vya ASCII 3,227, 4,412 na 6,170 mtawalia. Jaribu tokeni nzima dhidi ya mipaka ya ukubwa wa vidakuzi na vichwa vya HTTP katika kivinjari, proksi na seva.
+
+[Sahihi zinazostahimili kompyuta za kwanta](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

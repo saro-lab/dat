@@ -1,6 +1,6 @@
 # dat-maven Integration Checklist
 
-This document targets DAT 4.7.2 and later. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
 
 JVM-specific checklist. Applies on top of the platform-agnostic rules in [https://dat.saro.me/llms.txt](https://dat.saro.me/llms.txt).
 
@@ -46,3 +46,5 @@ JVM-specific checklist. Applies on top of the platform-agnostic rules in [https:
 - [ ] Do not change CMS v1 paths, error-code meanings, or wire serialization as a refactor — see the shared protocol rules.
 
 See [API reference](./api.md) for exact method signatures and [Errors](./errors.md) for the full code catalog.
+
+When migrating from 4.7 to 4.8, handle the three additional values in exhaustive Kotlin `when` expressions or Java switch expressions on the signing algorithm.

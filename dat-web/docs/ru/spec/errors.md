@@ -150,6 +150,10 @@ DAT_<AREA>_<CAUSE>
 
 Для ошибок с причиной нижнего уровня изучите exception chain языка или API доступа к причине.
 
+[Постквантовые подписи](./dat-certificate#ml-dsa)
+
+Неверная длина декодированной подписи даёт `DAT_SIG_MALFORMED`. При правильной длине и неудачной проверке возвращается `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

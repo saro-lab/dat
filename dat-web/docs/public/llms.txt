@@ -1,146 +1,65 @@
 # DAT — Distributed Access Token
 
-> This document targets DAT 4.7.x and later.
-> Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible.
-> The DAT wire protocol, CMS v1 routes, and public error-code meanings are unchanged.
+> This document targets DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible.
 
-DAT is a bearer-token specification with a fixed five-field ASCII wire format, mandatory expiration, a public byte region, an AES-GCM encrypted byte region, and certificate-selected signatures. DAT certificates bind an immutable certificate ID to an issuance window, DAT TTL, algorithms, and keys. DAT CMS is optional and distributes certificates with a version cursor.
+DAT is a bearer token with mandatory expiration, public bytes, AES-GCM encrypted bytes, and a signature. Certificates bind immutable IDs to keys, algorithms, issuance windows, and token TTL. Optional DAT CMS distributes certificates by version.
 
-## Non-negotiable protocol rules
+## Protocol
 
-- DAT is exactly `expire.cid.plain.secure.signature`.
-- A certificate is exactly `cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key`.
-- DAT time accepts only `expire > now`; `expire == now` is expired.
-- Certificate verification accepts `certificate_expire >= now`.
-- Certificate issuance uses the inclusive window `start <= now <= start + duration`.
-- The signature covers the original ASCII bytes of `expire.cid.plain.secure`.
-- `plain` is public Base64Url-encoded bytes. Put secrets and personal data in `secure`.
-- Empty `secure` is valid and round-trips as empty bytes.
-- ECDSA verify-only retains the AES key and removes signing authority. HMAC verify-only is unsupported.
-- Rotate keys with a new `cid`; do not replace key material under an existing `cid`.
-- CMS import is `clear=false`: existing CIDs win, response-internal duplicate CIDs reject the whole response, and state commits atomically.
-- A successful CMS version-only body preserves certificates, issuer, and the existing client version.
-- Do not change CMS v1 paths, error-code meanings, algorithm wire names, or byte serialization as a refactor.
-- Supported signature names: `HMAC-SHA256-MFS`, `HMAC-SHA384-MFS`, `HMAC-SHA512-MFS`, `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521`. Supported encryption names: `IV-AES128-GCM`, `IV-AES256-GCM`. JWT-style aliases (`ES256`, `A256GCM`, ...) are not valid.
+- DAT: `expire.cid.plain.secure.signature`.
+- Certificate: `cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key`.
+- Certificate fields 5 and 6 carry the case-sensitive signing and encryption names. A token selects both through its `cid`.
+- Token validity requires `expire > now`. Certificate verification accepts `certificate_expire >= now`. Issuance requires `start <= now <= start + duration`.
+- Sign the original ASCII `expire.cid.plain.secure` bytes. `plain` is public Base64Url; keep confidential bytes in `secure`. Empty `secure` round-trips as empty bytes.
+- Verify-only export for ECDSA and ML-DSA removes the private signing key and retains the AES key. HMAC has no verify-only mode.
+- Rotate keys with a fresh `cid`.
+- DAT 4.8 supports ML-DSA, ECDSA and HMAC for token authentication. RSA has no DAT algorithm identifier. TLS key exchange is configured on each transport hop. [CMS certificate transport](https://dat.saro.me/llms/dat-cms/operations.md#certificate-transport)
+- CMS import uses `clear=false`. Existing CIDs win, duplicates within a response reject it, and commits are atomic. Successful version-only responses preserve certificates, issuer, and client version.
+- Preserve wire serialization, CMS v1 routes, error meanings, and exact algorithm names.
+- Signatures: `HMAC-SHA256-MFS`, `HMAC-SHA384-MFS`, `HMAC-SHA512-MFS`, `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521`, `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`.
+- Encryption: `IV-AES128-GCM`, `IV-AES256-GCM`. JWT aliases such as `ES256` and `A256GCM` are invalid.
 
-## Integration rules
+## ML-DSA certificate and transport profile
 
-- Choose issuer versus verifier role before selecting full or verify-only certificates.
-- Never use parse-without-verification output for authentication or authorization.
-- Initial CMS synchronization is best-effort; manager construction remains usable and exposes the concrete last error.
-- Use the language's immediate manual sync API when failure must reach the caller.
-- Configure timeouts, obey each runtime's redirect policy, and stop/close/dispose the manager during application shutdown.
-- Use stable error codes and retry classes, not message text.
-- Only `DAT_SIG_MISMATCH` and `DAT_CRYPTO_TAG_MISMATCH` are flagged by the public security-event API.
-- Current clients map non-2xx CMS responses by HTTP status only; they do not retain the server JSON `code` or `details`.
-- An empty CMS token-role list opens only that role's endpoints and logs `DAT_AUTH_DISABLED`.
+Use pure ML-DSA with an empty context over the four original ASCII fields, including separators. Field 7 holds a 32-byte secret seed for an issuer or a raw public key for a verifier. Encode it as unpadded Base64Url. For ML-DSA-44, -65 and -87 respectively, the public keys are 1,312 / 1,952 / 2,592 bytes and the signatures are 2,420 / 3,309 / 4,627 bytes. Both certificate roles retain the AES key. [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+
+DAT tokens can exceed cookie or HTTP header limits. Test the whole serialized token through each intermediary. Upgrade verifiers first and isolate any legacy CMS clients on their own feed and database. Keep old verification keys through the final token TTL and clock allowance. A TLS hybrid group such as `X25519MLKEM768` is negotiated between TLS peers. It has no token or certificate field. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
+## Integration
+
+- Choose issuer or verifier certificates. Authenticate and authorize only after verification.
+- Initial CMS sync is best-effort and records the concrete error. Use immediate manual sync to propagate failures.
+- Set timeouts, follow runtime redirect policies, and stop the manager at shutdown.
+- Branch on error codes and retry classes. Only `DAT_SIG_MISMATCH` and `DAT_CRYPTO_TAG_MISMATCH` are security events.
+- CMS clients map non-2xx responses by HTTP status and discard JSON `code` and `details`.
+- An empty CMS token list opens that role's endpoints and logs `DAT_AUTH_DISABLED`.
 
 ## Platforms
 
-The Go and C/C++ clients are version `4.7.1`; the other clients are version `4.7.2`, and the CMS server is version `4.7.3`. Each platform below has its own machine-oriented documentation set under `llms/<project>/`: an overview (purpose, install, quick usage), an API reference, and either an integration checklist (clients) or an operations reference (the CMS server). All platforms implement the same DAT wire protocol and CMS v1 contract described above; only language ergonomics, transport details, and lifecycle mechanics differ.
+- CMS (`Rust server`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-cms/overview.md) · [API](https://dat.saro.me/llms/dat-cms/api.md) · [Errors](https://dat.saro.me/llms/dat-cms/errors.md) · [Operations](https://dat.saro.me/llms/dat-cms/operations.md)
+- Go (`github.com/saro-lab/dat/dat-go/v4`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-go/overview.md) · [API](https://dat.saro.me/llms/dat-go/api.md) · [Errors](https://dat.saro.me/llms/dat-go/errors.md) · [Integration](https://dat.saro.me/llms/dat-go/integration.md)
+- Java/Kotlin (`me.saro:dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-maven/overview.md) · [API](https://dat.saro.me/llms/dat-maven/api.md) · [Errors](https://dat.saro.me/llms/dat-maven/errors.md) · [Integration](https://dat.saro.me/llms/dat-maven/integration.md)
+- JavaScript/TypeScript (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-npm/overview.md) · [API](https://dat.saro.me/llms/dat-npm/api.md) · [Errors](https://dat.saro.me/llms/dat-npm/errors.md) · [Integration](https://dat.saro.me/llms/dat-npm/integration.md)
+- C#/.NET (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-nuget/overview.md) · [API](https://dat.saro.me/llms/dat-nuget/api.md) · [Errors](https://dat.saro.me/llms/dat-nuget/errors.md) · [Integration](https://dat.saro.me/llms/dat-nuget/integration.md)
+- Python (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-pypi/overview.md) · [API](https://dat.saro.me/llms/dat-pypi/api.md) · [Errors](https://dat.saro.me/llms/dat-pypi/errors.md) · [Integration](https://dat.saro.me/llms/dat-pypi/integration.md)
+- Ruby (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-ruby/overview.md) · [API](https://dat.saro.me/llms/dat-ruby/api.md) · [Errors](https://dat.saro.me/llms/dat-ruby/errors.md) · [Integration](https://dat.saro.me/llms/dat-ruby/integration.md)
+- Rust (`dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-rust/overview.md) · [API](https://dat.saro.me/llms/dat-rust/api.md) · [Errors](https://dat.saro.me/llms/dat-rust/errors.md) · [Integration](https://dat.saro.me/llms/dat-rust/integration.md)
+- C/C++ (`dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-vcpkg/overview.md) · [API](https://dat.saro.me/llms/dat-vcpkg/api.md) · [Errors](https://dat.saro.me/llms/dat-vcpkg/errors.md) · [Integration](https://dat.saro.me/llms/dat-vcpkg/integration.md)
 
-### DAT CMS server — `dat-cms`
+CMS containers listen on port 80 regardless of `PORT`. Standalone CMS accepts `PORT` and defaults to 8088. With no `DB_URI`, CMS creates `./data/data.db` and missing SQLite parent directories. Containers provide `/data` owned by UID/GID `10001:10001`.
 
-Version `4.7.3`. Optional certificate creation, storage, and version-cursor distribution service (Rust, scratch container image). Runs the CMS v1 HTTP API that every client manager below can synchronize against.
+## Benchmarks and validation
 
-Container images listen on port `80` and ignore `PORT`; standalone binaries default to `8088` and accept `PORT`. Deployment mappings are described in the [operations reference](https://dat.saro.me/llms/dat-cms/operations.md).
+[Benchmark tables](https://dat.saro.me/llms/benchmarks.md) cover all eight clients on macOS arm64 (Mac mini M6, 2026-11-11), with 10,000 Issue and Parse operations per algorithm pair and threading mode.
 
-When `DB_URI` is omitted, CMS creates and uses `./data/data.db` with SQLite. Missing parent directories are created automatically for file-backed SQLite databases; the container includes `/data` owned by UID/GID `10001:10001`.
+The 4.8.0 interop run exchanged six new-algorithm certificates and tokens from every issuer across all eight SDKs, covering 384 issuer/verifier/algorithm combinations. Each SDK also passed 94 official NIST ACVP cases covering public-key derivation, accepted and rejected signatures, and context separation. Chromium, Firefox and WebKit separately completed all six demo flows. The Linux arm64 and amd64 4.8.0 CMS images each registered 36 certificates and served a verify-only response exceeding 96,000 bytes. [ML-DSA measurement results](https://dat.saro.me/llms/ml-dsa-benchmarks.md)
 
-- [Overview](https://dat.saro.me/llms/dat-cms/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-cms/api.md)
-- [Operations](https://dat.saro.me/llms/dat-cms/operations.md)
-- [Errors](https://dat.saro.me/llms/dat-cms/errors.md)
-
-### Go — `dat-go`
-
-Package `github.com/saro-lab/dat/dat-go/v4`.
-
-- [Overview](https://dat.saro.me/llms/dat-go/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-go/api.md)
-- [Errors](https://dat.saro.me/llms/dat-go/errors.md)
-- [Integration checklist](https://dat.saro.me/llms/dat-go/integration.md)
-
-### Java / Kotlin — `dat-maven`
-
-Maven coordinate `me.saro:dat`.
-
-- [Overview](https://dat.saro.me/llms/dat-maven/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-maven/api.md)
-- [Errors](https://dat.saro.me/llms/dat-maven/errors.md)
-- [Integration checklist](https://dat.saro.me/llms/dat-maven/integration.md)
-
-### JavaScript / TypeScript — `dat-npm`
-
-npm package `saro-dat`.
-
-- [Overview](https://dat.saro.me/llms/dat-npm/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-npm/api.md)
-- [Errors](https://dat.saro.me/llms/dat-npm/errors.md)
-- [Integration checklist](https://dat.saro.me/llms/dat-npm/integration.md)
-
-### C# / .NET — `dat-nuget`
-
-NuGet package `saro-dat`.
-
-- [Overview](https://dat.saro.me/llms/dat-nuget/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-nuget/api.md)
-- [Errors](https://dat.saro.me/llms/dat-nuget/errors.md)
-- [Integration checklist](https://dat.saro.me/llms/dat-nuget/integration.md)
-
-### Python — `dat-pypi`
-
-PyPI package `saro-dat`.
-
-- [Overview](https://dat.saro.me/llms/dat-pypi/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-pypi/api.md)
-- [Errors](https://dat.saro.me/llms/dat-pypi/errors.md)
-- [Integration checklist](https://dat.saro.me/llms/dat-pypi/integration.md)
-
-### Ruby — `dat-ruby`
-
-Gem `saro-dat`.
-
-- [Overview](https://dat.saro.me/llms/dat-ruby/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-ruby/api.md)
-- [Errors](https://dat.saro.me/llms/dat-ruby/errors.md)
-- [Integration checklist](https://dat.saro.me/llms/dat-ruby/integration.md)
-
-### Rust — `dat-rust`
-
-Crate `dat`, version `4.7.2`.
-
-- [Overview](https://dat.saro.me/llms/dat-rust/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-rust/api.md)
-- [Errors](https://dat.saro.me/llms/dat-rust/errors.md)
-- [Integration checklist](https://dat.saro.me/llms/dat-rust/integration.md)
-
-### C / C++ — `dat-vcpkg`
-
-vcpkg port `dat`.
-
-- [Overview](https://dat.saro.me/llms/dat-vcpkg/overview.md)
-- [API reference](https://dat.saro.me/llms/dat-vcpkg/api.md)
-- [Errors](https://dat.saro.me/llms/dat-vcpkg/errors.md)
-- [Integration checklist](https://dat.saro.me/llms/dat-vcpkg/integration.md)
-
-## Performance measurements
-
-The eight client benchmarks were measured on a Mac mini M6 (12 cores, 32 GB), running macOS 27.2.1 (arm64), on 2026-11-11. Each signature/encryption combination records 10,000 Issue operations and 10,000 Parse operations in each runtime's multi-thread and single-thread modes.
-
-- [Measurement environment, versions, runtimes, and complete timing tables](https://dat.saro.me/llms/benchmarks.md)
-
-## Validation and release status
-
-The common CMS fixture has 42 cases and per-runtime numeric profiles. The 4.7.0 work has passed the available macOS arm64, final Linux scratch amd64/arm64, language-level, sanitizer, interop, and package-build checks recorded in the repository execution plan. Python 3.10–3.13 and Ruby 3.1.7 passed their full suites. PostgreSQL 17, MySQL 8.4, and MariaDB 12 passed authenticated CMS operations with CA-verified TLS, and all three rejected an unrelated CA. Rust core and strictness tests passed Miri; the complete macOS async suite cannot run under Miri because its `kqueue` syscall is unsupported. Release allocation values were reproduced, and the parser, CMS sync, and CMS contract stress groups each passed 1,000 repeated cycles. Native Windows and a deployment-duration operational soak remain external gates. Python `urllib` cannot forcibly cancel every blocked operating-system call.
+The CMS fixture has 42 cases and per-runtime numeric profiles. DAT 4.7.0 checks covered macOS arm64, scratch Linux amd64/arm64, languages, sanitizers, interop, and packages. Python 3.10–3.13 and Ruby 3.1.7 passed full suites. PostgreSQL 17, MySQL 8.4, and MariaDB 12 passed authenticated CMS operations with CA-verified TLS and rejected an unrelated CA. Rust core and strictness passed Miri; macOS async requires unsupported `kqueue`. Allocation results reproduced, and parser, CMS sync, and contract stress tests each passed 1,000 cycles. Native Windows and a deployment-duration soak remain external gates. Python `urllib` cannot cancel every blocked OS call.
 
 ## Human documentation
 
-Korean is the source for human documentation. Persian, Marathi, Vietnamese, Telugu, Hausa, Turkish, Swahili, Tamil, Thai, and Italian provide native translations for the seven core pages and complete UI dictionaries. Shared library, service, and tool guides continue to use the English technical reference where a locale-specific page is unavailable.
-
-- [Human-site locales, selector search, and navigation-edge menu placement](https://dat.saro.me/llms/site-locales.md)
-- [Korean original](https://dat.saro.me/ko/)
-- [English reference](https://dat.saro.me/en/)
-- [Japanese reference](https://dat.saro.me/ja/)
-- [Client guides](https://dat.saro.me/en/libs/)
-- [CMS deployment guide](https://dat.saro.me/en/svc/docker-saro-lab-dat-cms)
+- The homepage demo uses the npm SDK to generate certificates, issue tokens, and verify them in the browser. The CMS deployment guide generates configuration and example commands.
+- Installing the site from the repository also installs the sibling SDK. The dev server prints its assigned port at startup. [Repository install and dev commands](https://dat.saro.me/llms/dat-npm/integration.md#repository-installation)
+- [Korean source](https://dat.saro.me/ko/) · [English](https://dat.saro.me/en/) · [Japanese](https://dat.saro.me/ja/)
+- [Client guides](https://dat.saro.me/en/libs/) · [CMS deployment](https://dat.saro.me/en/svc/docker-saro-lab-dat-cms)
+- The NABI Family menu links to the three apps in the current site language. [Supported website languages](https://dat.saro.me/llms/site-locales.md)

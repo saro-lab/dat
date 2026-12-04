@@ -1,15 +1,29 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8.x releases are fully wire- and API-compatible.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [4.8.0] - 2026-12-04
+
+### Added
+
+- Support ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures with both DAT AES-GCM algorithms.
+
+### Changed
+
+- Updated Bouncy Castle to 1.87, Kotlin to 2.5.0, Gradle to 9.9.3, and Logback to 1.6.8.
+
+## [4.7.2] - 2026-11-11
+
+### Changed
+
+- Updated benchmarks (Mac mini M6, 12 cores, 32 GB).
+- Updated Kotlin to 2.4.21, Gradle to 9.9.1, and Logback to 1.6.6.
 
 ## [4.7.1] - 2026-09-25
 
 ### Changed
 
 - Updated Kotlin to 2.4.20, Gradle to 9.8.0, Bouncy Castle to 1.86, SLF4J to 2.0.20, and Logback to 1.6.4.
-- Retained DAT wire-protocol and CMS v1 API compatibility across the 4.7.x release line.
 
 ## [4.7.0] - 2026-08-29
 
@@ -20,4 +34,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Hardened strict CMS response parsing, state commits, and close behavior.
-- Retained DAT wire-protocol and CMS v1 compatibility, including existing error codes and response-body behavior.

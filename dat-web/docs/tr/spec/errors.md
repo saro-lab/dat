@@ -150,6 +150,10 @@ Mevcut istemciler 2xx olmayan JSON yanıtlarındaki sunucu kodunu olduğu gibi g
 
 Alt nedeni olan hatalar, ilgili dilin istisna zinciri veya neden sorgulama API'siyle incelenir.
 
+[Kuantum sonrası imzalar](./dat-certificate#ml-dsa)
+
+Çözülen imzanın uzunluğu yanlışsa `DAT_SIG_MALFORMED` döner. Uzunluk doğru olduğu hâlde doğrulama başarısızsa `DAT_SIG_MISMATCH` döner.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

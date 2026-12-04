@@ -63,6 +63,19 @@ API تجزیه‌ای که امضا را راستی‌آزمایی نمی‌کن
 
 DAT مخزن کاربر، روش ورود، مدل مجوز، هدر انتقال توکن یا فهرست ابطال را تعیین نمی‌کند. این برنامه است که تصمیم می‌گیرد payload راستی‌آزمایی‌شده برای کدام درخواست مجاز است.
 
+## امضاهای پساکوانتومی {#ml-dsa}
+
+طول فیلد امضا برای ML-DSA-44، -65 و -87 به‌ترتیب ۳۲۲۷، ۴۴۱۲ و ۶۱۷۰ نویسهٔ ASCII است. توکن کامل را با محدودیت اندازهٔ کوکی و سرآیند HTTP در مرورگر، پراکسی و سرور آزمایش کنید.
+
+[امضاهای پساکوانتومی](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

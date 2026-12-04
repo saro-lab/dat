@@ -1,6 +1,6 @@
 # dat-vcpkg Error Contract
 
-This document targets DAT 4.7.x and later; any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. It describes the stable public error strings. DAT wire and CMS v1 error contracts are unchanged. This catalog has **57 public `DAT_*` codes**: 47 client/common codes (all reachable through this C library's `dat_error_t`) and 10 CMS-server-only codes (server-side JSON `code` values this library never returns directly — a non-2xx CMS response is instead mapped to one of the `DAT_CMS_*` client codes below).
+This document targets DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible. It describes the stable public error strings. This catalog has **57 public `DAT_*` codes**: 47 client/common codes (all reachable through this C library's `dat_error_t`) and 10 CMS-server-only codes (server-side JSON `code` values this library never returns directly — a non-2xx CMS response is instead mapped to one of the `DAT_CMS_*` client codes below).
 
 ```text
 DAT_<AREA>_<REASON>
@@ -61,7 +61,7 @@ It returns `false` for every other code. Malformed input, an unknown `cid`, inva
 | `DAT_CERT_EXPIRED` | permanent | `start + duration + ttl < now`; the certificate can neither issue nor verify. Equality remains valid |
 | `DAT_CERT_NOT_YET_ISSUABLE` | transient | `now < start`; the inclusive issuance window has not opened |
 | `DAT_CERT_ISSUANCE_ENDED` | permanent | `now > start + duration` while certificate TTL remains; verification is possible but issuance is not |
-| `DAT_CERT_VERIFY_ONLY` | permanent | ECDSA certificate has no signing private key; verification/decryption is possible but issuance is not |
+| `DAT_CERT_VERIFY_ONLY` | permanent | The signature field contains an ECDSA or ML-DSA public key. The AES key remains available; verification/decryption is possible but issuance is not |
 | `DAT_CERT_NOT_FOUND` | permanent | Manager has no certificate for the token `cid` |
 | `DAT_CERT_NOT_SYNCED` | transient | The certificate `cid` is expected from CMS but has not arrived yet |
 | `DAT_CERT_DUPLICATE_CID` | permanent | One import input contains the same `cid` more than once; the import is rejected |
@@ -71,9 +71,9 @@ It returns `false` for every other code. Malformed input, an unknown `cid`, inva
 
 | Code | Retry | Exact meaning |
 | --- | --- | --- |
-| `DAT_SIG_MISMATCH` | permanent | HMAC comparison or ECDSA verification reports mismatch; security event |
+| `DAT_SIG_MISMATCH` | permanent | HMAC comparison or ECDSA/ML-DSA verification reports mismatch; security event |
 | `DAT_SIG_MALFORMED` | permanent | Signature field is empty, invalid Base64Url, or has an algorithm-invalid fixed signature layout/length |
-| `DAT_SIG_KEY_MISSING` | permanent | Signing was requested from an ECDSA public-only key |
+| `DAT_SIG_KEY_MISSING` | permanent | Signing was requested from an ECDSA or ML-DSA public-only key |
 | `DAT_SIG_BACKEND` | permanent | The signature/verification operation could not execute because of key-handle, key-type, or crypto-backend (OpenSSL) failure |
 | `DAT_SIG_UNKNOWN` | permanent | Unexpected signature-area fallback |
 
@@ -90,7 +90,7 @@ It returns `false` for every other code. Malformed input, an unknown `cid`, inva
 
 | Code | Retry | Exact meaning |
 | --- | --- | --- |
-| `DAT_KEY_INVALID` | permanent | Key length or structure does not match its algorithm: HMAC 32/48/64 bytes, AES 16/32 bytes, ECDSA point/scalar/uncompressed format/pair invalid |
+| `DAT_KEY_INVALID` | permanent | Key length or structure does not match its algorithm: HMAC 32/48/64 bytes, AES 16/32 bytes, invalid ECDSA key or incorrect ML-DSA seed/public-key length |
 | `DAT_KEY_VERIFY_ONLY_UNSUPPORTED` | permanent | Verify-only export was requested for HMAC (`dat_signature_export_verify_only_key`), which has no public-key form |
 | `DAT_KEY_UNKNOWN` | permanent | Unexpected key-area fallback |
 
@@ -163,3 +163,5 @@ These are the server-side JSON `code` values `dat-cms` returns in its error enve
 | `DAT_STORE_UNKNOWN` | permanent | `500` | Non-transient storage failure |
 
 See [dat-cms/errors.md](../dat-cms/errors.md) for the full server-side error contract.
+
+For ML-DSA, a decoded signature of the wrong length raises `DAT_SIG_MALFORMED`. A signature of the correct length that fails verification raises `DAT_SIG_MISMATCH`.

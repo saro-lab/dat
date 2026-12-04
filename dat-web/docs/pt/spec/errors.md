@@ -150,6 +150,10 @@ Atualmente, os clientes não expõem literalmente o código do servidor em um JS
 
 Erros com causas subjacentes podem ser consultados pela cadeia de exceções ou pela API de acesso à causa de cada linguagem.
 
+[Assinaturas pós-quânticas](./dat-certificate#ml-dsa)
+
+Uma assinatura decodificada com comprimento incorreto gera `DAT_SIG_MALFORMED`. Se o comprimento estiver correto e a verificação falhar, o código será `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

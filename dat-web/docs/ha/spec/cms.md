@@ -55,6 +55,18 @@ Idan ma'ajiya ta sami matsala ta wucin gadi, sabar na iya ba da snapshot na taka
 
 Deployment, database, access tokens da tsarin gudanarwa suna cikin [jagorar aikin DAT CMS](../svc/docker-saro-lab-dat-cms).
 
+## Sa hannun dijital mai jure wa kwamfutocin kwantam {#ml-dsa}
+
+Sabunta masu tantancewa kafin bayar da token da sabon `cid`. Idan har akwai manhajojin abokin ciniki na 4.7, yi amfani da wani CMS da ma’ajiyar bayanai dabam. Tsohuwar manhaja na iya ƙin karɓar rukunin takardun shaida gaba ɗaya saboda wata hanya ta sa hannu da ba ta sani ba. Saita musayar maɓallan TLS ta haɗaka dabam a kowane ƙarshen TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

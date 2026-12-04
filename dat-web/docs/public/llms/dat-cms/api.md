@@ -1,6 +1,6 @@
 # DAT CMS — API Reference
 
-This document targets DAT 4.7.3 and later; the endpoint contract below is unchanged across the 4.7.x line. Source-verified against `dat-cms/src/routes/cert.rs`, `dat-cms/src/dto/cert.rs`, and `dat-cms/src/services/cert_service.rs`.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-cms/src/routes/cert.rs`, `dat-cms/src/dto/cert.rs`, and `dat-cms/src/services/cert_service.rs`.
 
 ## Endpoints
 
@@ -9,7 +9,7 @@ This document targets DAT 4.7.3 and later; the endpoint contract below is unchan
 | `GET /health` | none | `OK` |
 | `GET /ip` | none | request client IP as text |
 | `GET /version/api` | none | `v1` |
-| `GET /version` | `TOKEN_MASTER` | CMS server version string (`CARGO_PKG_VERSION`, e.g. `4.7.3`) |
+| `GET /version` | `TOKEN_MASTER` | CMS server version string (`CARGO_PKG_VERSION`, e.g. `4.8.0`) |
 | `POST /v1/cert/{signature_algorithm}/{crypto_algorithm}/{certificate_propagation_delay_seconds}/{dat_issuance_duration_seconds}/{dat_ttl_seconds}` | `TOKEN_MASTER` | `OK` |
 | `GET /v1/certs?version=N` | `TOKEN_CERT_FULL` | plain full-certificate response |
 | `GET /v1/certs.json?version=N` | `TOKEN_CERT_FULL` | JSON success envelope |
@@ -27,6 +27,10 @@ Send the raw token value in the `Authorization` header — no `Bearer` prefix. `
 - A role's list is empty → only the endpoints protected by that specific role become unauthenticated; the server logs `DAT_AUTH_DISABLED` for that role at startup. The other two roles remain enforced independently.
 
 ## Certificate creation
+
+`POST /v1/cert/ML-DSA-65/IV-AES256-GCM/1200/10800/600` registers an ML-DSA issuer with a 1,200-second propagation delay.
+
+The first two path arguments become fields 5 and 6 of the DAT certificate. For example, selecting `ECDSA-P256` and `IV-AES256-GCM` produces the certificate fragment `.ECDSA-P256.IV-AES256-GCM.`.
 
 `POST /v1/cert/{sig}/{crypto}/{delay}/{duration}/{ttl}` validates in this order:
 
@@ -53,7 +57,7 @@ Any HTTP status `200..299` is a success body. Strict ASCII; first line is the ve
 a.0.32506363000.32506358400.HMAC-SHA256-MFS.IV-AES256-GCM.<sig-key>.<aes-key>
 ```
 
-A version-only body (`42\n` or `42`) is valid when there are no eligible certificates to return for that query. `verify-only` requests return each certificate's ECDSA-public-only / no-signing-key form; HMAC certificates never appear in the verify-only response (HMAC has no verify-only export).
+A version-only body (`42\n` or `42`) is valid when there are no eligible certificates to return for that query. `verify-only` requests return each certificate's public verification key for ECDSA or ML-DSA; HMAC certificates never appear in the verify-only response (HMAC has no verify-only export).
 
 The returned `version` is always the server's current cache version, not necessarily the requested `version`: if the cache version is `>=` the requested version, the server returns only certificates newer than the requested cursor; otherwise it returns the full eligible set from cursor `0`.
 

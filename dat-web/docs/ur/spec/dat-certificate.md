@@ -44,8 +44,11 @@ Issuance period ختم ہوتے ہی certificate حذف کرنے سے پہلے �
 | `ECDSA-P256` | ECDSA P-256 | معاون |
 | `ECDSA-P384` | ECDSA P-384 | معاون |
 | `ECDSA-P521` | ECDSA P-521 | معاون |
+| `ML-DSA-44` | FIPS 204 | معاون |
+| `ML-DSA-65` | FIPS 204 | معاون |
+| `ML-DSA-87` | FIPS 204 | معاون |
 
-HMAC ایک ہی key سے sign اور verify کرتا ہے، اس لیے verifying server کو وہ key دینے سے issuance authority بھی ملتی ہے۔ جہاں issuance authority الگ رکھنی ہو وہاں ECDSA اور verify-only certificates استعمال کریں۔
+HMAC ایک ہی key سے sign اور verify کرتا ہے، اس لیے verifying server کو وہ key دینے سے issuance authority بھی ملتی ہے۔ جہاں issuance authority الگ رکھنی ہو وہاں ECDSA/ML-DSA اور verify-only certificates استعمال کریں۔
 
 ## Encryption algorithms
 
@@ -58,7 +61,21 @@ Algorithm names wire contract کا حصہ ہیں۔ انہیں JWT aliases سے �
 
 ## Full اور verify-only certificates
 
-Full ECDSA certificate میں signing کی private key ہوتی ہے۔ verify-only certificate میں صرف ECDSA public key رہتی ہے، مگر `secure` decrypt کرنے کی AES key بھی موجود رہتی ہے۔ یوں verify-only service DAT verify اور decrypt کر سکتی ہے لیکن نئے DAT issue نہیں کر سکتی۔
+Full ECDSA/ML-DSA certificate میں signing کی private key ہوتی ہے۔ verify-only certificate میں صرف ECDSA/ML-DSA public key رہتی ہے، مگر `secure` decrypt کرنے کی AES key بھی موجود رہتی ہے۔ یوں verify-only service DAT verify اور decrypt کر سکتی ہے لیکن نئے DAT issue نہیں کر سکتی۔
+
+## کوانٹم مزاحم دستخط {#ml-dsa}
+
+اجرا کے سرٹیفکیٹ میں 32 بائٹ کا خفیہ سیڈ ہوتا ہے جبکہ صرف تصدیق کے سرٹیفکیٹ میں عوامی کلید ہوتی ہے۔ دونوں میں `secure` کو ڈی کرپٹ کرنے کی AES کلید شامل ہے۔ خالص ML-DSA خالی سیاق کے ساتھ پہلے چار خانوں کے اصل ASCII بائٹس پر دستخط کرتا ہے۔
+
+| ML-DSA | عوامی کلید (بائٹ) | دستخط (بائٹ) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+2 دسمبر 2026 کو ONCD، NSA اور CISA نے بتایا کہ AI تحقیق کے نئے نتائج زیرِ استعمال چند رمزنگاری نظاموں کو متاثر کرتے ہیں۔ انہوں نے اسے فوری اور وسیع خطرہ قرار نہیں دیا اور RSA-2048 کلید کی بازیابی کا ثبوت پیش نہیں کیا۔ DAT ٹوکن پر ML-DSA سے دستخط کرتا ہے اور `secure` کو AES-GCM سے خفیہ کرتا ہے۔ CMS سرٹیفکیٹ کی ترسیل کے لیے کلیدوں کا تبادلہ TLS کے سروں پر ترتیب دیں۔ [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

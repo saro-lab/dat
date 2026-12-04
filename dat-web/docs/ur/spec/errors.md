@@ -150,6 +150,10 @@ Best-effort initial synchronization والی libraries error کو last-error fie
 
 Lower-level cause والے errors کے لیے زبان کی exception chain یا cause-access API دیکھیں۔
 
+[کوانٹم مزاحم دستخط](./dat-certificate#ml-dsa)
+
+ڈی کوڈ شدہ دستخط کی لمبائی غلط ہو تو `DAT_SIG_MALFORMED` ملتا ہے۔ لمبائی درست ہو اور تصدیق ناکام رہے تو `DAT_SIG_MISMATCH` ملتا ہے۔
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

@@ -150,6 +150,10 @@ AES-GCM 认证标签不匹配。检查密文篡改或证书不匹配。
 
 对于带底层 cause 的错误，请检查该语言的异常链或 cause 访问 API。
 
+[后量子签名](./dat-certificate#ml-dsa)
+
+解码后的签名长度错误时返回 `DAT_SIG_MALFORMED`。长度正确但验证失败时返回 `DAT_SIG_MISMATCH`。
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

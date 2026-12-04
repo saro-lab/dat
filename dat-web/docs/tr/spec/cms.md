@@ -55,6 +55,18 @@ Geçici bir depo arızasında sunucu, son başarılı sertifika anlık görünt�
 
 Dağıtım, veritabanı, erişim tokenları ve çalıştırma yapılandırması [DAT CMS servis kılavuzunda](../svc/docker-saro-lab-dat-cms) anlatılır.
 
+## Kuantum sonrası imzalar {#ml-dsa}
+
+Yeni bir `cid` ile belirteç düzenlemeden önce doğrulayıcıları güncelleyin. 4.7 istemcileri kullanımdayken ayrı bir CMS örneği ve veri deposu kullanın. Bilinmeyen tek bir algoritma eski istemcinin tüm sertifika grubunu reddetmesine yol açabilir. Hibrit TLS anahtar değişimini her TLS uç noktasında ayrıca yapılandırın.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

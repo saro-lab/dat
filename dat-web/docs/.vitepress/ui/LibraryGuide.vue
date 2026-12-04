@@ -2,19 +2,15 @@
   <article>
     <h1>DAT {{ guide.title }} {{ isKorean ? '라이브러리' : isEnglish ? 'Library' : sharedText.library.titleSuffix }}</h1>
 
+    <p><a :href="`${root}/spec/dat-certificate#ml-dsa`">ML-DSA-65</a> · <code>{{ mlDsaProfiles[guideKey].example }}</code> · {{ mlDsaProfiles[guideKey].runtime }}</p>
+
     <template v-if="isKorean">
       <GithubBadge label="GitHub" /> <RegistryBadge />
 
       <h2>설치</h2>
       <LibUnit v-if="lib" :lib="lib" class="no-title" />
 
-      <blockquote v-if="guideKey === 'c'">
-        <p>
-          Until it is officially merged into vcpkg, you will need to manually install and integrate the project using this repository.<br>
-          <a href="https://github.com/microsoft/vcpkg/pull/52088">https://github.com/microsoft/vcpkg/pull/52088</a><br>
-          version: {{ lib?.version }}
-        </p>
-      </blockquote>
+      <CodeBox v-if="guideKey === 'c'" lang="shell" code="vcpkg install dat --overlay-ports=/path/to/dat/dat-vcpkg" />
 
       <h2>빠르게 사용하기</h2>
       <p>CMS에서 인증서를 받은 뒤 JSON 데이터를 담아 DAT를 만들고 다시 검증하는 전체 흐름입니다.</p>
@@ -72,13 +68,7 @@
       <h2>Installation</h2>
       <LibUnit v-if="lib" :lib="lib" class="no-title" />
 
-      <blockquote v-if="guideKey === 'c'">
-        <p>
-          Until it is officially merged into vcpkg, you will need to manually install and integrate the project using this repository.<br>
-          <a href="https://github.com/microsoft/vcpkg/pull/52088">https://github.com/microsoft/vcpkg/pull/52088</a><br>
-          version: {{ lib?.version }}
-        </p>
-      </blockquote>
+      <CodeBox v-if="guideKey === 'c'" lang="shell" code="vcpkg install dat --overlay-ports=/path/to/dat/dat-vcpkg" />
 
       <h2>Quick start</h2>
       <p>This complete flow retrieves certificates from CMS, creates a DAT containing JSON data, and verifies it.</p>
@@ -136,13 +126,7 @@
       <h2>{{ sharedText.library.install }}</h2>
       <LibUnit v-if="lib" :lib="lib" class="no-title" />
 
-      <blockquote v-if="guideKey === 'c'">
-        <p>
-          Until it is officially merged into vcpkg, you will need to manually install and integrate the project using this repository.<br>
-          <a href="https://github.com/microsoft/vcpkg/pull/52088">https://github.com/microsoft/vcpkg/pull/52088</a><br>
-          version: {{ lib?.version }}
-        </p>
-      </blockquote>
+      <CodeBox v-if="guideKey === 'c'" lang="shell" code="vcpkg install dat --overlay-ports=/path/to/dat/dat-vcpkg" />
 
       <h2>{{ sharedText.library.quickTitle }}</h2>
       <p v-html="renderInline(sharedText.library.quickIntro)" />
@@ -209,6 +193,16 @@ import { useRoot } from '../src/langs'
 import { getGuideLocale } from '../src/guideLocales'
 
 const props = defineProps<{ guideKey: keyof typeof libraryGuides }>()
+const mlDsaProfiles: Record<string, { example: string; runtime: string }> = {
+  rust: { example: 'DatSignatureAlgorithm::MlDsa65', runtime: 'aws-lc-rs 1.19.0' },
+  java: { example: 'DatSignatureAlgorithm.ML_DSA_65', runtime: 'JVM 17+ · Bouncy Castle 1.87' },
+  javascript: { example: "'ML-DSA-65'", runtime: 'Node.js 24+ / WebCrypto · @noble/post-quantum 0.7.1' },
+  python: { example: 'DatSignatureAlgorithm.ML_DSA_65', runtime: 'Python 3.10+ · cryptography 51+' },
+  csharp: { example: 'DatSignatureAlgorithm.MlDsa65', runtime: '.NET 8 / 10 · Bouncy Castle 2.7.0' },
+  go: { example: 'dat.MlDsa65', runtime: 'Go 1.25+ · CIRCL 1.6.5' },
+  ruby: { example: 'Saro::Dat::DatSignatureAlgorithm::ML_DSA_65', runtime: 'Ruby OpenSSL 4.0.2 · OpenSSL 3.5+' },
+  c: { example: 'DAT_SIG_ML_DSA_65', runtime: 'OpenSSL 3.5+' },
+}
 const guide = libraryGuides[props.guideKey]
 const lib = findLibrary(guide.repository, guide.packageId)
 const root = useRoot()

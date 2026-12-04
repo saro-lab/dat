@@ -55,6 +55,18 @@ Wakati hifadhi ina hitilafu ya muda, seva inaweza kutoa snapshot ya mwisho ya vy
 
 Usambazaji, hifadhidata, tokeni za ufikiaji na usanidi wa utekelezaji vinaendelea katika [mwongozo wa huduma ya DAT CMS](../svc/docker-saro-lab-dat-cms).
 
+## Sahihi zinazostahimili kompyuta za kwanta {#ml-dsa}
+
+Sasisha huduma za uthibitishaji kabla ya kutoa tokeni kwa `cid` mpya. Ikiwa bado kuna wateja wa toleo la 4.7, tumia mfumo tofauti wa CMS wenye hifadhi yake. Algoriti moja isiyotambulika inaweza kufanya mteja wa zamani akatae kundi lote la vyeti. Sanidi ubadilishanaji mseto wa funguo za TLS kando kwenye kila ncha ya TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

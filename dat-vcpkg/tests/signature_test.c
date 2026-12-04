@@ -5,16 +5,13 @@
 #include <time.h>
 #include "../include/dat/dat.h"
 #include "../src/dat_util.h"
+#include "signature_provider.h"
 
 static void rand_string(char* buf, size_t len) {
     static const char CHARS[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     for (size_t i = 0; i < len; i++)
         buf[i] = CHARS[rand() % 62];
     buf[len] = '\0';
-}
-
-static int is_ecdsa(dat_signature_alg_t alg) {
-    return alg == DAT_SIG_ECDSA_P256 || alg == DAT_SIG_ECDSA_P384 || alg == DAT_SIG_ECDSA_P521;
 }
 
 static void test_key(dat_signature_alg_t alg) {
@@ -36,7 +33,7 @@ static void test_key(dat_signature_alg_t alg) {
     err = encode_base64_url(key_b, key_b_len, &b64_key, &b64_key_len);
     assert(err == DAT_SUCCESS);
 
-    printf("%s Export %zu %s\n", tag, b64_key_len, b64_key);
+    printf("%s Export %zu\n", tag, b64_key_len);
     assert(b64_key_len == dat_signature_key_base64_len(key));
 
     uint8_t* decoded_key = NULL;
@@ -48,7 +45,6 @@ static void test_key(dat_signature_alg_t alg) {
     err = dat_signature_from_key(alg, decoded_key, decoded_key_len, &parse_key);
     assert(err == DAT_SUCCESS);
 
-    printf("%s Import %s\n", tag, b64_key);
 
     char rand_str[101];
     rand_string(rand_str, 100);
@@ -76,7 +72,7 @@ static void test_key(dat_signature_alg_t alg) {
     printf("%s Verify %s\n", tag, rand_str);
     assert(verify);
 
-    if (is_ecdsa(alg)) {
+    if (dat_signature_support_verify_only(key)) {
         uint8_t* vo_key_b = NULL;
         size_t vo_key_b_len = 0;
         err = dat_signature_export_verify_only_key(key, &vo_key_b, &vo_key_b_len);
@@ -99,6 +95,15 @@ static void test_key(dat_signature_alg_t alg) {
         dat_error_t vo_verify_err = dat_signature_verify(vo_key, (const uint8_t*)rand_str, strlen(rand_str), sign_decoded, sign_decoded_len);
         int vo_verify = (vo_verify_err == DAT_SUCCESS);
         assert(vo_verify);
+        uint8_t* unauthorized_sig = NULL;
+        size_t unauthorized_len = 0;
+        assert(dat_signature_sign(vo_key, (const uint8_t*)rand_str, strlen(rand_str),
+                                  &unauthorized_sig, &unauthorized_len) == DAT_SIG_KEY_MISSING);
+        if (alg >= DAT_SIG_ML_DSA_44 && alg <= DAT_SIG_ML_DSA_87) {
+            assert(key_b_len == 32);
+            assert(dat_signature_verify(vo_key, (const uint8_t*)rand_str, strlen(rand_str),
+                                        sign_decoded, sign_decoded_len-1) == DAT_SIG_MALFORMED);
+        }
         printf("%s verify (verify only) %s\n", tag, vo_verify ? "true" : "false");
 
         free(vo_key_b);
@@ -139,6 +144,15 @@ int main(void) {
 
     for (size_t a = 0; a < DAT_SIGNATURE_ALG_COUNT; a++) {
         dat_signature_alg_t alg = DAT_SIGNATURE_ALG_LIST[a];
+        if (!test_provider_supports(alg)) {
+            uint8_t bytes[2592] = {0};
+            size_t public_len = alg == DAT_SIG_ML_DSA_44 ? 1312 : (alg == DAT_SIG_ML_DSA_65 ? 1952 : 2592);
+            dat_signature_t* signature = NULL;
+            assert(dat_signature_new(alg, &signature) == DAT_CONFIG_ALG_UNSUPPORTED);
+            assert(dat_signature_from_key(alg, bytes, 32, &signature) == DAT_CONFIG_ALG_UNSUPPORTED);
+            assert(dat_signature_from_key(alg, bytes, public_len, &signature) == DAT_CONFIG_ALG_UNSUPPORTED);
+            continue;
+        }
         for (int i = 1; i < 20; i++) {
             test_key(alg);
         }

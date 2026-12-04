@@ -1,13 +1,13 @@
 # DAT benchmark measurements
 
-This document targets DAT 4.7.x and later. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible.
+This document targets DAT 4.7.x and later. All 4.7.x releases are fully wire- and API-compatible.
 
 - Measured: 2026-11-11
 - Machine: Mac mini M6 (12 cores, 32 GB)
 - OS: macOS 27.2.1 (arm64)
 - Operations per measurement: 10000
 
-Values are total elapsed milliseconds for 10,000 operations; lower is faster. Each value is one measured run using the listed DAT version, runtime, dependencies, and hardware. Concurrency models differ by runtime: MT labels each harness's concurrent mode, while ST labels its sequential mode. Each case uses random 100-character plain and secure payloads. These measurements are generated from the Performance sections of the client READMEs.
+Times are totals in milliseconds. MT and ST denote each runtime’s concurrent and sequential modes. Each run uses random 100-character plain and secure payloads. Source: client README Performance sections.
 
 ## Versions and runtimes
 

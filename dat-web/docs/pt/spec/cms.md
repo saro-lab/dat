@@ -55,6 +55,18 @@ Durante uma falha temporária no armazenamento, o servidor pode fornecer o últi
 
 Implantação, banco de dados, tokens de acesso e configuração de execução são descritos no [guia do serviço DAT CMS](../svc/docker-saro-lab-dat-cms).
 
+## Assinaturas pós-quânticas {#ml-dsa}
+
+Atualize os verificadores antes de emitir com um novo `cid`. Enquanto houver clientes 4.7, use uma instância do CMS e um armazenamento separados. Um algoritmo desconhecido pode levar um cliente antigo a rejeitar todo o lote de certificados. Configure a troca híbrida de chaves TLS separadamente em cada ponto de terminação TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

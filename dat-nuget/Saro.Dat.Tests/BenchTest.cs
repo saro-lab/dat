@@ -14,7 +14,8 @@ public class BenchTest
 
         foreach (var cert in certificates)
         {
-            string pre = $"{cert.Signature.Algorithm()} {cert.Crypto.Algorithm()} ";
+            string[] fields = cert.Exports().Split('.');
+            string pre = $"{DatSignatureAlgorithmExtensions.FromText(fields[4])} {DatCryptoAlgorithmExtensions.FromText(fields[5])} ";
 
             var sw = Stopwatch.StartNew();
             string[] dats = new string[loop];

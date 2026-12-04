@@ -4,8 +4,6 @@ DAT dapat diterapkan dengan lebih mudah jika Anda menjelaskan proyek saat ini da
 
 ## Implementasi sederhana
 
-Gunakan permintaan ini ketika Anda ingin membuat struktur dasar dengan cepat.
-
 ```text
 Saya menggunakan Kotlin dan Spring Boot.
 Tambahkan autentikasi DAT ke Spring Security.
@@ -27,8 +25,6 @@ sesuai struktur proyek serta gaya kode yang sudah ada.
 ```
 
 ## Implementasi terperinci
-
-Gunakan permintaan ini ketika Anda ingin menentukan metode autentikasi dan penanganan kesalahan secara tepat.
 
 ```text
 Proyek ini menggunakan Kotlin, Spring Boot, dan Spring Security.

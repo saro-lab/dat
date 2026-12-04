@@ -63,6 +63,19 @@ Las API de análisis que no verifican la firma se usan únicamente para observac
 
 DAT no define el almacén de usuarios, el método de inicio de sesión, el modelo de autorización, el encabezado de transporte del token ni una lista de revocación. La aplicación decide qué solicitudes permite a partir del payload verificado.
 
+## Firmas poscuánticas {#ml-dsa}
+
+Solo la firma de ML-DSA-44, -65 o -87 ocupa 3227, 4412 o 6170 caracteres ASCII, respectivamente. Compruebe que el token completo cabe en las cookies y cabeceras HTTP del navegador, el proxy y el servidor.
+
+[Firmas poscuánticas](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

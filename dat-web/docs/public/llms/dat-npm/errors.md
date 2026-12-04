@@ -1,6 +1,6 @@
 # dat-npm Error Reference
 
-This document targets DAT 4.7.2 and later. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here. It describes the stable public error strings in `saro-dat`; DAT wire and CMS v1 error contracts are unchanged across the 4.7.x line.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
 
 ## Accessing errors in JavaScript/TypeScript
 
@@ -64,7 +64,7 @@ It returns `false` for every other code. Malformed input, an unknown `cid`, inva
 | `DAT_CERT_EXPIRED` | permanent | `start + duration + ttl < now`; equality remains valid |
 | `DAT_CERT_NOT_YET_ISSUABLE` | transient | `now < start` |
 | `DAT_CERT_ISSUANCE_ENDED` | permanent | `now > start + duration` while certificate TTL remains; verification still possible |
-| `DAT_CERT_VERIFY_ONLY` | permanent | ECDSA certificate has no signing private key |
+| `DAT_CERT_VERIFY_ONLY` | permanent | The signature field contains an ECDSA or ML-DSA public key. The AES key remains available |
 | `DAT_CERT_NOT_FOUND` | permanent | Manager has no certificate for the token `cid` |
 | `DAT_CERT_NOT_SYNCED` | transient | The certificate `cid` is expected from CMS but has not arrived yet |
 | `DAT_CERT_DUPLICATE_CID` | permanent | One import input contains the same `cid` more than once; the import is rejected |
@@ -74,9 +74,9 @@ It returns `false` for every other code. Malformed input, an unknown `cid`, inva
 
 | Code | Retry | Exact meaning |
 | --- | --- | --- |
-| `DAT_SIG_MISMATCH` | permanent | HMAC comparison or ECDSA verification reports mismatch; security event |
+| `DAT_SIG_MISMATCH` | permanent | HMAC comparison or ECDSA/ML-DSA verification reports mismatch; security event |
 | `DAT_SIG_MALFORMED` | permanent | Signature field is empty, invalid Base64Url, or has an algorithm-invalid length |
-| `DAT_SIG_KEY_MISSING` | permanent | Signing was requested from an ECDSA public-only key |
+| `DAT_SIG_KEY_MISSING` | permanent | Signing was requested from an ECDSA or ML-DSA public-only key |
 | `DAT_SIG_BACKEND` | permanent | The signature/verification operation could not execute |
 | `DAT_SIG_UNKNOWN` | permanent | Unexpected signature-area fallback |
 
@@ -170,3 +170,5 @@ All permanent.
 `DAT_STORE_UNAVAILABLE` (503, transient), `DAT_STORE_UNKNOWN` (500, permanent).
 
 See [https://dat.saro.me/llms/dat-cms/errors.md](https://dat.saro.me/llms/dat-cms/errors.md) for the exact meaning of each server code.
+
+For ML-DSA, a decoded signature of the wrong length raises `DAT_SIG_MALFORMED`. A signature of the correct length that fails verification raises `DAT_SIG_MISMATCH`.

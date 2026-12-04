@@ -4,8 +4,6 @@ Fornendo all’AI il contesto del progetto e il comportamento desiderato è più
 
 ## Implementazione semplice
 
-Questa richiesta serve per creare rapidamente una struttura di base.
-
 ```text
 Uso Kotlin e Spring Boot.
 Aggiungi l’autenticazione DAT a Spring Security.
@@ -27,8 +25,6 @@ e rispetta la struttura e lo stile del progetto esistente.
 ```
 
 ## Implementazione dettagliata
-
-Questa richiesta specifica con precisione il flusso di autenticazione e la gestione degli errori.
 
 ```text
 Il progetto usa Kotlin, Spring Boot e Spring Security.

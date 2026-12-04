@@ -3,6 +3,29 @@ import {DatArrayBuffer, DatArrayBufferLike, DatBytes, DatUint8Array,} from "../i
 
 describe('Dat Util', () => {
 
+    it('round-trips empty and large binary values across codecs', () => {
+        for (const length of [0, 262145]) {
+            const bytes = Uint8Array.from({length}, (_, i) => i % 256);
+            const encoded = DatUint8Array.toBase64Url(bytes);
+            assert.equal(encoded, Buffer.from(bytes).toString('base64url'));
+            assert.deepEqual(DatUint8Array.fromBase64Url(encoded), bytes);
+            const hex = DatUint8Array.toHex(bytes);
+            assert.equal(hex, Buffer.from(bytes).toString('hex'));
+            assert.deepEqual(DatUint8Array.fromHex(hex), bytes);
+        }
+    });
+
+    it('rejects malformed Base64Url and hex without rejecting padded standard Base64', () => {
+        for (const value of ['A', 'A A', 'AA=', 'AA==', 'AB', 'AAB', 'AA+', 'AA/', '\u00a0AA']) {
+            assert.throws(() => DatUint8Array.fromBase64Url(value), SyntaxError);
+        }
+        for (const value of ['a', '1z', '01 ff']) {
+            assert.throws(() => DatUint8Array.fromHex(value), SyntaxError);
+        }
+        assert.deepEqual(DatUint8Array.fromBase64('AA=='), Uint8Array.of(0));
+        assert.deepEqual(DatUint8Array.fromHex('01 ff', true), Uint8Array.of(1, 255));
+    });
+
     it('Convert to base64', () => {
         let string: string =  '???+?> BASE 64 TEST 유니코드';
         let stringBase64 = 'Pz8/Kz8+IEJBU0UgNjQgVEVTVCDsnKDri4jsvZTrk5w=';

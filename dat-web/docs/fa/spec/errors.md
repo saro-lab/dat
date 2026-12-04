@@ -150,6 +150,10 @@ DAT_<حوزه>_<علت>
 
 خطاهای دارای علت زیرین را از زنجیره استثنا یا API دریافت علت در هر زبان بررسی کنید.
 
+[امضاهای پساکوانتومی](./dat-certificate#ml-dsa)
+
+اگر طول امضای رمزگشایی‌شده از Base64Url اشتباه باشد، خطای `DAT_SIG_MALFORMED` برمی‌گردد. اگر طول درست باشد و اعتبارسنجی شکست بخورد، خطا `DAT_SIG_MISMATCH` است.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

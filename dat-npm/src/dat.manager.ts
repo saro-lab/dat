@@ -144,7 +144,7 @@ export class DatManager {
         try {
             verified = await certificate.signature.verify(dat.body(), dat.signature);
         } catch (e) {
-            throw new DatError(DatErrorCodes.SIG_BACKEND, "signature verification failed to run", e);
+            throw DatError.wrap(DatErrorCodes.SIG_BACKEND, "signature verification failed to run", e);
         }
         if (!verified) {
             throw new DatError(DatErrorCodes.SIG_MISMATCH);

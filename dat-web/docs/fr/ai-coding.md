@@ -4,8 +4,6 @@ Décrivez à une IA votre projet actuel et le comportement souhaité afin de fac
 
 ## Implémentation simple
 
-Utilisez ce prompt pour créer rapidement la structure de base.
-
 ```text
 J’utilise Kotlin et Spring Boot.
 Ajoute l’authentification DAT à Spring Security.
@@ -27,8 +25,6 @@ et respecte la structure et le style de code existants du projet.
 ```
 
 ## Implémentation détaillée
-
-Utilisez ce prompt pour préciser le flux d’authentification et la gestion des erreurs.
 
 ```text
 Ce projet utilise Kotlin, Spring Boot et Spring Security.

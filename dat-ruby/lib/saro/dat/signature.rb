@@ -13,9 +13,13 @@ module Saro
       ECDSA_P256 = "ECDSA-P256"
       ECDSA_P384 = "ECDSA-P384"
       ECDSA_P521 = "ECDSA-P521"
+      ML_DSA_44 = "ML-DSA-44"
+      ML_DSA_65 = "ML-DSA-65"
+      ML_DSA_87 = "ML-DSA-87"
 
       def self.all
-        [HMAC_SHA256_MFS, HMAC_SHA384_MFS, HMAC_SHA512_MFS, ECDSA_P256, ECDSA_P384, ECDSA_P521]
+        [HMAC_SHA256_MFS, HMAC_SHA384_MFS, HMAC_SHA512_MFS, ECDSA_P256, ECDSA_P384, ECDSA_P521,
+         ML_DSA_44, ML_DSA_65, ML_DSA_87]
       end
     end
 
@@ -25,7 +29,10 @@ module Saro
       "HMAC-SHA512-MFS" => { name: "HMAC", hash: "SHA512", hmac_len: 64 },
       "ECDSA-P256" => { name: "ECDSA", curve: "prime256v1", hash: "SHA256", private_len: 32, public_len: 65 },
       "ECDSA-P384" => { name: "ECDSA", curve: "secp384r1", hash: "SHA384", private_len: 48, public_len: 97 },
-      "ECDSA-P521" => { name: "ECDSA", curve: "secp521r1", hash: "SHA512", private_len: 66, public_len: 133 }
+      "ECDSA-P521" => { name: "ECDSA", curve: "secp521r1", hash: "SHA512", private_len: 66, public_len: 133 },
+      "ML-DSA-44" => { name: "ML-DSA", public_len: 1312, signature_len: 2420 },
+      "ML-DSA-65" => { name: "ML-DSA", public_len: 1952, signature_len: 3309 },
+      "ML-DSA-87" => { name: "ML-DSA", public_len: 2592, signature_len: 4627 }
     }.freeze
 
     def self.get_signature_config(algorithm)
@@ -37,11 +44,31 @@ module Saro
     class DatSignature
       attr_reader :algorithm, :signing_key, :verifying_key
 
-      def initialize(algorithm, signing_key, verifying_key, config = nil)
+      def initialize(algorithm, signing_key, verifying_key, config = nil, seed = nil)
         @algorithm = algorithm
         @signing_key = signing_key
         @verifying_key = verifying_key
         @config = config || Saro::Dat.get_signature_config(algorithm)
+        @seed = seed&.dup&.freeze
+      end
+
+      private_class_method def self.from_ml_dsa_key(algorithm, bytes, config)
+        if bytes.bytesize == 32
+          identifier = OpenSSL::ASN1::Sequence.new([OpenSSL::ASN1::ObjectId.new(algorithm)])
+          seed_field = OpenSSL::ASN1::ASN1Data.new(bytes, 0, :CONTEXT_SPECIFIC)
+          pkcs8 = OpenSSL::ASN1::Sequence.new([
+            OpenSSL::ASN1::Integer.new(0), identifier, OpenSSL::ASN1::OctetString.new(seed_field.to_der)
+          ])
+          private_key = OpenSSL::PKey.read(pkcs8.to_der)
+          public_key = OpenSSL::PKey.new_raw_public_key(algorithm, private_key.raw_public_key)
+          new(algorithm, private_key, public_key, config, bytes)
+        elsif bytes.bytesize == config[:public_len]
+          new(algorithm, nil, OpenSSL::PKey.new_raw_public_key(algorithm, bytes), config)
+        else
+          raise Error.new(ErrorCode::KEY_INVALID, "invalid #{algorithm} key length")
+        end
+      rescue OpenSSL::OpenSSLError => e
+        raise Error.new(ErrorCode::SIG_BACKEND, "#{algorithm} key unavailable from OpenSSL", cause: e)
       end
 
       private_class_method def self.create_ec_key(curve_name, priv_bn = nil, pub_octet = nil)
@@ -91,6 +118,7 @@ module Saro
 
       def self.generate(algorithm)
         config = Saro::Dat.get_signature_config(algorithm)
+        return from_ml_dsa_key(algorithm, OpenSSL::Random.random_bytes(32), config) if config[:name] == "ML-DSA"
         if config[:name] == "HMAC"
           key = OpenSSL::Random.random_bytes(config[:hmac_len])
           new(algorithm, key, key, config)
@@ -108,6 +136,7 @@ module Saro
       def self.imports(algorithm, base64_str)
         config = Saro::Dat.get_signature_config(algorithm)
         bytes_data = Saro::Dat::Util.decode_base64_url(base64_str)
+        return from_ml_dsa_key(algorithm, bytes_data, config) if config[:name] == "ML-DSA"
 
         if config[:name] == "HMAC"
           if bytes_data.bytesize != config[:hmac_len]
@@ -143,6 +172,11 @@ module Saro
           raise Saro::Dat::Error.new(Saro::Dat::ErrorCode::KEY_VERIFY_ONLY_UNSUPPORTED, @algorithm.to_s)
         end
 
+        if @config[:name] == "ML-DSA"
+          key = verify_only || !@signing_key ? @verifying_key.raw_public_key : @seed
+          return Saro::Dat::Util.encode_base64_url_str(key)
+        end
+
         if @config[:name] == "HMAC"
           Saro::Dat::Util.encode_base64_url_str(@verifying_key)
         else
@@ -165,6 +199,13 @@ module Saro
         body = normalize_body(body)
         raise Saro::Dat::Error.new(Saro::Dat::ErrorCode::CONFIG_ARGUMENT_INVALID, "body to sign is empty") if body.nil? || body.empty?
 
+        if @config[:name] == "ML-DSA"
+          begin
+            return @signing_key.sign(nil, body)
+          rescue OpenSSL::OpenSSLError => e
+            raise Error.new(ErrorCode::SIG_BACKEND, "#{@algorithm} signing failed", cause: e)
+          end
+        end
         if @config[:name] == "HMAC"
           OpenSSL::HMAC.digest(@config[:hash], @signing_key, body)
         else
@@ -191,6 +232,17 @@ module Saro
         return false if body.nil? || body.empty?
 
         sig_bytes = sig_bytes.b if sig_bytes.is_a?(String) && sig_bytes.encoding != Encoding::BINARY
+
+        if @config[:name] == "ML-DSA"
+          unless sig_bytes.is_a?(String) && sig_bytes.bytesize == @config[:signature_len]
+            raise Error.new(ErrorCode::SIG_MALFORMED, "invalid #{@algorithm} signature length")
+          end
+          begin
+            return @verifying_key.verify(nil, sig_bytes, body)
+          rescue OpenSSL::OpenSSLError => e
+            raise Error.new(ErrorCode::SIG_BACKEND, "#{@algorithm} verification failed", cause: e)
+          end
+        end
 
         if @config[:name] == "HMAC"
           begin
@@ -221,11 +273,11 @@ module Saro
       end
 
       def pair
-        @config[:name] == "ECDSA"
+        @config[:name] != "HMAC"
       end
 
       def support_verify_only
-        @config[:name] == "ECDSA"
+        pair
       end
 
       private

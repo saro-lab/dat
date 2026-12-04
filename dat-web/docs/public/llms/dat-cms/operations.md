@@ -1,10 +1,10 @@
 # DAT CMS — Operations Reference
 
-This document targets DAT 4.7.3 and later; all releases sharing the same minor version (4.7.x) are fully wire- and API-compatible. Source-verified against `dat-cms/Dockerfile`, `dat-cms/src/env.rs`, `dat-cms/src/cron.rs`, and `dat-cms/src/services/cert_service.rs`.
+This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-cms/Dockerfile`, `dat-cms/src/env.rs`, `dat-cms/src/cron.rs`, and `dat-cms/src/services/cert_service.rs`.
 
 ## Container
 
-The Dockerfile builds with the pinned `rust:1.97.1-alpine3.22` image (musl static target, `RUSTFLAGS=-C target-feature=+crt-static`) and produces a `scratch` runtime image containing the static `dat-cms` binary, the CA certificate bundle, and an empty `/data` directory owned by UID/GID `10001:10001`.
+The Dockerfile builds with the pinned `rust:1.100.1-alpine3.24` image (musl static target, `RUSTFLAGS=-C target-feature=+crt-static`) and produces a `scratch` runtime image containing the static `dat-cms` binary, the CA certificate bundle, and an empty `/data` directory owned by UID/GID `10001:10001`.
 
 - Runs as non-root `USER 10001:10001`.
 - The image binary carries `cap_net_bind_service=ep` so the non-root user can bind to port 80.
@@ -24,10 +24,20 @@ docker run --rm -p 8088:80 \
   -e TOKEN_MASTER='masterToken' \
   -e TOKEN_CERT_FULL='fullToken' \
   -e TOKEN_CERT_VERIFY='verifyToken' \
-  sarolab/dat-cms:4.7.3
+  sarolab/dat-cms:4.8.0
 ```
 
 With `DB_URI` omitted, the image starts with SQLite at `/data/data.db` without a volume mount. To retain the database when replacing the container, mount persistent storage at `/data`, writable by UID/GID `10001:10001`.
+
+## Certificate transport
+
+The CMS listener serves HTTP. For an HTTPS deployment, identify the TLS terminator and the path from it to CMS. Record the negotiated key exchange and the certificate authentication algorithm separately on each TLS hop. A TLS 1.3 endpoint can use hybrid key exchange when both peers support it. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
+OpenSSL 4.1.0 negotiated `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` in separate local TLS 1.3 handshakes with hostname and certificate validation on 2026-12-04. Inspect the actual proxy and upstream connections independently.
+
+A full certificate carries the token signing key and the AES key. An ECDSA or ML-DSA verify-only certificate carries the public verification key and the same AES key, so its recipients can decrypt the token’s secure field. Protect both CMS responses as secrets.
+
+Build the CMS image from the repository root with `docker build -f dat-cms/Dockerfile -t sarolab/dat-cms:4.8.0 .`. Test the protected registration path and both role-specific endpoints on the new instance. A version cursor belongs to its certificate store. When moving a client to a separately initialized store, start a fresh manager and synchronize from the beginning. Keep the original verification material for unexpired tokens. Start issuing under a fresh CID after all verifiers can import the new feed. To roll back, stop issuing ML-DSA and retain its verification keys until outstanding tokens expire.
 
 ## Environment variables
 
@@ -74,7 +84,7 @@ Omitting `DB_URI` selects `sqlite:./data/data.db`. For file-backed SQLite, CMS c
 | PostgreSQL | `postgresql://user:password@host/database` |
 | MySQL | `mysql://user:password@host/database` |
 
-Use secret injection for credentials, never command history. SQLite, PostgreSQL 17, MySQL 8.4, and MariaDB 12 are all supported over CA-verified TLS, including rejection of an unrelated CA. Deployment-specific hostname, certificate-chain, proxy, network, storage, and backup validation remain the deployer's responsibility.
+Use secret injection for credentials, never command history. SQLite uses a local database file. Previous integration runs with PostgreSQL 17, MySQL 8.4 and MariaDB 12 verified the database CA and rejected an unrelated CA. Deployment-specific hostname, certificate-chain, proxy, network, storage, and backup validation remain the deployer's responsibility.
 
 ## Transaction and cache guarantees
 

@@ -150,6 +150,10 @@ DAT_<ขอบเขต>_<สาเหตุ>
 
 สำหรับข้อผิดพลาดที่มีสาเหตุย่อย ให้ตรวจสอบผ่านห่วงโซ่ข้อยกเว้นหรือ API ค้นหาสาเหตุของแต่ละภาษา
 
+[ลายเซ็นหลังยุคควอนตัม](./dat-certificate#ml-dsa)
+
+ถ้าความยาวลายเซ็นหลังถอดรหัส Base64Url ไม่ถูกต้อง จะได้ `DAT_SIG_MALFORMED` ถ้าความยาวถูกต้องแต่ตรวจสอบลายเซ็นไม่ผ่าน จะได้ `DAT_SIG_MISMATCH`
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

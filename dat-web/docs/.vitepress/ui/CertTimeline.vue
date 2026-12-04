@@ -1,12 +1,3 @@
-<!--
-  인증서 수명주기 타임라인. 생성 → 발급 지연(delay) → 발급 가능 구간(duration)
-  → 발급은 끝났지만 이미 나간 DAT를 검증해 주는 잔여 구간(TTL) → 최종 만료를
-  구간 막대로 이어 그린다. "인증서는 delay + duration + ttl 이 모두 지난 뒤에야
-  만료된다"는 규칙을 한 장으로 보여 주는 것이 이 그림의 존재 이유다.
-
-  구간 폭은 phases[].weight의 비율이고, 경계 눈금(marks)은 구간 사이 경계에
-  차례로 붙는다 — 구간이 n개면 경계는 n+1개다. 라벨은 전부 props로 받는다.
--->
 <template>
   <div class="ct my-4">
     <div v-if="title" class="ct-title">{{ title }}</div>

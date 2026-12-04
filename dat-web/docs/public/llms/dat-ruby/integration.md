@@ -1,11 +1,11 @@
 # DAT Ruby — Integration Checklist
 
-This document targets DAT 4.7.2 and later for the `saro-dat` gem. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible. This is the Ruby-specific checklist; see `dat-web/docs/public/llms.txt` for the protocol-wide checklist this extends.
+This document targets DAT 4.8.0 and later for the `saro-dat` gem. All 4.8.x releases are fully wire- and API-compatible. This is the Ruby-specific checklist; see `dat-web/docs/public/llms.txt` for the protocol-wide checklist this extends.
 
 ## Role and certificate deployment
 
 - [ ] Classify the service as **issuer** or **verifier**; build the `DatCmsManager` with `.verify_only(true)` for a verifier (targets `/v1/certs/verify-only` and requires only a `TOKEN_CERT_VERIFY` credential).
-- [ ] Never point an issuer's manager at `/v1/certs/verify-only`: `manager.issue` will raise `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE` with cause `DAT_CERT_VERIFY_ONLY` once only verify-only ECDSA certificates are held.
+- [ ] Never point an issuer's manager at `/v1/certs/verify-only`: `manager.issue` will raise `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE` with cause `DAT_CERT_VERIFY_ONLY` once only verify-only ECDSA or ML-DSA certificates are held.
 - [ ] Do not call `DatCertificate#exports(true)` (verify-only export) on an HMAC certificate: `DatSignature` raises `DAT_KEY_VERIFY_ONLY_UNSUPPORTED`.
 
 ## Payload and token handling
@@ -35,9 +35,11 @@ This document targets DAT 4.7.2 and later for the `saro-dat` gem. Any release sh
 
 ## Release and environment validation
 
-- [ ] Pin `gem "saro-dat", "~> 4.7"` (or the exact patch version in use) so any 4.7.x upgrade stays wire- and API-compatible.
+- [ ] Pin `gem "saro-dat", "~> 4.8.0"` (or the exact patch version in use) so any 4.8.x upgrade stays wire- and API-compatible.
 - [ ] The 4.7.0 test suite passed 76 test runs / 1,795 assertions on Ruby `3.1.7`; re-validate on the deployment's actual Ruby minor version, and confirm `openssl` gem `~> 4.0.2` compatibility on that platform.
 - [ ] The 4.7.1 dependency refresh passed the same 76 test runs / 1,795 assertions on Ruby `4.0.5` with Minitest `6.0.6` and Parallel `2.2.0`. The development bundle requires Ruby `>= 3.3`.
 - [ ] Preserve protocol compatibility: do not introduce a new DAT field, endpoint contract, or error-code meaning as a "Ruby-side" change.
 
 See `overview.md` for install/usage, `api.md` for exact method signatures, and `errors.md` for the full error catalog.
+
+Ruby 3.1.2 on Debian 12 amd64 with openssl gem 4.0.2 and system OpenSSL 3.0.22 passed all 12 existing HMAC/ECDSA × AES-GCM combinations. ML-DSA generation on that provider returns `DAT_SIG_BACKEND`. Ruby 4.0.10 with OpenSSL 4.1.0 passed all six ML-DSA × AES-GCM combinations.

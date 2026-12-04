@@ -150,6 +150,10 @@ Best-effort initial synchronization-যুক্ত libraries error last-error f
 
 Lower-level cause-সহ error-এর ক্ষেত্রে ভাষার exception chain বা cause-access API দেখুন।
 
+[কোয়ান্টাম-প্রতিরোধী স্বাক্ষর](./dat-certificate#ml-dsa)
+
+ডিকোড করা স্বাক্ষরের দৈর্ঘ্য ভুল হলে `DAT_SIG_MALFORMED` পাওয়া যায়। দৈর্ঘ্য ঠিক থাকলেও যাচাই ব্যর্থ হলে `DAT_SIG_MISMATCH` পাওয়া যায়।
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

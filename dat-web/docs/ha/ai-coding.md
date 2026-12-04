@@ -4,8 +4,6 @@ Za ka iya amfani da DAT cikin sauƙi ta hanyar gaya wa AI aikin ka na yanzu da h
 
 ## Aiwatarwa mai sauƙi
 
-Yi amfani da wannan buƙata idan kana son gina tsarin asali da sauri.
-
 ```text
 Ina amfani da Kotlin da Spring Boot.
 Ƙara tantancewar DAT zuwa Spring Security.
@@ -27,8 +25,6 @@ kuma ka aiwatar daidai da tsarin aiki da salon coding na yanzu.
 ```
 
 ## Cikakkiyar aiwatarwa
-
-Yi amfani da wannan buƙata idan kana son ayyana hanyar tantancewa da sarrafa kuskure daidai.
 
 ```text
 Wannan aiki yana amfani da Kotlin, Spring Boot da Spring Security.

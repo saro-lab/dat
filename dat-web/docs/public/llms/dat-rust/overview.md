@@ -1,12 +1,12 @@
 # dat-rust Overview
 
-This document targets DAT 4.7.2 and later for the `dat` crate (`dat-rust`). Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here.
+This document targets DAT 4.8.0 and later for the `dat` crate (`dat-rust`). All 4.8.x releases are fully wire- and API-compatible.
 
-For the full DAT wire protocol, certificate grammar, algorithm names, CMS v1 contract, and error catalog shared by every platform, see the [main llms.txt](https://dat.saro.me/llms.txt). This document only covers what is specific to the Rust crate.
+[Protocol reference](https://dat.saro.me/llms.txt)
 
 ## What this crate does
 
-`dat` implements the DAT token/certificate wire format, HMAC and ECDSA signing/verification, AES-GCM encryption, and (optionally) a CMS v1 client that synchronizes certificates from a DAT CMS server. It exposes:
+`dat` implements the DAT token/certificate wire format, HMAC, ECDSA and ML-DSA signing/verification, AES-GCM encryption, and (optionally) a CMS v1 client that synchronizes certificates from a DAT CMS server. It exposes:
 
 - `DatManager` — in-process certificate store; `issue`/`parse`/`import`/`export`.
 - `DatCmsManager` — wraps a `DatManager` with CMS v1 HTTP synchronization (behind the `dat_cms` feature).
@@ -17,7 +17,7 @@ For the full DAT wire protocol, certificate grammar, algorithm names, CMS v1 con
 
 The crate deliberately uses two crypto backends:
 
-- `aws-lc-rs` for ECDSA/HMAC signatures.
+- `aws-lc-rs` for ECDSA/HMAC/ML-DSA signatures.
 - RustCrypto `aes-gcm` (with the `aes` crate's `zeroize` feature enabled so extended AES round keys are wiped on drop) for AES-GCM.
 
 This split is a deliberate performance choice, not unfinished backend consolidation. Do not replace or consolidate it merely for backend uniformity.
@@ -28,14 +28,14 @@ This split is a deliberate performance choice, not unfinished backend consolidat
 
 ```toml
 [dependencies]
-dat = "4.7.2"
+dat = "4.8.0"
 ```
 
 Enable CMS v1 client support (pulls in `tokio` with the `time` feature and `reqwest`) with the `dat_cms` feature, or the `full` feature (`dat_cms` + `tracing` log lines):
 
 ```toml
 [dependencies]
-dat = { version = "4.7.2", features = ["full"] }
+dat = { version = "4.8.0", features = ["full"] }
 ```
 
 See docs.rs for the full list of feature flags.
@@ -89,8 +89,12 @@ if let Some(err) = manager.last_error().await {
 let token = manager.issue("route=a", "user-id=42")?;
 ```
 
-See [api.md](./api.md) for the full builder/manager surface, [errors.md](./errors.md) for `DatError`, and [integration.md](./integration.md) for a Rust-specific integration checklist.
+[API](./api.md) · [Errors](./errors.md) · [Integration](./integration.md)
 
 ## Performance
 
-See the [Mac mini M6 measurements](https://dat.saro.me/llms/benchmarks.md) for this client's measured version, runtime, and complete Issue/Parse timing tables.
+[Benchmark results](https://dat.saro.me/llms/benchmarks.md)
+
+## Post-quantum signatures
+
+Use `DatSignatureAlgorithm::MlDsa65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires aws-lc-rs 1.19.0. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)

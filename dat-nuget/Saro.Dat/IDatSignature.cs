@@ -18,6 +18,8 @@ public interface IDatSignature : ICloneable
                 => DatSignatureEcdsa.FromKey(algorithm, key),
             DatSignatureAlgorithm.HmacSha256Mfs or DatSignatureAlgorithm.HmacSha384Mfs or DatSignatureAlgorithm.HmacSha512Mfs
                 => DatSignatureHmac.FromKey(algorithm, key),
+            DatSignatureAlgorithm.MlDsa44 or DatSignatureAlgorithm.MlDsa65 or DatSignatureAlgorithm.MlDsa87
+                => DatSignatureMlDsa.FromKey(algorithm, key),
             _ => throw new DatException(DatErrorCode.ConfigAlgUnsupported, $"unknown signature algorithm: {algorithm}")
         };
     }
@@ -30,6 +32,8 @@ public interface IDatSignature : ICloneable
                 => DatSignatureEcdsa.Generate(algorithm),
             DatSignatureAlgorithm.HmacSha256Mfs or DatSignatureAlgorithm.HmacSha384Mfs or DatSignatureAlgorithm.HmacSha512Mfs
                 => DatSignatureHmac.Generate(algorithm),
+            DatSignatureAlgorithm.MlDsa44 or DatSignatureAlgorithm.MlDsa65 or DatSignatureAlgorithm.MlDsa87
+                => DatSignatureMlDsa.Generate(algorithm),
             _ => throw new DatException(DatErrorCode.ConfigAlgUnsupported, $"unknown signature algorithm: {algorithm}")
         };
     }

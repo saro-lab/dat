@@ -11,6 +11,8 @@ import (
 	"hash"
 	"math/big"
 	"sync"
+
+	"github.com/cloudflare/circl/sign"
 )
 
 type SignatureAlgorithm string
@@ -22,6 +24,9 @@ const (
 	EcdsaP256     SignatureAlgorithm = "ECDSA-P256"
 	EcdsaP384     SignatureAlgorithm = "ECDSA-P384"
 	EcdsaP521     SignatureAlgorithm = "ECDSA-P521"
+	MlDsa44       SignatureAlgorithm = "ML-DSA-44"
+	MlDsa65       SignatureAlgorithm = "ML-DSA-65"
+	MlDsa87       SignatureAlgorithm = "ML-DSA-87"
 )
 
 const (
@@ -32,6 +37,8 @@ const (
 
 type Signature struct {
 	algorithm    SignatureAlgorithm
+	mlDsaPublic  sign.PublicKey
+	mlDsaPrivate sign.PrivateKey
 	privateKey   *ecdsa.PrivateKey
 	publicKey    *ecdsa.PublicKey
 	hmacKey      []byte
@@ -88,6 +95,8 @@ func ecdsaKeyInfo(algorithm SignatureAlgorithm) (elliptic.Curve, int, int) {
 
 func NewSignatureKey(algorithm SignatureAlgorithm, privateBytes, publicBytes []byte) (*Signature, error) {
 	switch algorithm {
+	case MlDsa44, MlDsa65, MlDsa87:
+		return newMlDsaKey(algorithm, privateBytes, publicBytes)
 	case HmacSha256Mfs, HmacSha384Mfs, HmacSha512Mfs:
 		size := 0
 		switch algorithm {
@@ -158,6 +167,12 @@ func NewSignatureKey(algorithm SignatureAlgorithm, privateBytes, publicBytes []b
 
 func GenerateSignatureKey(algorithm SignatureAlgorithm) (*Signature, error) {
 	switch algorithm {
+	case MlDsa44, MlDsa65, MlDsa87:
+		seed := make([]byte, mlDsaScheme(algorithm).SeedSize())
+		if _, err := rand.Read(seed); err != nil {
+			return nil, ErrInternalUnknown.With("ML-DSA seed generation failed")
+		}
+		return newMlDsaKey(algorithm, seed, nil)
 	case HmacSha256Mfs, HmacSha384Mfs, HmacSha512Mfs:
 		size := 0
 		switch algorithm {
@@ -213,6 +228,11 @@ func (sk *Signature) Algorithm() SignatureAlgorithm {
 
 func (sk *Signature) KeyBase64Len() int {
 	switch sk.algorithm {
+	case MlDsa44, MlDsa65, MlDsa87:
+		if sk.Signable() {
+			return 43
+		}
+		return (len(sk.publicBytes)*8 + 5) / 6
 	case HmacSha256Mfs:
 		return 43
 	case HmacSha384Mfs:
@@ -244,6 +264,11 @@ func (sk *Signature) ExportKeyOption(verifyOnly bool) ([]byte, error) {
 	}
 
 	switch sk.algorithm {
+	case MlDsa44, MlDsa65, MlDsa87:
+		if !verifyOnly && sk.Signable() {
+			return bytes.Clone(sk.privateBytes), nil
+		}
+		return bytes.Clone(sk.publicBytes), nil
 	case HmacSha256Mfs, HmacSha384Mfs, HmacSha512Mfs:
 		return sk.hmacKey, nil
 	case EcdsaP256, EcdsaP384, EcdsaP521:
@@ -260,11 +285,19 @@ func (sk *Signature) ExportKeyOption(verifyOnly bool) ([]byte, error) {
 }
 
 func (sk *Signature) ToBytes() ([]byte, []byte) {
+	if sk.mlDsaPublic != nil {
+		return bytes.Clone(sk.privateBytes), bytes.Clone(sk.publicBytes)
+	}
 	return sk.privateBytes, sk.publicBytes
 }
 
 func (sk *Signature) Sign(data []byte) ([]byte, error) {
 	switch sk.algorithm {
+	case MlDsa44, MlDsa65, MlDsa87:
+		if sk.mlDsaPrivate == nil {
+			return nil, ErrSigKeyMissing
+		}
+		return signMlDsa(sk.mlDsaPrivate, data)
 	case HmacSha256Mfs, HmacSha384Mfs, HmacSha512Mfs:
 		return sk.hmacSum(data), nil
 	case EcdsaP256, EcdsaP384, EcdsaP521:
@@ -297,6 +330,15 @@ func (sk *Signature) Verify(body, sign []byte) error {
 		return ErrSigMalformed.With("signature is empty")
 	}
 	switch sk.algorithm {
+	case MlDsa44, MlDsa65, MlDsa87:
+		scheme := sk.mlDsaPublic.Scheme()
+		if len(sign) != scheme.SignatureSize() {
+			return ErrSigMalformed.With("wrong ML-DSA signature length")
+		}
+		if !scheme.Verify(sk.mlDsaPublic, body, sign, nil) {
+			return ErrSigMismatch
+		}
+		return nil
 	case HmacSha256Mfs, HmacSha384Mfs, HmacSha512Mfs:
 		if hmac.Equal(sign, sk.hmacSum(body)) {
 			return nil
@@ -330,6 +372,8 @@ func (sk *Signature) Verify(body, sign []byte) error {
 
 func (sk *Signature) Signable() bool {
 	switch sk.algorithm {
+	case MlDsa44, MlDsa65, MlDsa87:
+		return sk.mlDsaPrivate != nil
 	case HmacSha256Mfs, HmacSha384Mfs, HmacSha512Mfs:
 		return true
 	case EcdsaP256, EcdsaP384, EcdsaP521:
@@ -341,7 +385,7 @@ func (sk *Signature) Signable() bool {
 
 func (sk *Signature) SupportVerifyOnly() bool {
 	switch sk.algorithm {
-	case EcdsaP256, EcdsaP384, EcdsaP521:
+	case EcdsaP256, EcdsaP384, EcdsaP521, MlDsa44, MlDsa65, MlDsa87:
 		return true
 	default:
 		return false

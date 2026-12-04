@@ -150,6 +150,10 @@ Derzeit legen Clients den Servercode aus einem nicht erfolgreichen JSON nicht un
 
 Fehler mit untergeordneter Ursache lassen sich über die Ausnahmekette oder die API zur Ursachenabfrage der jeweiligen Sprache untersuchen.
 
+[Postquanten-Signaturen](./dat-certificate#ml-dsa)
+
+Bei einer falschen Länge der dekodierten Signatur wird `DAT_SIG_MALFORMED` gemeldet. Scheitert die Prüfung bei korrekter Länge, lautet der Fehler `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

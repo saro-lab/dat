@@ -4,8 +4,6 @@ Khi cho AI biết dự án hiện tại và hành vi mong muốn, bạn có th�
 
 ## Triển khai đơn giản
 
-Dùng yêu cầu này khi muốn nhanh chóng tạo cấu trúc cơ bản.
-
 ```text
 Tôi đang dùng Kotlin và Spring Boot.
 Hãy thêm xác thực DAT vào Spring Security.
@@ -27,8 +25,6 @@ và triển khai theo cấu trúc cùng phong cách mã hiện có của dự á
 ```
 
 ## Triển khai chi tiết
-
-Dùng yêu cầu này khi muốn chỉ định chính xác phương thức xác thực và xử lý lỗi.
 
 ```text
 Đây là dự án dùng Kotlin, Spring Boot và Spring Security.

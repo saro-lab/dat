@@ -4,8 +4,6 @@ AI को अपने मौजूदा प्रोजेक्ट और अ
 
 ## सरल कार्यान्वयन
 
-बुनियादी संरचना जल्दी बनानी हो तो यह prompt उपयोग करें।
-
 ```text
 मैं Kotlin और Spring Boot का उपयोग कर रहा हूँ।
 Spring Security में DAT authentication जोड़ें।
@@ -27,8 +25,6 @@ official Java/Kotlin DAT library का उपयोग करें,
 ```
 
 ## विस्तृत कार्यान्वयन
-
-authentication flow और error handling ठीक-ठीक निर्दिष्ट करनी हो तो यह prompt उपयोग करें।
 
 ```text
 यह project Kotlin, Spring Boot और Spring Security का उपयोग करता है।

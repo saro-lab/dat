@@ -1,12 +1,3 @@
-<!--
-  DAT 와이어 포맷 도해. `expire . cid . plain . secure . signature` 다섯 구간을
-  점(.) 구분자와 함께 색 띠로 늘어놓고, 각 구간 아래에 타입·인코딩을 적는다.
-  구간에 마우스를 올리면 아래 캡션 줄이 그 구간의 설명으로 바뀐다 — 캡션 줄은
-  항상 자리를 차지하므로 호버해도 레이아웃이 흔들리지 않는다.
-
-  Struct.vue는 실제 값을 뽑아 보여 주는 생성기이고, 이쪽은 값 없이 형식만
-  설명하는 정적 도해다. 라벨은 전부 props로 받는다.
--->
 <template>
   <div class="wf my-4">
     <div v-if="title" class="wf-title">{{ title }}</div>

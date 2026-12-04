@@ -55,6 +55,18 @@ Production environment کے لیے connection اور overall request timeouts se
 
 deployment، databases، access tokens اور runtime configuration کے لیے [DAT CMS service guide](../svc/docker-saro-lab-dat-cms) دیکھیں۔
 
+## کوانٹم مزاحم دستخط {#ml-dsa}
+
+نئے `cid` سے اجرا سے پہلے تصدیق کرنے والی سروسز کو اپ ڈیٹ کریں۔ جب تک 4.7 کلائنٹ موجود ہوں، الگ CMS انسٹینس اور اسٹوریج استعمال کریں۔ ایک نامعلوم الگورتھم کی وجہ سے پرانا کلائنٹ سرٹیفکیٹس کا پورا بیچ مسترد کر سکتا ہے۔ ہائبرڈ TLS کلیدوں کا تبادلہ ہر TLS اینڈ پوائنٹ پر الگ سے ترتیب دیں۔
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

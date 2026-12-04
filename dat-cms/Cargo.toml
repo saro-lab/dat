@@ -1,6 +1,6 @@
 [package]
 name = "dat-cms"
-version = "4.7.2"
+version = "4.8.0"
 edition = "2024"
 publish = false
 
@@ -15,10 +15,10 @@ strip = true
 
 
 [dependencies]
-anyhow = { version = "1.0.104" }
+anyhow = { version = "1.0.105" }
 axum = { version = "0.8.9", features = ["macros", "json"] }
-rand = { version = "0.10.3" }
-regex = { version = "1.13.1" }
+rand = { version = "0.10.4" }
+regex = { version = "1.13.2" }
 sea-orm = { version = "2.0.4", features = ["sqlx-all", "with-ipnetwork", "runtime-tokio-rustls"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154" }
@@ -29,4 +29,4 @@ tracing = { version = "0.1.44" }
 tracing-appender = { version = "0.2.5" }
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json", "time"] }
 
-dat = { version = "4.7.2" }
+dat = { version = "4.8.0", path = "../dat-rust" }

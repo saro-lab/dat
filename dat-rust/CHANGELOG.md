@@ -1,21 +1,30 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8.x releases are fully wire- and API-compatible.
 
 ## [Unreleased]
 
+## [4.8.0] - 2026-12-04
+
+### Added
+
+- Added ML-DSA-44, ML-DSA-65, and ML-DSA-87 with seed-based issuance and verify-only public keys.
+
 ### Changed
 
-- Refreshed performance measurements on a Mac mini M6 (12 cores, 32 GB).
+- Refreshed Cargo dependencies and recorded ML-DSA issue and parse measurements. Exhaustive matches on public signature enums need arms for the new variants when upgrading from 4.7.
+
+## [4.7.2] - 2026-11-11
+
+### Changed
+
+- Updated benchmarks (Mac mini M6, 12 cores, 32 GB).
 
 ## [4.7.1] - 2026-09-25
 
 ### Changed
 
 - Updated the Rust crate version and documentation examples to 4.7.1.
-- Retained wire and API compatibility with the 4.7.x release line.
 
 ## [4.7.0] - 2026-08-29
 
@@ -28,7 +37,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Hardened strict CMS response parsing, atomic state commits, same-origin redirects, single-flight synchronization, and background-task shutdown.
 - Zeroized the retained CMS authorization token when the manager is dropped.
 - Added reproducible timing, parser-stress, lifecycle, and allocation-profile test runners.
-- Retained DAT wire-protocol and CMS v1 compatibility, including existing error codes and response-body behavior.
 
 ### Fixed
 

@@ -64,6 +64,23 @@ public class ErrorCodeTest
     }
 
     [Test]
+    public void MlDsaSignatureErrors()
+    {
+        foreach (var algorithm in new[] { DatSignatureAlgorithm.MlDsa44, DatSignatureAlgorithm.MlDsa65, DatSignatureAlgorithm.MlDsa87 })
+        {
+            using var cert = DatCertificate.Generate(7, Unixtime.Now() - 10, 200, 100, algorithm, Cry);
+            var token = DatManager.Issue(cert, "p", "s");
+            var separator = token.LastIndexOf('.');
+            var body = token[..(separator + 1)];
+            var signature = DatUtils.DecodeBase64Url(token[(separator + 1)..]);
+            foreach (byte[] wrongSize in new[] { signature[..^1], signature.Append((byte)0).ToArray() })
+                Assert.That(CodeOf(() => DatManager.Parse(cert, body + DatUtils.EncodeBase64Url(wrongSize))), Is.EqualTo(DatErrorCode.SigMalformed));
+            signature[0] ^= 1;
+            Assert.That(CodeOf(() => DatManager.Parse(cert, body + DatUtils.EncodeBase64Url(signature))), Is.EqualTo(DatErrorCode.SigMismatch));
+        }
+    }
+
+    [Test]
     public void ForgedSignatureIsSigMismatch()
     {
         using var victim = IssuableManager(7);

@@ -63,6 +63,19 @@ Token verme yalnızca sertifikanın `start <= now <= start + duration` aralığ�
 
 DAT; kullanıcı deposunu, oturum açma yöntemini, yetki modelini, token aktarım başlığını veya iptal listesini belirlemez. Doğrulanmış payload'un hangi isteklere izin vereceğine uygulama karar verir.
 
+## Kuantum sonrası imzalar {#ml-dsa}
+
+ML-DSA-44, -65 ve -87 için yalnızca imza alanı sırasıyla 3.227, 4.412 ve 6.170 ASCII karakteri içerir. Tam belirteci tarayıcı, ara sunucu ve sunucudaki çerez ve HTTP üstbilgisi sınırlarıyla sınayın.
+
+[Kuantum sonrası imzalar](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

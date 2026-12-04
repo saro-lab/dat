@@ -150,6 +150,10 @@ I client attuali non espongono direttamente il codice del server nel JSON non 2x
 
 Gli errori con una causa sottostante possono essere esaminati tramite la catena delle eccezioni o l’API per le cause del linguaggio.
 
+[Firme post-quantistiche](./dat-certificate#ml-dsa)
+
+Una firma decodificata di lunghezza errata produce `DAT_SIG_MALFORMED`. Se la lunghezza è corretta ma la verifica fallisce, il codice è `DAT_SIG_MISMATCH`.
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

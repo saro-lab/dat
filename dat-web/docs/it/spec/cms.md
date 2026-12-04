@@ -55,6 +55,18 @@ Durante un guasto temporaneo dell’archivio, il server può fornire l’ultima 
 
 Distribuzione, database, token di accesso e configurazione di esecuzione sono descritti nella [guida al servizio DAT CMS](../svc/docker-saro-lab-dat-cms).
 
+## Firme post-quantistiche {#ml-dsa}
+
+Aggiorna i verificatori prima di emettere token con un nuovo `cid`. Finché ci sono client 4.7, usa un’istanza CMS e un archivio separati. Un algoritmo sconosciuto può indurre un vecchio client a rifiutare l’intero lotto di certificati. Configura lo scambio ibrido di chiavi TLS separatamente su ogni endpoint TLS.
+
+| TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
+| --- | --- |
+| `x25519` | `X25519MLKEM768` |
+| `secp256r1` | `SecP256r1MLKEM768` |
+| `secp384r1` | `SecP384r1MLKEM1024` |
+
+[ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)
+
 <script setup lang="ts">
 import FlowDiagram from "../../.vitepress/ui/FlowDiagram.vue";
 </script>

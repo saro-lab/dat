@@ -44,8 +44,11 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 | `ECDSA-P256` | ECDSA P-256 | 対応 |
 | `ECDSA-P384` | ECDSA P-384 | 対応 |
 | `ECDSA-P521` | ECDSA P-521 | 対応 |
+| `ML-DSA-44` | FIPS 204 | 対応 |
+| `ML-DSA-65` | FIPS 204 | 対応 |
+| `ML-DSA-87` | FIPS 204 | 対応 |
 
-HMAC は同じ鍵で署名と検証を行うため、検証サーバーにその鍵を与えると発行権限も与えることになります。発行権限を分離する必要がある環境では、ECDSA と検証専用証明書を使用してください。
+HMAC は同じ鍵で署名と検証を行うため、検証サーバーにその鍵を与えると発行権限も与えることになります。発行権限を分離する必要がある環境では、ECDSA/ML-DSA と検証専用証明書を使用してください。
 
 ## 暗号化アルゴリズム
 
@@ -58,7 +61,21 @@ HMAC は同じ鍵で署名と検証を行うため、検証サーバーにその
 
 ## 完全な証明書と検証専用証明書
 
-完全な ECDSA 証明書には署名に必要な秘密鍵が含まれます。検証専用証明書は ECDSA 公開鍵だけを保持しますが、`secure` の復号に必要な AES 鍵は維持します。そのため、検証専用サービスは DAT の検証と復号はできますが、新しい DAT は発行できません。
+完全な ECDSA/ML-DSA 証明書には署名に必要な秘密鍵が含まれます。検証専用証明書は ECDSA/ML-DSA 公開鍵だけを保持しますが、`secure` の復号に必要な AES 鍵は維持します。そのため、検証専用サービスは DAT の検証と復号はできますが、新しい DAT は発行できません。
+
+## 耐量子署名 {#ml-dsa}
+
+発行用証明書には32バイトの秘密シード、検証専用証明書には公開鍵が入ります。どちらにも `secure` の復号に使うAES鍵が含まれます。先頭4フィールドの元のASCIIバイト列に対し、空のコンテキストで純粋なML-DSA署名を作成します。
+
+| ML-DSA | 公開鍵（バイト） | 署名（バイト） |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+2026年12月2日、米国のONCD、NSA、CISAは、最近のAI研究が使用中の一部の暗号に影響すると発表しました。広範かつ差し迫った脅威とは評価しておらず、RSA-2048の鍵復元を実証したという発表もありません。DATはML-DSAでトークンに署名し、AES-GCMで `secure` を暗号化します。CMSの証明書を運ぶ接続の鍵交換はTLS終端で設定します。 [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";

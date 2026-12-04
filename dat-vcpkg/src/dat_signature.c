@@ -11,15 +11,18 @@
 #include <openssl/param_build.h>
 #include <openssl/params.h>
 
-const dat_signature_alg_t DAT_SIGNATURE_ALG_LIST[6] = {
+const dat_signature_alg_t DAT_SIGNATURE_ALG_LIST[9] = {
     DAT_SIG_HMAC_SHA256_MFS,
     DAT_SIG_HMAC_SHA384_MFS,
     DAT_SIG_HMAC_SHA512_MFS,
     DAT_SIG_ECDSA_P256,
     DAT_SIG_ECDSA_P384,
-    DAT_SIG_ECDSA_P521
+    DAT_SIG_ECDSA_P521,
+    DAT_SIG_ML_DSA_44,
+    DAT_SIG_ML_DSA_65,
+    DAT_SIG_ML_DSA_87
 };
-const size_t DAT_SIGNATURE_ALG_COUNT = 6;
+const size_t DAT_SIGNATURE_ALG_COUNT = sizeof(DAT_SIGNATURE_ALG_LIST) / sizeof(DAT_SIGNATURE_ALG_LIST[0]);
 
 const char* dat_signature_alg_to_str(dat_signature_alg_t alg) {
     switch (alg) {
@@ -29,18 +32,22 @@ const char* dat_signature_alg_to_str(dat_signature_alg_t alg) {
         case DAT_SIG_ECDSA_P256:      return "ECDSA-P256";
         case DAT_SIG_ECDSA_P384:      return "ECDSA-P384";
         case DAT_SIG_ECDSA_P521:      return "ECDSA-P521";
+        case DAT_SIG_ML_DSA_44: return "ML-DSA-44";
+        case DAT_SIG_ML_DSA_65: return "ML-DSA-65";
+        case DAT_SIG_ML_DSA_87: return "ML-DSA-87";
         default: return NULL;
     }
 }
 
 dat_error_t dat_signature_alg_from_str(const char* s, dat_signature_alg_t* out) {
     if (!s || !out) return DAT_CONFIG_ARGUMENT_INVALID;
-    if (strcmp(s, "HMAC-SHA256-MFS") == 0) { *out = DAT_SIG_HMAC_SHA256_MFS; return DAT_SUCCESS; }
-    if (strcmp(s, "HMAC-SHA384-MFS") == 0) { *out = DAT_SIG_HMAC_SHA384_MFS; return DAT_SUCCESS; }
-    if (strcmp(s, "HMAC-SHA512-MFS") == 0) { *out = DAT_SIG_HMAC_SHA512_MFS; return DAT_SUCCESS; }
-    if (strcmp(s, "ECDSA-P256")      == 0) { *out = DAT_SIG_ECDSA_P256;      return DAT_SUCCESS; }
-    if (strcmp(s, "ECDSA-P384")      == 0) { *out = DAT_SIG_ECDSA_P384;      return DAT_SUCCESS; }
-    if (strcmp(s, "ECDSA-P521")      == 0) { *out = DAT_SIG_ECDSA_P521;      return DAT_SUCCESS; }
+    for (size_t i = 0; i < DAT_SIGNATURE_ALG_COUNT; ++i) {
+        dat_signature_alg_t alg = DAT_SIGNATURE_ALG_LIST[i];
+        if (strcmp(s, dat_signature_alg_to_str(alg)) == 0) {
+            *out = alg;
+            return DAT_SUCCESS;
+        }
+    }
     return DAT_CONFIG_ALG_UNSUPPORTED;
 }
 
@@ -86,6 +93,10 @@ static dat_sig_family_t alg_family(dat_signature_alg_t alg) {
         case DAT_SIG_ECDSA_P384:
         case DAT_SIG_ECDSA_P521:
             return DAT_SIG_FAMILY_ECDSA;
+        case DAT_SIG_ML_DSA_44:
+        case DAT_SIG_ML_DSA_65:
+        case DAT_SIG_ML_DSA_87:
+            return DAT_SIG_FAMILY_ML_DSA;
         default:
             return DAT_SIG_FAMILY_HMAC;
     }
@@ -202,6 +213,40 @@ static dat_error_t generate_ecdsa(dat_signature_alg_t alg, dat_signature_t* sig)
     return DAT_SUCCESS;
 }
 
+static size_t ml_dsa_public_size(dat_signature_alg_t alg) {
+    switch (alg) {
+        case DAT_SIG_ML_DSA_44: return 1312;
+        case DAT_SIG_ML_DSA_65: return 1952;
+        case DAT_SIG_ML_DSA_87: return 2592;
+        default: return 0;
+    }
+}
+
+static dat_error_t ml_dsa_import(dat_signature_t* sig, const uint8_t* key, size_t len) {
+    int has_seed = len == sizeof(sig->ml_dsa.seed);
+    if (!has_seed && len != ml_dsa_public_size(sig->alg)) return DAT_KEY_INVALID;
+    EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new_from_name(NULL, dat_signature_alg_to_str(sig->alg), NULL);
+    if (!ctx) return DAT_CONFIG_ALG_UNSUPPORTED;
+    int selection = has_seed ? EVP_PKEY_KEYPAIR : EVP_PKEY_PUBLIC_KEY;
+    const char* parameter = has_seed ? "seed" : OSSL_PKEY_PARAM_PUB_KEY;
+    const OSSL_PARAM* supported = EVP_PKEY_fromdata_settable(ctx, selection);
+    if (!supported || !OSSL_PARAM_locate_const(supported, parameter)) {
+        EVP_PKEY_CTX_free(ctx);
+        return DAT_CONFIG_ALG_UNSUPPORTED;
+    }
+    OSSL_PARAM params[] = {
+        OSSL_PARAM_construct_octet_string(parameter, (void*)key, len),
+        OSSL_PARAM_construct_end()
+    };
+    int ok = EVP_PKEY_fromdata_init(ctx) > 0 &&
+             EVP_PKEY_fromdata(ctx, &sig->ml_dsa.pkey, selection, params) > 0;
+    EVP_PKEY_CTX_free(ctx);
+    if (!ok) return has_seed ? DAT_SIG_BACKEND : DAT_KEY_INVALID;
+    sig->ml_dsa.has_seed = has_seed;
+    if (has_seed && key != sig->ml_dsa.seed) memcpy(sig->ml_dsa.seed, key, len);
+    return DAT_SUCCESS;
+}
+
 dat_error_t dat_signature_new(dat_signature_alg_t alg, dat_signature_t** out) {
     if (!out) return DAT_CONFIG_ARGUMENT_INVALID;
     dat_signature_t* s = (dat_signature_t*)calloc(1, sizeof(dat_signature_t));
@@ -212,6 +257,9 @@ dat_error_t dat_signature_new(dat_signature_alg_t alg, dat_signature_t** out) {
     dat_error_t e;
     if (s->family == DAT_SIG_FAMILY_ECDSA) {
         e = generate_ecdsa(alg, s);
+    } else if (s->family == DAT_SIG_FAMILY_ML_DSA) {
+        e = RAND_priv_bytes(s->ml_dsa.seed, sizeof(s->ml_dsa.seed)) == 1
+            ? ml_dsa_import(s, s->ml_dsa.seed, sizeof(s->ml_dsa.seed)) : DAT_INTERNAL_UNKNOWN;
     } else {
         size_t kl = hmac_key_len(alg);
         if (!kl) { free(s); return DAT_CONFIG_ALG_UNSUPPORTED; }
@@ -220,7 +268,7 @@ dat_error_t dat_signature_new(dat_signature_alg_t alg, dat_signature_t** out) {
         e = DAT_SUCCESS;
     }
 
-    if (e != DAT_SUCCESS) { free(s); return e; }
+    if (e != DAT_SUCCESS) { dat_signature_free(s); return e; }
     *out = s;
     return DAT_SUCCESS;
 }
@@ -264,6 +312,9 @@ dat_error_t dat_signature_from_key(dat_signature_alg_t alg,
             dat_signature_free(s);
             return DAT_KEY_INVALID;
         }
+    } else if (s->family == DAT_SIG_FAMILY_ML_DSA) {
+        dat_error_t e = ml_dsa_import(s, key, key_len);
+        if (e != DAT_SUCCESS) { dat_signature_free(s); return e; }
     } else {
         size_t kl = hmac_key_len(alg);
         if (!kl) { free(s); return DAT_CONFIG_ALG_UNSUPPORTED; }
@@ -279,6 +330,7 @@ dat_error_t dat_signature_from_key(dat_signature_alg_t alg,
 void dat_signature_free(dat_signature_t* sig) {
     if (!sig) return;
     if (sig->family == DAT_SIG_FAMILY_ECDSA) EVP_PKEY_free(sig->ecdsa.pkey);
+    if (sig->family == DAT_SIG_FAMILY_ML_DSA) EVP_PKEY_free(sig->ml_dsa.pkey);
     OPENSSL_cleanse(sig, sizeof(*sig));
     free(sig);
 }
@@ -288,6 +340,8 @@ dat_signature_alg_t dat_signature_algorithm(const dat_signature_t* sig) {
 }
 
 size_t dat_signature_key_base64_len(const dat_signature_t* sig) {
+    if (sig->family == DAT_SIG_FAMILY_ML_DSA)
+        return base64url_encoded_len(sig->ml_dsa.has_seed ? sizeof(sig->ml_dsa.seed) : ml_dsa_public_size(sig->alg));
     switch (sig->alg) {
         case DAT_SIG_HMAC_SHA256_MFS: return 43;
         case DAT_SIG_HMAC_SHA384_MFS: return 64;
@@ -300,12 +354,13 @@ size_t dat_signature_key_base64_len(const dat_signature_t* sig) {
 }
 
 bool dat_signature_signable(const dat_signature_t* sig) {
+    if (sig->family == DAT_SIG_FAMILY_ML_DSA) return sig->ml_dsa.has_seed;
     if (sig->family == DAT_SIG_FAMILY_ECDSA) return sig->ecdsa.has_private != 0;
     return true;
 }
 
 bool dat_signature_support_verify_only(const dat_signature_t* sig) {
-    return sig->family == DAT_SIG_FAMILY_ECDSA;
+    return sig->family == DAT_SIG_FAMILY_ECDSA || sig->family == DAT_SIG_FAMILY_ML_DSA;
 }
 
 static dat_error_t export_key_option(const dat_signature_t* sig, bool verify_only,
@@ -313,6 +368,22 @@ static dat_error_t export_key_option(const dat_signature_t* sig, bool verify_onl
     if (verify_only && !dat_signature_support_verify_only(sig))
         return DAT_KEY_VERIFY_ONLY_UNSUPPORTED;
 
+    if (sig->family == DAT_SIG_FAMILY_ML_DSA) {
+        bool use_seed = !verify_only && sig->ml_dsa.has_seed;
+        size_t len = use_seed ? sizeof(sig->ml_dsa.seed) : ml_dsa_public_size(sig->alg);
+        uint8_t* buffer = malloc(len);
+        if (!buffer) return DAT_INTERNAL_UNKNOWN;
+        if (use_seed) {
+            memcpy(buffer, sig->ml_dsa.seed, len);
+        } else if (EVP_PKEY_get_raw_public_key(sig->ml_dsa.pkey, buffer, &len) != 1 ||
+                   len != ml_dsa_public_size(sig->alg)) {
+            free(buffer);
+            return DAT_SIG_BACKEND;
+        }
+        *key = buffer;
+        *key_len = len;
+        return DAT_SUCCESS;
+    }
     if (sig->family == DAT_SIG_FAMILY_ECDSA) {
         if (!verify_only && sig->ecdsa.has_private) {
             size_t total = sig->ecdsa.priv_len + sig->ecdsa.pub_len;
@@ -354,6 +425,22 @@ dat_error_t dat_signature_sign(const dat_signature_t* sig,
                                 uint8_t** out, size_t* out_len) {
     if (!sig || !out || !out_len) return DAT_CONFIG_ARGUMENT_INVALID;
 
+    if (sig->family == DAT_SIG_FAMILY_ML_DSA) {
+        if (!sig->ml_dsa.has_seed) return DAT_SIG_KEY_MISSING;
+        EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+        int size = EVP_PKEY_get_size(sig->ml_dsa.pkey);
+        if (!ctx || size <= 0) { EVP_MD_CTX_free(ctx); return DAT_SIG_BACKEND; }
+        size_t len = (size_t)size;
+        uint8_t* result = malloc(len);
+        if (!result) { EVP_MD_CTX_free(ctx); return DAT_INTERNAL_UNKNOWN; }
+        int ok = EVP_DigestSignInit(ctx, NULL, NULL, NULL, sig->ml_dsa.pkey) == 1
+              && EVP_DigestSign(ctx, result, &len, data, data_len) == 1 && len == (size_t)size;
+        EVP_MD_CTX_free(ctx);
+        if (!ok) { free(result); return DAT_SIG_BACKEND; }
+        *out = result;
+        *out_len = len;
+        return DAT_SUCCESS;
+    }
     if (sig->family == DAT_SIG_FAMILY_HMAC) {
         const EVP_MD* md = hmac_md(sig->alg);
         unsigned char mac[64];
@@ -426,6 +513,16 @@ dat_error_t dat_signature_verify(const dat_signature_t* sig,
     if (!sig) return DAT_CONFIG_ARGUMENT_INVALID;
     if (!sign || sign_len == 0) return DAT_SIG_MALFORMED;
 
+    if (sig->family == DAT_SIG_FAMILY_ML_DSA) {
+        if (sign_len != (size_t)EVP_PKEY_get_size(sig->ml_dsa.pkey)) return DAT_SIG_MALFORMED;
+        EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+        int result = -1;
+        if (ctx && EVP_DigestVerifyInit(ctx, NULL, NULL, NULL, sig->ml_dsa.pkey) == 1)
+            result = EVP_DigestVerify(ctx, sign, sign_len, data, data_len);
+        EVP_MD_CTX_free(ctx);
+        if (result == 1) return DAT_SUCCESS;
+        return result == 0 ? DAT_SIG_MISMATCH : DAT_SIG_BACKEND;
+    }
     if (sig->family == DAT_SIG_FAMILY_HMAC) {
         const EVP_MD* md = hmac_md(sig->alg);
         unsigned char mac[64];
@@ -471,7 +568,7 @@ dat_error_t dat_signature_verify(const dat_signature_t* sig,
 dat_error_t dat_signature_clone(const dat_signature_t* sig, dat_signature_t** out) {
     uint8_t* key = NULL;
     size_t key_len = 0;
-    bool verify_only = (sig->family == DAT_SIG_FAMILY_ECDSA) && !sig->ecdsa.has_private;
+    bool verify_only = !dat_signature_signable(sig);
     dat_error_t e = export_key_option(sig, verify_only, &key, &key_len);
     if (e) return e;
     e = dat_signature_from_key(sig->alg, key, key_len, out);

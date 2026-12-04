@@ -7,22 +7,15 @@ file(GLOB_RECURSE SOURCES src/*.c)
 
 add_library(dat ${SOURCES} src/dat_util.h)
 
-# NOTE: hidden visibility used to be set here together with generate_export_header,
-# but no declaration was ever annotated with DAT_EXPORT, so a BUILD_SHARED_LIBS=ON
-# build exported no symbols at all. Default visibility is used instead; if a
-# Windows DLL build is ever supported, the public API in include/dat/*.h needs
-# explicit __declspec(dllexport)/dllimport annotations.
-
 if (MSVC)
     add_compile_options(/utf-8)
 elseif (WIN32)
     add_compile_options(-fexec-charset=utf-8)
 endif()
 
-find_package(OpenSSL REQUIRED)
+find_package(OpenSSL 3.0 REQUIRED)
 find_package(Threads REQUIRED)
 
-# pthreads: prefer PThreads4W (vcpkg) on Windows, fall back to system Threads
 find_package(PThreads4W QUIET)
 if(PThreads4W_FOUND)
     set(DAT_PTHREAD_LIB PThreads4W::PThreads4W)
@@ -30,7 +23,6 @@ else()
     set(DAT_PTHREAD_LIB Threads::Threads)
 endif()
 
-# Optional curl for CmsManager HTTP support
 find_package(CURL QUIET)
 
 target_include_directories(dat PUBLIC
@@ -93,7 +85,6 @@ foreach(test_source ${TEST_SOURCES})
                 DAT_CMS_FIXTURE_PATH="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/cms_v1_state_transitions.json")
     endif()
 
-    # example_cms_manager_test requires a live server; skip in automated CTest
     if (test_name STREQUAL "example_cms_manager_test")
         add_test(NAME ${test_name} COMMAND ${test_name})
         set_tests_properties(${test_name} PROPERTIES SKIP_RETURN_CODE 0)

@@ -1,8 +1,19 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8.x releases are fully wire- and API-compatible.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [4.8.0] - 2026-12-04
+
+### Added
+
+- Added ML-DSA-44, ML-DSA-65, and ML-DSA-87 with CIRCL and Go 1.25 support.
+
+## [4.7.1] - 2026-11-11
+
+### Changed
+
+- Updated benchmarks (Mac mini M6).
+- Kept standard-library-only dependencies.
 
 ## [4.7.0] - 2026-08-29
 
@@ -13,4 +24,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Hardened strict CMS response parsing, atomic state commits, same-origin redirects, and close-safe background synchronization.
-- Retained DAT wire-protocol and CMS v1 compatibility, including existing error codes and response-body behavior.

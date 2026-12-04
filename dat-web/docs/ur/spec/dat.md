@@ -63,6 +63,19 @@ Signature verify نہ کرنے والا parsing API صرف observation یا diag
 
 DAT user store، login method، authorization model، token transport header یا revocation list متعین نہیں کرتا۔ Application فیصلہ کرتی ہے کہ کون سی requests verified payload استعمال کر سکتی ہیں۔
 
+## کوانٹم مزاحم دستخط {#ml-dsa}
+
+ML-DSA-44، -65 اور -87 کے دستخط کے خانے میں بالترتیب 3227، 4412 اور 6170 ASCII حروف ہوتے ہیں۔ مکمل ٹوکن کے ساتھ براؤزر، پراکسی اور سرور پر کوکی اور HTTP ہیڈر کے حجم کی حد جانچیں۔
+
+[کوانٹم مزاحم دستخط](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

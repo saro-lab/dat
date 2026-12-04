@@ -16,6 +16,8 @@ interface DatSignature: Cloneable {
                 DatSignatureAlgorithm.ECDSA_P256, DatSignatureAlgorithm.ECDSA_P384, DatSignatureAlgorithm.ECDSA_P521 -> {
                     DatSignatureEcdsa.fromKey(algorithm, key)
                 }
+                DatSignatureAlgorithm.ML_DSA_44, DatSignatureAlgorithm.ML_DSA_65, DatSignatureAlgorithm.ML_DSA_87 ->
+                    DatSignatureMlDsa.fromKey(algorithm, key)
 
                 DatSignatureAlgorithm.HMAC_SHA256_MFS, DatSignatureAlgorithm.HMAC_SHA384_MFS, DatSignatureAlgorithm.HMAC_SHA512_MFS -> {
                     DatSignatureHmac.fromKey(algorithm, key)
@@ -29,6 +31,8 @@ interface DatSignature: Cloneable {
                 DatSignatureAlgorithm.ECDSA_P256, DatSignatureAlgorithm.ECDSA_P384, DatSignatureAlgorithm.ECDSA_P521 -> {
                     DatSignatureEcdsa.generate(algorithm)
                 }
+                DatSignatureAlgorithm.ML_DSA_44, DatSignatureAlgorithm.ML_DSA_65, DatSignatureAlgorithm.ML_DSA_87 ->
+                    DatSignatureMlDsa.generate(algorithm)
 
                 DatSignatureAlgorithm.HMAC_SHA256_MFS, DatSignatureAlgorithm.HMAC_SHA384_MFS, DatSignatureAlgorithm.HMAC_SHA512_MFS -> {
                     DatSignatureHmac.generate(algorithm)

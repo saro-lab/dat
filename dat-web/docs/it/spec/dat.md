@@ -63,6 +63,19 @@ Le API di analisi che non verificano la firma servono solo per osservazione o di
 
 DAT non definisce l’archivio utenti, il metodo di accesso, il modello di autorizzazione, l’header di trasporto del token né una lista di revoca. È l’applicazione a decidere per quali richieste accettare un payload verificato.
 
+## Firme post-quantistiche {#ml-dsa}
+
+Il solo campo firma occupa 3.227, 4.412 o 6.170 caratteri ASCII con ML-DSA-44, -65 o -87. Verifica che il token completo rientri nei limiti di cookie e intestazioni HTTP di browser, proxy e server.
+
+[Firme post-quantistiche](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

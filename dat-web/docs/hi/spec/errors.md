@@ -150,6 +150,10 @@ Best-effort initial synchronization वाली libraries error को last-err
 
 Lower-level cause वाले errors में उस भाषा की exception chain या cause-access API देखें।
 
+[क्वांटम-प्रतिरोधी हस्ताक्षर](./dat-certificate#ml-dsa)
+
+डिकोड किए गए हस्ताक्षर की लंबाई गलत होने पर `DAT_SIG_MALFORMED` मिलता है। सही लंबाई के बावजूद सत्यापन विफल हो तो `DAT_SIG_MISMATCH` मिलता है।
+
 <script setup lang="ts">
 import ErrorCode from '../../.vitepress/ui/ErrorCode.vue';
 </script>

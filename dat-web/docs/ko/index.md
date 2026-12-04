@@ -98,4 +98,6 @@ DAT CMS는 선택 사항이며, 인증서를 직접 배포하는 환경에서는
 
 </div>
 
+데모에서 ML-DSA와 AES를 선택하고 전체 인증서를 생성해 토큰을 발급하세요. 같은 인증서를 검증 전용으로 내보내면 토큰을 확인하고 복호화할 수 있습니다. [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

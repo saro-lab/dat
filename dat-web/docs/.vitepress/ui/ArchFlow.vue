@@ -1,12 +1,3 @@
-<!--
-  DAT 전체 구조도. 유저 ↔ 서비스 ↔ DAT CMS 를 좌우 한 줄로 놓고, 서비스 안의
-  서버(로그인 · 콘텐츠)마다 한 행을 차지하게 해서 화살표가 "어느 서버와 주고받는
-  대화인지"를 행 단위로 보여준다.
-
-  같은 CSS Grid 행을 공유하므로 화살표와 상자가 항상 같은 높이에 놓인다. 서비스
-  점선 테두리는 3열 전체를 덮는 배경 격자 항목이고, 상자·제목이 그 위에 겹쳐진다.
-  라벨은 전부 props로 받는다 — 로케일 사전에 키를 추가하지 않는다.
--->
 <template>
   <div class="flow-scroll g-ltr g-xscroll my-4">
     <div class="flow" :style="{ gridTemplateRows: rowTemplate }">

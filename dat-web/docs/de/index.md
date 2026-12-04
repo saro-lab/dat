@@ -98,4 +98,6 @@ DAT CMS ist optional. In Umgebungen, die Zertifikate direkt verteilen, genügt d
 
 </div>
 
+Wählen Sie in der Demo ML-DSA und AES, erzeugen Sie ein vollständiges Zertifikat und stellen Sie ein Token aus. Mit dem Prüfexport desselben Zertifikats können Sie das Token prüfen und entschlüsseln. [ML-DSA](./spec/dat-certificate#ml-dsa)
+
 <DatExample />

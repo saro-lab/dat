@@ -1,17 +1,27 @@
 # dat-npm Integration Checklist
 
-This document targets DAT 4.7.2 and later for `saro-dat`. Any release sharing the same minor version (4.7.x) is fully wire- and API-compatible with what is described here. See [https://dat.saro.me/llms.txt](https://dat.saro.me/llms.txt) for the full protocol contract.
+This document targets DAT 4.8.0 and later for `saro-dat`. All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
 
 ## Runtime and packaging
 
-- [ ] Run on **Node.js 24 or newer**. On Node 20/22 every Base64/hex encode-decode throws `TypeError`.
+- [ ] Run on **Node.js 24 or newer**. Use the package’s Base64Url and hexadecimal codecs when serializing DAT fields.
 - [ ] Import as ESM: `import { ... } from 'saro-dat'`. There is no CommonJS build to `require()`.
+
+The [homepage demo](https://dat.saro.me/en/) runs certificate generation, export, import, issuance, and verification with the site's installed `saro-dat` package. When testing a new SDK version, check the version resolved by the website lockfile and exercise the same flow in each supported browser.
+
+## Repository installation
+
+Run `npm ci` in `dat-web` to install both the site and its sibling SDK. For SDK-only development, run `npm ci` in `dat-npm`. Run `npm audit` in each directory to check both lockfiles.
+
+To run the site locally, run `npm run dev` in `dat-web` and open the `Local` URL printed by VitePress. Each launch requests a free port. To use a specific free port, run `npm run dev -- --port 5200`.
+
+The site approves version-specific install scripts for esbuild and workerd. Both projects use the prebuilt macOS watcher from fsevents and disable its install script.
 
 ## Role and certificate deployment
 
 - [ ] Classify each service as an **issuer** or **verifier**.
 - [ ] Issuers build with `.verifyOnly(false)` (default) against `/v1/certs` with a `TOKEN_CERT_FULL` token.
-- [ ] Verifiers build with `.verifyOnly(true)` against `/v1/certs/verify-only` with a `TOKEN_CERT_VERIFY` token, only when ECDSA is used.
+- [ ] Verifiers build with `.verifyOnly(true)` against `/v1/certs/verify-only` with a `TOKEN_CERT_VERIFY` token, when ECDSA or ML-DSA is used.
 - [ ] Never deploy verify-only certificates to an issuer: `issue()` throws `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE` with cause `DAT_CERT_VERIFY_ONLY`.
 - [ ] Do not request HMAC verify-only export: `DAT_KEY_VERIFY_ONLY_UNSUPPORTED`.
 
@@ -51,7 +61,9 @@ This document targets DAT 4.7.2 and later for `saro-dat`. Any release sharing th
 ## Release and environment validation
 
 - [ ] Preserve protocol compatibility: do not introduce a new DAT field, endpoint contract, or error-code meaning.
-- [ ] Pin `package.json` to a `saro-dat` version within the `4.7.x` line.
+- [ ] Pin `package.json` to a `saro-dat` version within the `4.8.x` line.
 - [ ] Verify the target runtime is Node.js 24+ and that the build/bundler preserves ESM (`"type": "module"`); a CommonJS `require('saro-dat')` will fail.
 
 See [api.md](./api.md) for exact APIs and [errors.md](./errors.md) for the full error catalog.
+
+When migrating from 4.7 to 4.8, add the new wire names to exhaustive TypeScript switches on the signing-algorithm union.

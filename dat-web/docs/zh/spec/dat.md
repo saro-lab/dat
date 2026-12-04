@@ -63,6 +63,19 @@ expire.cid.plain.secure.signature
 
 DAT 不定义用户存储、登录方法、授权模型、令牌传输标头或撤销列表。应用决定哪些请求可使用已验证的载荷。
 
+## 后量子签名 {#ml-dsa}
+
+ML-DSA-44、-65 和 -87 的签名字段分别占 3,227、4,412 和 6,170 个 ASCII 字符。请使用完整令牌测试浏览器、代理和服务器的 Cookie 与 HTTP 请求头大小限制。
+
+[后量子签名](./dat-certificate#ml-dsa)
+
+| Chromium 156 · 390 px · `DAT` cookie | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
+| --- | ---: | ---: | ---: |
+| DAT (B) | 3310 | 4495 | 6254 |
+| `document.cookie` → HTTP | `true` | `false` | `false` |
+
+<!--@include: ../../public/llms/ml-dsa-benchmarks.md#dat-p95-->
+
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
 </script>

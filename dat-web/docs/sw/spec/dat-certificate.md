@@ -44,8 +44,11 @@ Cheti kikifutwa mara tu kipindi cha utoaji kinapoisha, DAT zilizotolewa tayari h
 | `ECDSA-P256` | ECDSA P-256 | Inatumika |
 | `ECDSA-P384` | ECDSA P-384 | Inatumika |
 | `ECDSA-P521` | ECDSA P-521 | Inatumika |
+| `ML-DSA-44` | FIPS 204 | Inatumika |
+| `ML-DSA-65` | FIPS 204 | Inatumika |
+| `ML-DSA-87` | FIPS 204 | Inatumika |
 
-HMAC hutumia ufunguo uleule kusaini na kuthibitisha, kwa hiyo kuupa seva ya uthibitishaji ufunguo pia huipa uwezo wa kutoa tokeni. Katika mazingira yanayohitaji kutenganisha mamlaka ya utoaji, tumia ECDSA na vyeti vya uthibitishaji pekee.
+HMAC hutumia ufunguo uleule kusaini na kuthibitisha, kwa hiyo kuupa seva ya uthibitishaji ufunguo pia huipa uwezo wa kutoa tokeni. Katika mazingira yanayohitaji kutenganisha mamlaka ya utoaji, tumia ECDSA/ML-DSA na vyeti vya uthibitishaji pekee.
 
 ## Algoriti za usimbaji fiche
 
@@ -58,7 +61,21 @@ Majina ya algoriti ni sehemu ya mkataba wa waya. Usiyabadilishe kwa majina mbada
 
 ## Cheti kamili na cheti cha uthibitishaji pekee
 
-Cheti kamili cha ECDSA kina ufunguo binafsi unaohitajika kusaini. Cheti cha uthibitishaji pekee hubakiza ufunguo wa umma wa ECDSA tu, lakini huhifadhi ufunguo wa AES unaohitajika kusimbua `secure`. Kwa hiyo huduma ya uthibitishaji pekee inaweza kukagua na kusimbua DAT, lakini haiwezi kutoa DAT mpya.
+Cheti kamili cha ECDSA/ML-DSA kina ufunguo binafsi unaohitajika kusaini. Cheti cha uthibitishaji pekee hubakiza ufunguo wa umma wa ECDSA/ML-DSA tu, lakini huhifadhi ufunguo wa AES unaohitajika kusimbua `secure`. Kwa hiyo huduma ya uthibitishaji pekee inaweza kukagua na kusimbua DAT, lakini haiwezi kutoa DAT mpya.
+
+## Sahihi zinazostahimili kompyuta za kwanta {#ml-dsa}
+
+Cheti cha mtoaji huhifadhi mbegu ya siri ya baiti 32. Cheti cha uthibitishaji pekee huhifadhi ufunguo wa umma. Vyote viwili vina ufunguo wa AES wa kusimbua `secure`. ML-DSA katika hali yake ya msingi husaini baiti asili za ASCII za sehemu nne za kwanza bila data ya muktadha.
+
+| ML-DSA | Ufunguo wa umma (baiti) | Sahihi (baiti) |
+| --- | ---: | ---: |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+Tarehe 2 Desemba 2026, ONCD, NSA na CISA ziliripoti kuwa matokeo mapya ya utafiti wa AI yanaathiri baadhi ya mifumo ya kriptografia inayotumika. Hazikutathmini tishio hilo kuwa la papo hapo na lililoenea, wala kutangaza ushahidi wa kupata ufunguo wa RSA-2048. DAT hutia tokeni sahihi kwa ML-DSA na husimba `secure` kwa AES-GCM. Sanidi ubadilishanaji wa funguo za kusafirisha vyeti vya CMS katika ncha za TLS. [ONCD · NSA · CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+
+[DAT](./dat#ml-dsa) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [DAT CMS](./cms#ml-dsa)
 
 <script setup lang="ts">
 import WireFormat from "../../.vitepress/ui/WireFormat.vue";
