@@ -133,17 +133,20 @@ tasks.named("publish").configure {
         println("Ready, upload to Central Portal")
         val username = project.property("sonatype.username").toString()
         val password = project.property("sonatype.password").toString()
-        val connection = URI.create("https://ossrh-staging-api.central.sonatype.com/manual/upload/defaultRepository/$datGroupId").toURL().openConnection() as HttpURLConnection
-        connection.requestMethod = "POST"
-        connection.setRequestProperty("Authorization", "Basic " + Base64.getEncoder().encodeToString("$username:$password".toByteArray()))
-        connection.setRequestProperty("Content-Type", "application/json")
-        connection.doOutput = true
-        connection.outputStream.write("""{"publishing_type": "automatic"}""".toByteArray())
-        val responseCode = connection.responseCode
-        if (responseCode in 200..299) {
+        val url = URI.create("https://ossrh-staging-api.central.sonatype.com/manual/upload/defaultRepository/$datGroupId?publishing_type=automatic")
+        val connection = url.toURL().openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            val token = Base64.getEncoder().encodeToString("$username:$password".toByteArray())
+            connection.setRequestProperty("Authorization", "Bearer $token")
+            val status = connection.responseCode
+            if (status !in 200..299) {
+                val detail = connection.errorStream?.bufferedReader()?.use { it.readText() }
+                throw GradleException("Central Portal returned HTTP $status: ${detail ?: connection.responseMessage}")
+            }
             println("Successfully uploaded to Central Portal")
-        } else {
-            throw GradleException("Failed to upload to Central Portal: $responseCode - ${connection.inputStream?.bufferedReader()?.readText()}")
+        } finally {
+            connection.disconnect()
         }
     }
 }

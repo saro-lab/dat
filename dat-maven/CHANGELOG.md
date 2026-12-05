@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 - Updated Bouncy Castle to 1.87, Kotlin to 2.5.0, Gradle to 9.9.3, and Logback to 1.6.8.
 
+### Fixed
+
+- Corrected the Central Portal automatic publishing request and included server error details in Gradle failures.
+
 ## [4.7.2] - 2026-11-11
 
 ### Changed
