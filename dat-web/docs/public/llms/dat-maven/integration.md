@@ -6,6 +6,8 @@ JVM-specific checklist. Applies on top of the platform-agnostic rules in [https:
 
 ## Role and certificate deployment
 
+The two Spring prompts use an already running local DAT CMS. With `DB_URI` unset, CMS stores certificates in the SQLite file `./data/data.db`. Configure the Spring verifier with the CMS URL and verify-role token to fetch certificates over the API. For production, configure the CMS server, persistent storage and all three role tokens separately. [CMS setup guide](https://dat.saro.me/en/svc/docker-saro-lab-dat-cms)
+
 - [ ] Classify the service as an **issuer** or **verifier** before choosing `verifyOnly(false)` (`/v1/certs`, needs `TOKEN_CERT_FULL`) or `verifyOnly(true)` (`/v1/certs/verify-only`, needs `TOKEN_CERT_VERIFY`) on `DatCmsManager.builder()`.
 - [ ] Never point an issuer at verify-only certificates: `DatManager.issue(...)` returns `DatResult.failure` with `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE` (cause `DAT_CERT_VERIFY_ONLY`) when every held certificate lacks a signing key.
 - [ ] Do not request HMAC verify-only export via `exports(verifyOnly = true)` expecting a usable public form — HMAC has no public key; verify-only export of an HMAC certificate is unsupported (`DAT_KEY_VERIFY_ONLY_UNSUPPORTED`).

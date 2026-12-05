@@ -55,6 +55,10 @@ export const mr = {
         खूप कमी अंतराने खूप प्रमाणपत्रे तयार होऊन ती समकालित आणि process करणाऱ्या सर्व्हरची साधने वाया जातात; योग्य operational frequency निवडा.`,
   bench_title: 'कार्यक्षमता', bench_note: '{machine} वर मोजले · चार्टमध्ये केवळ IV-AES256-GCM', bench_table: 'मूळ डेटा (प्रति 10,000 प्रक्रिया ms)', bench_issue: '10,000 DAT जारी', bench_parse: '10,000 DAT विश्लेषण', bench_multi: 'मल्टी-थ्रेड', bench_single: 'सिंगल-थ्रेड',
 
+    home_apply_note: 'मला आधी माझ्या सेवेत DAT वापरून पाहायचे आहे.',
+    home_apply_action: 'AI च्या मदतीने DAT जोडा',
+    home_learn_note: 'मला DAT कसे काम करते हे अधिक तपशीलाने समजून घ्यायचे आहे.',
+    home_learn_action: 'दस्तऐवज वाचा',
     network_title: 'DAT प्रणालीचा कार्यप्रवाह',
     network_intranet: 'अंतर्गत नेटवर्क',
     network_node_cms: 'CMS सर्व्हर',

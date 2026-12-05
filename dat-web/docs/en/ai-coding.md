@@ -1,8 +1,12 @@
 # AI vibe coding
 
-Use these prompts with your project’s CMS URL and environment variables.
+Both prompts connect a Spring Boot service to DAT CMS running locally. The CMS stores certificates in SQLite and uses `./data/data.db` when `DB_URI` is unset. Spring Boot fetches verify-only certificates through the CMS API and uses them to verify incoming DATs.
+
+For production, you must deploy DAT CMS yourself and configure the database that stores certificates and the access tokens for each role. See the [DAT CMS setup guide](./svc/docker-saro-lab-dat-cms) for server settings and startup instructions.
 
 ## Simple implementation
+
+Use this prompt to get the basic authentication flow working quickly.
 
 ```text
 I'm using Kotlin and Spring Boot.
@@ -14,8 +18,8 @@ the DAT specification and the official library documentation.
 Verify the Bearer token from the Authorization header,
 and put the user information in SecurityContext when authentication succeeds.
 
-This server does not issue DATs; it only verifies them.
-It must receive verify-only certificates from DAT CMS.
+I already have DAT CMS running locally with SQLite for certificate storage.
+This Spring service only verifies DATs. Fetch verify-only certificates through the CMS API.
 
 First look for the CMS server URL and token settings in the project.
 If you cannot find them, ask me. Do not invent values.
@@ -26,9 +30,12 @@ and follow the existing project structure and coding style.
 
 ## Detailed implementation
 
+Use this prompt when you want to specify how authentication and error handling should work.
+
 ```text
 This project uses Kotlin, Spring Boot, and Spring Security.
 Review the current security configuration, then add DAT authentication.
+My local DAT CMS is already running and stores certificates in SQLite.
 
 First, read https://dat.saro.me/llms.txt and review
 the DAT specification, certificate synchronization, and the official library API.
@@ -58,6 +65,6 @@ Before editing code, briefly explain the authentication flow and the files you w
 ## Which example should I choose?
 
 - Use **Simple implementation** if you want to get working code first.
-- Use **Detailed implementation** if you need an authentication flow for a production environment.
+- Use **Detailed implementation** to specify how to handle anonymous requests, verification failures, and certificate refresh.
 
 If the AI asks questions, start by providing the CMS URL, the environment variable that holds the token, and the user information stored in `secure`.

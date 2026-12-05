@@ -28,6 +28,10 @@ export const fr = {
  cms_help_dat_issue_dur:`Période durant laquelle le certificat peut émettre des DAT après l’écoulement de <b>{cert_issue_delay}</b>.<br/>À la fin de cette période, il ne peut plus émettre de nouveaux DAT et peut uniquement vérifier et analyser ceux déjà émis.`,cms_help_dat_ttl:`Durée de vie d’un DAT émis.<br/>Même après la fin de <b>{cert_issue_delay}</b>, le certificat reste disponible pendant <b>{dat_ttl}</b> pour l’analyse et la vérification, afin que les DAT conservent toute leur durée de vie.<br/>Le certificat expire après l’écoulement de <b>{cert_issue_delay}</b> et de <b>{dat_ttl}</b>.`,cms_help_cert_cron:`Expression Cron servant à générer régulièrement de nouveaux certificats.<br/>Tenez compte de <b>{cert_issue_delay}</b> et de <b>{dat_issue_dur}</b> afin que l’intervalle ne soit pas trop long.<br/>Un intervalle trop court crée inutilement des certificats et consomme les ressources des serveurs qui les synchronisent ; choisissez donc un intervalle d’exploitation adapté.`,
  bench_title:'Performances',bench_note:'Mesuré sur {machine} · Les graphiques présentent uniquement IV-AES256-GCM',bench_table:'Données brutes (ms pour 10 000 opérations)',bench_issue:'Émettre 10 000 DAT',bench_parse:'Analyser 10 000 DAT',bench_multi:'Multithread',bench_single:'Monothread',
 
+    home_apply_note: 'Je voudrais d’abord essayer DAT dans mon service.',
+    home_apply_action: 'Intégrer avec l’IA',
+    home_learn_note: 'Je voudrais comprendre plus en détail comment fonctionne DAT.',
+    home_learn_action: 'Lire la documentation',
     network_title: 'Flux du système DAT',
     network_intranet: 'Réseau interne',
     network_node_cms: 'Serveur CMS',

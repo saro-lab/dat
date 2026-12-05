@@ -56,6 +56,10 @@ export const ha = {
         Gajeriyar tazarar lokaci tana ƙirƙirar takardu da yawa kuma tana ɓata albarkatun sabobin da ke daidaita su; zaɓi yawan da ya dace da aiki.`,
   bench_title: 'Aiki', bench_note: 'An auna a {machine} · Zane-zane suna nuna IV-AES256-GCM kawai', bench_table: 'Bayanan asali (ms ga ayyuka 10,000)', bench_issue: 'Bayar da DAT 10,000', bench_parse: 'Nazartar DAT 10,000', bench_multi: 'Zaren aiki da yawa', bench_single: 'Zaren aiki guda',
 
+    home_apply_note: 'Da farko ina so in gwada DAT a sabis ɗina.',
+    home_apply_action: 'Haɗa DAT da taimakon AI',
+    home_learn_note: 'Ina so in fahimci yadda DAT ke aiki dalla-dalla.',
+    home_learn_action: 'Karanta takardun fasaha',
     network_title: 'Yadda tsarin DAT ke aiki',
     network_intranet: 'Cibiyar cikin gida',
     network_node_cms: 'Sabar CMS',

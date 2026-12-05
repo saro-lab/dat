@@ -219,6 +219,10 @@ export const pt = {
     bench_multi: 'Multithread',
     bench_single: 'Thread única',
 
+    home_apply_note: 'Quero começar experimentando o DAT no meu serviço.',
+    home_apply_action: 'Integrar com IA',
+    home_learn_note: 'Quero entender em detalhes como o DAT funciona.',
+    home_learn_action: 'Ler a documentação',
     network_title: 'Fluxo do sistema DAT',
     network_intranet: 'Rede interna',
     network_node_cms: 'Servidor CMS',

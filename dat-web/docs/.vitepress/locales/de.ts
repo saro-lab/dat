@@ -219,6 +219,10 @@ export const de = {
     bench_multi: 'Multithread',
     bench_single: 'Singlethread',
 
+    home_apply_note: 'Ich möchte DAT zuerst in meinem Dienst ausprobieren.',
+    home_apply_action: 'Mit KI integrieren',
+    home_learn_note: 'Ich möchte genauer verstehen, wie DAT funktioniert.',
+    home_learn_action: 'Dokumentation lesen',
     network_title: 'Abläufe im DAT-System',
     network_intranet: 'Internes Netz',
     network_node_cms: 'CMS-Server',

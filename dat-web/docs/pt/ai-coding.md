@@ -1,8 +1,12 @@
 # Vibe coding com AI
 
-Você pode aplicar o DAT com mais facilidade se explicar à AI o projeto atual e o comportamento desejado. Nos exemplos abaixo, substitua apenas o endereço e os nomes das variáveis de ambiente pelos usados no seu projeto.
+Os dois exemplos a seguir pedem à IA que conecte um serviço Spring Boot a uma instância local do DAT CMS. O CMS armazena os certificados em um banco de dados SQLite local. Se `DB_URI` não for definida, o arquivo padrão será `./data/data.db`. O serviço Spring Boot obtém certificados exclusivos para verificação pela API do CMS e os usa para verificar os DATs das requisições recebidas.
+
+Para usar o DAT CMS em produção, você precisa instalá-lo e configurar tanto o banco de dados que armazenará os certificados quanto os tokens de acesso de cada função. O [guia de configuração do DAT CMS](./svc/docker-saro-lab-dat-cms) explica como iniciar o servidor e quais parâmetros configurar.
 
 ## Implementação simples
+
+Use este pedido para criar rapidamente a estrutura básica.
 
 ```text
 Uso Kotlin e Spring Boot.
@@ -11,11 +15,11 @@ Adicione autenticação DAT ao Spring Security.
 Primeiro, leia https://dat.saro.me/llms.txt e consulte
 a especificação do DAT e o uso da biblioteca oficial.
 
-Verifique o Bearer token no cabeçalho Authorization e,
+Verifique o token Bearer no cabeçalho Authorization e,
 se a autenticação for bem-sucedida, adicione as informações do usuário ao SecurityContext.
 
-Este servidor não emite DAT; ele apenas os verifica.
-Ele deve obter certificados exclusivos para verificação no DAT CMS.
+Já iniciei o DAT CMS localmente e os certificados são armazenados no SQLite.
+Este servidor Spring obtém certificados exclusivos para verificação pela API do CMS e os usa para verificar os DATs.
 
 Procure primeiro no projeto o endereço do servidor CMS e a configuração do token.
 Se não encontrar, pergunte a mim. Não invente valores.
@@ -26,9 +30,12 @@ de acordo com a estrutura e o estilo de código atuais do projeto.
 
 ## Implementação detalhada
 
+Use este pedido para definir em detalhes como a autenticação e o tratamento de erros devem funcionar.
+
 ```text
 Este projeto usa Kotlin, Spring Boot e Spring Security.
 Revise a configuração de segurança atual e adicione autenticação DAT.
+A instância local do DAT CMS armazena os certificados no SQLite.
 
 Primeiro, leia https://dat.saro.me/llms.txt e consulte
 a especificação do DAT, o método de sincronização de certificados e a API da biblioteca oficial.
@@ -49,7 +56,7 @@ As condições de implementação são as seguintes.
 - Não registre o DAT original, o token do CMS nem dados pessoais.
 
 Primeiro, revise a configuração do Spring Security e a estrutura de usuários e permissões do projeto.
-Se não for possível determinar o endereço do CMS, as variáveis de ambiente do token ou o formato dos dados secure, pergunte antes de implementar.
+Se não for possível determinar o endereço do CMS, a variável de ambiente do token ou o formato dos dados secure, pergunte antes de implementar.
 Use apenas a API pública da biblioteca DAT oficial para Java/Kotlin.
 
 Antes de alterar o código, explique brevemente o fluxo de autenticação e os arquivos que serão modificados.
@@ -58,6 +65,6 @@ Antes de alterar o código, explique brevemente o fluxo de autenticação e os a
 ## Qual exemplo escolher?
 
 - Se quiser começar com um código que possa ser executado, use **Implementação simples**.
-- Se precisar de um fluxo de autenticação para um ambiente de produção, use **Implementação detalhada**.
+- Use **Implementação detalhada** para especificar como tratar solicitações anônimas e falhas de verificação e como atualizar os certificados.
 
-Se a AI fizer perguntas, comece informando o endereço do CMS, o nome da variável de ambiente que contém o token e as informações do usuário armazenadas em `secure`.
+Se a IA fizer perguntas, informe primeiro o endereço do CMS, o nome da variável de ambiente do token e os dados do usuário que serão incluídos em `secure`.

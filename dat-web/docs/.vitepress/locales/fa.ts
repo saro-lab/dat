@@ -70,6 +70,10 @@ export const fa = {
         فاصله بیش از حد کوتاه نیز گواهی‌های زیادی می‌سازد و منابع سرورهایی را که آن‌ها را همگام و پردازش می‌کنند هدر می‌دهد؛ پس بسامد عملیاتی مناسبی انتخاب کنید.`,
   bench_title: 'کارایی', bench_note: 'اندازه‌گیری‌شده روی {machine} · نمودارها فقط IV-AES256-GCM را نشان می‌دهند', bench_table: 'داده خام (ms برای 10,000 عملیات)', bench_issue: 'صدور 10,000 DAT', bench_parse: 'تجزیه 10,000 DAT', bench_multi: 'چندریسمانی', bench_single: 'تک‌ریسمانی',
 
+    home_apply_note: 'می‌خواهم اول DAT را در سرویس خودم امتحان کنم.',
+    home_apply_action: 'پیاده‌سازی با هوش مصنوعی',
+    home_learn_note: 'می‌خواهم سازوکار DAT را با جزئیات بیشتری بشناسم.',
+    home_learn_action: 'مطالعهٔ مستندات',
     network_title: 'گردش کار سامانهٔ DAT',
     network_intranet: 'شبکهٔ داخلی',
     network_node_cms: 'سرور CMS',

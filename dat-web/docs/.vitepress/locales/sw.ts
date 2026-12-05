@@ -56,6 +56,10 @@ export const sw = {
         Kipindi kifupi mno huunda vyeti vingi na kupoteza rasilimali za seva zinazovisawazisha na kuvichakata; chagua marudio yanayofaa kwa uendeshaji.`,
   bench_title: 'Utendaji', bench_note: 'Imepimwa kwenye {machine} · Grafu zinaonyesha IV-AES256-GCM pekee', bench_table: 'Data ghafi (ms kwa operesheni 10,000)', bench_issue: 'Kutoa DAT 10,000', bench_parse: 'Kuchanganua DAT 10,000', bench_multi: 'Nyuzi nyingi', bench_single: 'Uzi mmoja',
 
+    home_apply_note: 'Ningependa kwanza kujaribu DAT kwenye huduma yangu.',
+    home_apply_action: 'Unganisha DAT kwa msaada wa AI',
+    home_learn_note: 'Ningependa kuelewa zaidi jinsi DAT inavyofanya kazi.',
+    home_learn_action: 'Soma nyaraka',
     network_title: 'Mtiririko wa mfumo wa DAT',
     network_intranet: 'Mtandao wa ndani',
     network_node_cms: 'Seva ya CMS',

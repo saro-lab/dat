@@ -210,6 +210,10 @@ export const th = {
     bench_multi: "หลายเธรด",
     bench_single: "เธรดเดียว",
 
+    home_apply_note: 'อยากลองใช้ DAT ในบริการของตัวเองก่อน',
+    home_apply_action: 'ผสาน DAT ด้วย AI',
+    home_learn_note: 'อยากเข้าใจวิธีการทำงานของ DAT ให้มากขึ้น',
+    home_learn_action: 'อ่านเอกสาร',
     network_title: 'ลำดับการทำงานของระบบ DAT',
     network_intranet: 'เครือข่ายภายใน',
     network_node_cms: 'เซิร์ฟเวอร์ CMS',

@@ -1,63 +1,70 @@
 # AI वाइब कोडिंग
 
-AI को अपने मौजूदा प्रोजेक्ट और अपेक्षित व्यवहार के बारे में बताकर DAT का एकीकरण आसान बनाएँ। नीचे के उदाहरणों में केवल URL और environment variable के नाम अपने प्रोजेक्ट के अनुसार बदलें।
+नीचे दिए गए दोनों प्रॉम्प्ट AI से Spring Boot सेवा को स्थानीय मशीन पर चल रहे DAT CMS से जोड़ने के लिए कहते हैं। CMS प्रमाणपत्रों को स्थानीय SQLite डेटाबेस में रखता है। अगर `DB_URI` सेट न करें, तो डिफ़ॉल्ट फ़ाइल `./data/data.db` होती है। Spring Boot सेवा CMS API से केवल सत्यापन के लिए बने प्रमाणपत्र लेती है और उनसे आने वाले अनुरोधों में DAT को सत्यापित करती है।
+
+प्रोडक्शन में आपको DAT CMS खुद इंस्टॉल करना होगा और प्रमाणपत्र रखने का डेटाबेस तथा हर भूमिका के लिए एक्सेस टोकन कॉन्फ़िगर करने होंगे। सर्वर चलाने का तरीका और कॉन्फ़िगरेशन मान [DAT CMS सेटअप गाइड](./svc/docker-saro-lab-dat-cms) में देखें।
 
 ## सरल कार्यान्वयन
 
+बुनियादी ढाँचा जल्दी तैयार करने के लिए यह प्रॉम्प्ट इस्तेमाल करें।
+
 ```text
 मैं Kotlin और Spring Boot का उपयोग कर रहा हूँ।
-Spring Security में DAT authentication जोड़ें।
+Spring Security में DAT प्रमाणीकरण जोड़ें।
 
 पहले https://dat.saro.me/llms.txt पढ़ें और
-DAT specification तथा official library documentation की समीक्षा करें।
+DAT के विनिर्देश और आधिकारिक लाइब्रेरी के इस्तेमाल का तरीका जाँचें।
 
-Authorization header से Bearer token सत्यापित करें,
-और authentication सफल होने पर user information को SecurityContext में रखें।
+Authorization हेडर के Bearer टोकन को सत्यापित करें।
+प्रमाणीकरण सफल हो तो उपयोगकर्ता की जानकारी SecurityContext में रखें।
 
-यह server DAT जारी नहीं करता; केवल उन्हें सत्यापित करता है।
-इसे DAT CMS से verify-only certificates मिलने चाहिए।
+मैंने स्थानीय मशीन पर DAT CMS चला रखा है और प्रमाणपत्र SQLite में रखे हैं।
+यह Spring सर्वर CMS API से केवल सत्यापन के लिए बने प्रमाणपत्र लेकर DAT को सत्यापित करता है।
 
-पहले project में CMS server URL और token settings खोजें।
-न मिलें तो मुझसे पूछें। मान न गढ़ें।
+पहले प्रोजेक्ट में CMS सर्वर का पता और टोकन की सेटिंग खोजें।
+न मिलें तो मुझसे पूछें। अपनी तरफ़ से कोई मान न बनाएँ।
 
-official Java/Kotlin DAT library का उपयोग करें,
-और project की मौजूदा structure तथा coding style का पालन करें।
+Java/Kotlin की आधिकारिक DAT लाइब्रेरी इस्तेमाल करें और
+प्रोजेक्ट की मौजूदा संरचना और कोड लिखने की शैली का पालन करें।
 ```
 
 ## विस्तृत कार्यान्वयन
 
+प्रमाणीकरण और त्रुटियों को सँभालने का तरीका विस्तार से तय करने के लिए यह प्रॉम्प्ट इस्तेमाल करें।
+
 ```text
-यह project Kotlin, Spring Boot और Spring Security का उपयोग करता है।
-वर्तमान security configuration की समीक्षा करके DAT authentication जोड़ें।
+यह प्रोजेक्ट Kotlin, Spring Boot और Spring Security का उपयोग करता है।
+पहले मौजूदा सुरक्षा सेटिंग जाँचें, फिर DAT प्रमाणीकरण जोड़ें।
+स्थानीय मशीन पर चल रहा DAT CMS प्रमाणपत्रों को SQLite में रखता है।
 
 पहले https://dat.saro.me/llms.txt पढ़ें और
-DAT specification, certificate synchronization और official library API की समीक्षा करें।
+DAT के विनिर्देश, प्रमाणपत्रों को सिंक करने का तरीका और आधिकारिक लाइब्रेरी का API जाँचें।
 
-निम्न आवश्यकताएँ लागू करें।
+इन आवश्यकताओं को लागू करें।
 
-- Authorization: Bearer header से DAT पढ़ें।
-- DAT न हो तो anonymous request के रूप में जारी रखें।
-- DAT invalid या expired हो तो 401 उत्तर दें।
-- सत्यापन सफल होने पर user ID और permissions को SecurityContext में रखें।
-- plain से केवल ऐसे मान पढ़ें जिन्हें उजागर करना सुरक्षित है।
-- सत्यापित secure data से user ID और permissions पढ़ें।
-- यह server verify-only है, इसलिए DAT CMS के verify-only certificates उपयोग करें।
-- CMS URL और token environment variables से पढ़ें।
-- startup पर certificate synchronization विफल हो तो application startup भी विफल करें।
-- चलते समय certificates स्वतः refresh करें और shutdown पर manager बंद करें।
-- failure causes को error messages नहीं, DAT error codes से अलग करें।
-- मूल DAT, CMS token या personal data log न करें।
+- Authorization: Bearer हेडर से DAT पढ़ें।
+- DAT न मिले तो अनुरोध को अनाम अनुरोध के रूप में आगे बढ़ाएँ।
+- DAT अमान्य हो या उसकी वैधता अवधि समाप्त हो गई हो तो 401 लौटाएँ।
+- सत्यापन सफल हो तो उपयोगकर्ता का ID और अनुमतियाँ SecurityContext में रखें।
+- plain से केवल वे मान पढ़ें जिन्हें सार्वजनिक करना सुरक्षित है।
+- उपयोगकर्ता का ID और अनुमतियाँ सत्यापित secure डेटा से पढ़ें।
+- यह सर्वर केवल सत्यापन करता है, इसलिए DAT CMS के verify-only प्रमाणपत्र इस्तेमाल करें।
+- CMS का पता और टोकन एनवायरनमेंट वेरिएबल से लें।
+- एप्लिकेशन शुरू करते समय प्रमाणपत्रों को सिंक करने में विफलता हो तो स्टार्टअप भी विफल करें।
+- चलने के दौरान प्रमाणपत्र अपने आप अपडेट करें और शटडाउन पर मैनेजर बंद करें।
+- विफलता का कारण पहचानने के लिए त्रुटि संदेश के बजाय DAT का त्रुटि कोड इस्तेमाल करें।
+- पूरा DAT, CMS टोकन या निजी जानकारी लॉग में न लिखें।
 
-पहले project का Spring Security configuration और user/permission model जाँचें।
-CMS URL, token environment variable या secure data format अस्पष्ट हो तो लागू करने से पहले पूछें।
-official Java/Kotlin DAT library के केवल public API उपयोग करें।
+पहले प्रोजेक्ट की Spring Security सेटिंग और उपयोगकर्ता व अनुमति मॉडल जाँचें।
+CMS का पता, टोकन का एनवायरनमेंट वेरिएबल या secure डेटा का प्रारूप स्पष्ट न हो तो कोड लिखने से पहले पूछें।
+Java/Kotlin की आधिकारिक DAT लाइब्रेरी के केवल सार्वजनिक API का उपयोग करें।
 
-code बदलने से पहले authentication flow और बदली जाने वाली files संक्षेप में बताएँ।
+कोड बदलने से पहले प्रमाणीकरण का प्रवाह और किन फ़ाइलों में बदलाव होगा, यह संक्षेप में बताएँ।
 ```
 
 ## कौन-सा उदाहरण चुनूँ?
 
-- पहले काम करने वाला code चाहिए तो **सरल कार्यान्वयन** चुनें।
-- production environment के लिए authentication flow चाहिए तो **विस्तृत कार्यान्वयन** चुनें।
+- पहले चलने वाला कोड तैयार करना चाहते हैं तो **सरल कार्यान्वयन** चुनें।
+- अनाम अनुरोधों, असफल सत्यापन और प्रमाणपत्रों के अपडेट को सँभालने वाला कोड लिखवाने के लिए **विस्तृत कार्यान्वयन** चुनें।
 
-AI प्रश्न पूछे तो पहले CMS URL, token रखने वाला environment variable और `secure` में संग्रहित user information दें।
+AI सवाल पूछे तो पहले CMS का पता, टोकन रखने वाले एनवायरनमेंट वेरिएबल का नाम और `secure` में शामिल की जाने वाली उपयोगकर्ता जानकारी दें।

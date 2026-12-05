@@ -6,12 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The sit
 
 ### Added
 
+- Added links below the homepage system flow to the AI integration guide and the DAT introduction.
 - Added an interactive service map above the homepage certificate demo in all 24 languages, with login, ordering, and certificate synchronization flows.
 - Added localized NABI Family links below Projects in all 24 site languages.
 - Introduced post-quantum token signatures on each homepage and added localized tooltips to the ML-DSA options in the demo and CMS configuration form.
 
 ### Changed
 
+- Aligned all 24 AI integration guides with the Korean examples and linked each guide to CMS setup in the same language.
 - Renamed the homepage map “DAT System Flow” and balanced its desktop margins. Anchored captions to their servers and slowed login and order markers on mobile so short hops are easier to follow.
 - Distinguished certificate sync requests and responses on the homepage map with arrows to the CMS and sealed certificate icons on the return paths.
 - Removed the shortcut row above the certificate demo.

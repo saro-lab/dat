@@ -224,6 +224,10 @@ export const te = {
     bench_multi: 'బహుళ-థ్రెడ్',
     bench_single: 'ఒకే-థ్రెడ్',
 
+    home_apply_note: 'ముందుగా నా సేవలో DATను ఉపయోగించి చూడాలనుకుంటున్నాను.',
+    home_apply_action: 'AI సహాయంతో DATను జోడించండి',
+    home_learn_note: 'DAT ఎలా పనిచేస్తుందో మరింత వివరంగా తెలుసుకోవాలనుకుంటున్నాను.',
+    home_learn_action: 'పత్రాలను చదవండి',
     network_title: 'DAT వ్యవస్థ కార్యప్రవాహం',
     network_intranet: 'అంతర్గత నెట్‌వర్క్',
     network_node_cms: 'CMS సర్వర్',

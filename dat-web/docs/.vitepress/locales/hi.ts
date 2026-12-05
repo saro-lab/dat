@@ -46,6 +46,10 @@ export const hi = {
     cms_help_cert_cron: `नियमित schedule पर नए certificates generate करने का Cron expression।<br/>Configured <b>{cert_issue_delay}</b> और <b>{dat_issue_dur}</b> ध्यान में रखें ताकि interval बहुत लंबा न हो।<br/>बहुत छोटा interval अनावश्यक certificates बनाता है और उन्हें synchronize तथा process करने वाले servers के संसाधन व्यर्थ करता है, इसलिए उचित operational interval चुनें।`,
     bench_title: 'Performance', bench_note: '{machine} पर मापा गया · Graphs केवल IV-AES256-GCM दिखाते हैं', bench_table: 'Raw data (प्रति 10,000 operations ms)', bench_issue: '10,000 DAT issue करें', bench_parse: '10,000 DAT parse करें', bench_multi: 'Multi-threaded', bench_single: 'Single-threaded',
 
+    home_apply_note: 'पहले मुझे अपनी सेवा में DAT आज़माना है।',
+    home_apply_action: 'AI की मदद से DAT जोड़ें',
+    home_learn_note: 'मुझे और विस्तार से समझना है कि DAT कैसे काम करता है।',
+    home_learn_action: 'दस्तावेज़ पढ़ें',
     network_title: 'DAT सिस्टम का कार्यप्रवाह',
     network_intranet: 'आंतरिक नेटवर्क',
     network_node_cms: 'CMS सर्वर',

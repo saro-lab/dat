@@ -73,6 +73,10 @@ export const tr = {
         Çok kısa bir aralık ise gereğinden fazla sertifika oluşturur ve bunları eşitleyip işleyen sunucularda kaynak harcar; bu nedenle işletime uygun bir sıklık seçin.`,
   bench_title: 'Performans', bench_note: '{machine} üzerinde ölçüldü · Grafikler yalnızca IV-AES256-GCM gösterir', bench_table: 'Ham veri (10.000 işlem başına ms)', bench_issue: '10.000 DAT verme', bench_parse: '10.000 DAT ayrıştırma', bench_multi: 'Çok iş parçacıklı', bench_single: 'Tek iş parçacığı',
 
+    home_apply_note: 'Önce DAT’ı kendi servisimde denemek istiyorum.',
+    home_apply_action: 'Yapay zekâ ile entegre et',
+    home_learn_note: 'DAT’ın nasıl çalıştığını daha ayrıntılı öğrenmek istiyorum.',
+    home_learn_action: 'Belgeleri oku',
     network_title: 'DAT sisteminin işleyişi',
     network_intranet: 'İç ağ',
     network_node_cms: 'CMS sunucusu',

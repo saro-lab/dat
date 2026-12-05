@@ -224,6 +224,10 @@ export const en = {
     bench_multi: 'Multi-threaded',
     bench_single: 'Single-threaded',
 
+    home_apply_note: 'I’d like to start by trying DAT in my service.',
+    home_apply_action: 'Integrate with AI',
+    home_learn_note: 'I’d like to learn more about how DAT works.',
+    home_learn_action: 'Read the docs',
     network_title: 'DAT system flow',
     network_intranet: 'Internal network',
     network_node_cms: 'CMS server',

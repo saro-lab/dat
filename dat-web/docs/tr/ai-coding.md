@@ -1,8 +1,12 @@
 # AI ile vibe coding
 
-AI'ye mevcut projenizi ve istediğiniz davranışı anlatarak DAT'yi daha kolay uygulayabilirsiniz. Aşağıdaki örneklerde yalnızca adresi ve ortam değişkeni adlarını projenize uyarlayın.
+Aşağıdaki iki örnekte yapay zekâdan bir Spring Boot servisini yerel ortamda çalışan DAT CMS’ye bağlaması istenir. CMS, sertifikaları yerel bir SQLite veritabanında saklar. `DB_URI` belirtilmezse varsayılan dosya `./data/data.db` olur. Spring Boot servisi, CMS API’sinden yalnızca doğrulama için kullanılan sertifikaları alır ve bunlarla gelen isteklerdeki DAT’ları doğrular.
+
+Üretim ortamında DAT CMS’yi kendiniz kurmalı, sertifikaların saklanacağı veritabanını ve her rolün erişim belirtecini yapılandırmalısınız. Sunucunun nasıl başlatılacağı ve hangi ayarların yapılacağı [DAT CMS yapılandırma kılavuzunda](./svc/docker-saro-lab-dat-cms) açıklanmıştır.
 
 ## Basit uygulama
+
+Temel yapıyı hızlıca kurmak için bu istemi kullanın.
 
 ```text
 Kotlin ve Spring Boot kullanıyorum.
@@ -11,14 +15,14 @@ Spring Security'ye DAT kimlik doğrulaması ekle.
 Önce https://dat.saro.me/llms.txt adresini oku ve
 DAT standardını ve resmî kütüphanenin kullanımını incele.
 
-Authorization başlığındaki Bearer tokenı doğrula;
-kimlik doğrulama başarılı olursa kullanıcı bilgilerini SecurityContext'e koy.
+Authorization başlığındaki Bearer belirtecini doğrula.
+Kimlik doğrulama başarılı olursa kullanıcı bilgilerini SecurityContext’e ekle.
 
-Bu sunucu DAT vermiyor, yalnızca doğruluyor.
-DAT CMS'den yalnızca doğrulama sertifikalarını almalı.
+DAT CMS’yi yerel ortamda çalıştırdım ve sertifikalar SQLite’ta saklanıyor.
+Bu Spring sunucusu, CMS API’sinden yalnızca doğrulama için kullanılan sertifikaları alıyor ve bunlarla DAT’ları doğruluyor.
 
-Önce projede CMS sunucu adresini ve token ayarlarını ara;
-bulamazsan bana sor. Rastgele değerler oluşturma.
+Önce projede CMS sunucu adresini ve erişim belirtecinin ayarlarını ara.
+Bulamazsan bana sor. Rastgele değerler oluşturma.
 
 Resmî Java/Kotlin DAT kütüphanesini kullan ve
 uygulamayı mevcut proje yapısına ve kodlama stiline uygun yaz.
@@ -26,9 +30,12 @@ uygulamayı mevcut proje yapısına ve kodlama stiline uygun yaz.
 
 ## Ayrıntılı uygulama
 
+Kimlik doğrulamanın ve hata yönetiminin nasıl işleyeceğini ayrıntılı olarak belirtmek için bu istemi kullanın.
+
 ```text
 Bu proje Kotlin, Spring Boot ve Spring Security kullanıyor.
 Mevcut güvenlik yapılandırmasını inceleyip DAT kimlik doğrulaması ekle.
+Yerel ortamda çalışan DAT CMS, sertifikaları SQLite’ta saklıyor.
 
 Önce https://dat.saro.me/llms.txt adresini oku ve
 DAT standardını, sertifika eşitleme yöntemini ve resmî kütüphane API'sini incele.
@@ -58,6 +65,6 @@ Kodu değiştirmeden önce kimlik doğrulama akışını ve değiştirilecek dos
 ## Hangi örneği seçmeliyim?
 
 - Önce çalışan bir kod görmek istiyorsanız **Basit uygulama** istemini kullanın.
-- Üretim ortamında kullanılacak bir kimlik doğrulama akışı gerekiyorsa **Ayrıntılı uygulama** istemini kullanın.
+- Anonim isteklerin ve doğrulama hatalarının nasıl ele alınacağını, sertifikaların nasıl güncelleneceğini belirtmek için **Ayrıntılı uygulama** istemini kullanın.
 
-AI soru sorarsa CMS adresini, tokenı taşıyacak ortam değişkeninin adını ve `secure` verisine konacak kullanıcı bilgilerini önce yanıtlayın.
+Yapay zekâ soru sorarsa önce CMS adresini, erişim belirtecini tutacak ortam değişkeninin adını ve `secure` alanına eklenecek kullanıcı bilgilerini belirtin.

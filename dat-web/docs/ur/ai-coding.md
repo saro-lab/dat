@@ -2,11 +2,16 @@
 
 AI کو اپنے موجودہ project اور مطلوبہ behavior کے بارے میں بتا کر DAT integration آسان بنائیں۔ ذیل کی مثالوں میں صرف URL اور environment variable names اپنے project کے مطابق بدلیں۔
 
+دونوں مثالوں میں فرض کیا گیا ہے کہ DAT CMS مقامی مشین پر پہلے سے چل رہا ہے۔ CMS سرٹیفکیٹس SQLite میں محفوظ کرتا ہے اور اگر `DB_URI` سیٹ نہ ہو تو `./data/data.db` فائل استعمال کرتا ہے۔ تصدیق کرنے والی ایپ CMS سے صرف تصدیق کے لیے سرٹیفکیٹس حاصل کرتی ہے۔
+
+پروڈکشن کے لیے آپ کو خود DAT CMS انسٹال کرنا ہوگا اور اسٹوریج کے ساتھ ہر کردار کے لیے رسائی کے ٹوکن بھی ترتیب دینا ہوں گے۔ [DAT CMS کی تنصیب اور سیٹنگز کی رہنمائی](./svc/docker-saro-lab-dat-cms) دیکھیں۔
+
 ## سادہ implementation
 
 ```text
 میں Kotlin اور Spring Boot استعمال کر رہا ہوں۔
 Spring Security میں DAT authentication شامل کریں۔
+DAT CMS مقامی مشین پر پہلے سے چل رہا ہے اور سرٹیفکیٹس ڈیفالٹ SQLite ڈیٹابیس میں محفوظ کرتا ہے۔
 
 پہلے https://dat.saro.me/llms.txt پڑھیں اور
 DAT specification اور official library documentation کا جائزہ لیں۔
@@ -29,6 +34,7 @@ official Java/Kotlin DAT library استعمال کریں،
 ```text
 یہ project Kotlin، Spring Boot اور Spring Security استعمال کرتا ہے۔
 موجودہ security configuration کا جائزہ لے کر DAT authentication شامل کریں۔
+DAT CMS مقامی مشین پر پہلے سے چل رہا ہے اور سرٹیفکیٹس ڈیفالٹ SQLite ڈیٹابیس میں محفوظ کرتا ہے۔
 
 پہلے https://dat.saro.me/llms.txt پڑھیں اور
 DAT specification، certificate synchronization اور official library API کا جائزہ لیں۔
@@ -58,6 +64,6 @@ code edit کرنے سے پہلے authentication flow اور بدلنے والی 
 ## کون سی مثال منتخب کروں؟
 
 - پہلے working code چاہیے تو **سادہ implementation** استعمال کریں۔
-- production environment کے لیے authentication flow چاہیے تو **تفصیلی implementation** استعمال کریں۔
+- گمنام درخواستوں، تصدیق میں ناکامی اور سرٹیفکیٹس کی تازہ کاری کا طریقہ طے کرنے کے لیے **تفصیلی implementation** استعمال کریں۔
 
 AI سوال کرے تو پہلے CMS URL، token رکھنے والا environment variable اور `secure` میں محفوظ user information دیں۔

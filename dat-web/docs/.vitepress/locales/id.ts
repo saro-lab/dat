@@ -219,6 +219,10 @@ export const id = {
     bench_multi: 'Multi-thread',
     bench_single: 'Single-thread',
 
+    home_apply_note: 'Saya ingin mencoba menerapkan DAT di layanan saya terlebih dahulu.',
+    home_apply_action: 'Integrasikan dengan bantuan AI',
+    home_learn_note: 'Saya ingin lebih memahami cara kerja DAT.',
+    home_learn_action: 'Baca dokumentasi',
     network_title: 'Alur sistem DAT',
     network_intranet: 'Jaringan internal',
     network_node_cms: 'Server CMS',

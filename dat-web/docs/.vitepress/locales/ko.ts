@@ -225,6 +225,10 @@ export const ko = {
     bench_multi: "멀티-쓰레드",
     bench_single: "싱글-쓰레드",
 
+    home_apply_note: '먼저 내 서비스에 DAT를 적용해 보고 싶어요.',
+    home_apply_action: 'AI로 적용하기',
+    home_learn_note: 'DAT의 작동 원리를 더 자세히 알고 싶어요.',
+    home_learn_action: '문서 읽기',
     network_title: 'DAT 시스템 플로우',
     network_intranet: '서비스 내부망',
     network_node_cms: 'CMS 서버',

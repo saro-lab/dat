@@ -219,6 +219,10 @@ export const es = {
     bench_multi: 'Multihilo',
     bench_single: 'Monohilo',
 
+    home_apply_note: 'Primero quiero probar DAT en mi servicio.',
+    home_apply_action: 'Integrar con IA',
+    home_learn_note: 'Quiero conocer más a fondo cómo funciona DAT.',
+    home_learn_action: 'Leer la documentación',
     network_title: 'Flujo del sistema DAT',
     network_intranet: 'Red interna',
     network_node_cms: 'Servidor CMS',

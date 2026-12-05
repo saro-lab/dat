@@ -84,6 +84,10 @@ export const ja = {
     bench_title: 'パフォーマンス', bench_note: '{machine} で測定 · グラフは IV-AES256-GCM のみ',
     bench_table: '生データ (10,000 回の操作あたり ms)', bench_issue: 'DAT を 10,000 回発行', bench_parse: 'DAT を 10,000 回解析', bench_multi: 'マルチスレッド', bench_single: 'シングルスレッド',
 
+    home_apply_note: 'まずは自分のサービスで DAT を試してみたい。',
+    home_apply_action: 'AI を使って導入する',
+    home_learn_note: 'DAT の仕組みをもっと詳しく知りたい。',
+    home_learn_action: 'ドキュメントを読む',
     network_title: 'DAT システムの流れ',
     network_intranet: '内部ネットワーク',
     network_node_cms: 'CMS サーバー',

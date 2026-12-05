@@ -64,6 +64,26 @@ const highlightedField = ref('')
     <section id="service-network" aria-labelledby="network-heading">
       <h2 id="network-heading" class="section-heading">{{ t('network_title') }}</h2>
       <ServiceNetwork />
+      <div class="flow-actions">
+        <div class="flow-choice">
+          <p>{{ t('home_apply_note') }}</p>
+          <a class="flow-button apply-button" :href="root + '/ai-coding'">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z M20 2v4m-2-2h4" />
+            </svg>
+            {{ t('home_apply_action') }}
+          </a>
+        </div>
+        <div class="flow-choice">
+          <p>{{ t('home_learn_note') }}</p>
+          <a class="flow-button" :href="root + '/intro'">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 6c-3-2-6-2.5-10-2v14c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2Zm0 0v14" />
+            </svg>
+            {{ t('home_learn_action') }}
+          </a>
+        </div>
+      </div>
     </section>
 
     <section id="demo" aria-labelledby="demo-heading">
@@ -147,7 +167,7 @@ const highlightedField = ref('')
   letter-spacing: -.015em;
 }
 .intro .description { margin-block-start: .2rem; font: 400 var(--type-body)/1.7 var(--sans) }
-.journal:lang(ko) :is(.intro, .section-copy, .features, .fields dd) { word-break: keep-all }
+.journal:lang(ko) :is(.intro, .section-copy, .features, .fields dd, .flow-actions) { word-break: keep-all }
 .session-use {
   margin-block: .65rem .4rem;
   color: var(--sub);
@@ -201,6 +221,49 @@ const highlightedField = ref('')
 .sdk-links a { display: inline-block; padding-block: .2rem; font-size: var(--type-code); line-height: 1.45 }
 .journal a:hover { text-decoration-color: currentColor }
 #service-network, #demo { margin-block-start: clamp(1.5rem, 3vw, 2rem) }
+.flow-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block-start: 1.25rem;
+}
+.flow-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .65rem;
+  padding-inline: 1rem;
+  color: var(--body);
+  text-align: center;
+}
+.flow-choice + .flow-choice { border-inline-start: 1px solid var(--rule) }
+.flow-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  max-inline-size: 100%;
+  min-block-size: var(--button-height);
+  margin-block-start: auto;
+  padding: .4rem 1rem;
+  border: 1px solid var(--field-border);
+  border-radius: .25rem;
+  background: var(--field);
+  color: var(--ink);
+  font: 600 var(--type-control)/1.5 var(--sans);
+}
+.flow-button:hover { background: var(--field-hover); border-color: var(--field-border-hover) }
+.apply-button { color: var(--primary-text); background: var(--primary); border-color: var(--primary-border) }
+.apply-button:hover { background: var(--primary-hover); border-color: var(--primary-border-hover) }
+.flow-button svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -235,7 +298,9 @@ const highlightedField = ref('')
 .features dd { margin-top: .2rem; color: var(--sub); font-size: var(--type-body); line-height: 1.7 }
 .journal a:focus-visible { outline: 2px solid var(--c-link-1); outline-offset: 3px }
 @media (max-width: 660px) {
-  .wire-section, .features { grid-template-columns: minmax(0, 1fr) }
+  .wire-section, .features, .flow-actions { grid-template-columns: minmax(0, 1fr) }
+  .flow-actions { gap: 1rem }
+  .flow-choice + .flow-choice { padding-block-start: 1rem; border-inline-start: 0; border-block-start: 1px solid var(--faint) }
   .sdk-links { column-gap: .85rem }
 }
 @media (max-width: 32rem) {

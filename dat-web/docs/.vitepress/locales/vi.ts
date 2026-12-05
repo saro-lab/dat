@@ -97,6 +97,10 @@ export const vi = {
   bench_table: 'Dữ liệu gốc (ms trên 10.000 thao tác)', bench_issue: 'Phát hành 10.000 DAT',
   bench_parse: 'Phân tích 10.000 DAT', bench_multi: 'Đa luồng', bench_single: 'Đơn luồng',
 
+    home_apply_note: 'Trước tiên, tôi muốn thử tích hợp DAT vào dịch vụ của mình.',
+    home_apply_action: 'Tích hợp nhờ AI',
+    home_learn_note: 'Tôi muốn hiểu rõ hơn cách DAT hoạt động.',
+    home_learn_action: 'Đọc tài liệu',
     network_title: 'Luồng hoạt động của hệ thống DAT',
     network_intranet: 'Mạng nội bộ',
     network_node_cms: 'Máy chủ CMS',

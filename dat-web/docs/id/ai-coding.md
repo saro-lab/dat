@@ -1,8 +1,12 @@
 # Vibe coding dengan AI
 
-DAT dapat diterapkan dengan lebih mudah jika Anda menjelaskan proyek saat ini dan perilaku yang diinginkan kepada AI. Pada contoh berikut, cukup ubah alamat dan nama variabel lingkungan agar sesuai dengan proyek Anda.
+Kedua prompt berikut meminta AI menghubungkan layanan Spring Boot ke DAT CMS yang berjalan secara lokal. CMS menyimpan sertifikat dalam basis data SQLite lokal. Jika `DB_URI` tidak diatur, berkas yang digunakan adalah `./data/data.db`. Layanan Spring Boot mengambil sertifikat khusus verifikasi melalui API CMS untuk memverifikasi DAT pada permintaan yang masuk.
+
+Untuk penggunaan di lingkungan produksi, Anda perlu memasang sendiri DAT CMS, mengatur basis data penyimpan sertifikat, dan mengonfigurasi token akses untuk setiap peran. Cara menjalankan server dan nilai konfigurasinya tersedia di [panduan konfigurasi DAT CMS](./svc/docker-saro-lab-dat-cms).
 
 ## Implementasi sederhana
+
+Gunakan prompt ini untuk membuat struktur dasar dengan cepat.
 
 ```text
 Saya menggunakan Kotlin dan Spring Boot.
@@ -14,8 +18,8 @@ spesifikasi DAT dan cara menggunakan pustaka resmi.
 Verifikasi Bearer token pada header Authorization,
 dan jika autentikasi berhasil, masukkan informasi pengguna ke SecurityContext.
 
-Server ini tidak menerbitkan DAT; server hanya memverifikasinya.
-Server harus mengambil sertifikat khusus verifikasi dari DAT CMS.
+Saya sudah menjalankan DAT CMS secara lokal dan menyimpan sertifikat di SQLite.
+Server Spring ini mengambil sertifikat khusus verifikasi melalui API CMS untuk memverifikasi DAT.
 
 Cari terlebih dahulu alamat server CMS dan konfigurasi token di dalam proyek.
 Jika tidak ditemukan, tanyakan kepada saya. Jangan membuat nilai sendiri.
@@ -26,9 +30,12 @@ sesuai struktur proyek serta gaya kode yang sudah ada.
 
 ## Implementasi terperinci
 
+Gunakan prompt ini untuk menentukan secara rinci cara autentikasi dan penanganan kesalahan.
+
 ```text
 Proyek ini menggunakan Kotlin, Spring Boot, dan Spring Security.
 Periksa konfigurasi keamanan saat ini, lalu tambahkan autentikasi DAT.
+DAT CMS yang sedang berjalan secara lokal menyimpan sertifikat di SQLite.
 
 Pertama, baca https://dat.saro.me/llms.txt lalu periksa
 spesifikasi DAT, metode sinkronisasi sertifikat, dan API pustaka resmi.
@@ -58,6 +65,6 @@ Sebelum mengubah kode, jelaskan secara singkat alur autentikasi dan berkas yang 
 ## Contoh mana yang sebaiknya dipilih?
 
 - Jika Anda ingin mulai dengan kode yang dapat dijalankan, gunakan **Implementasi sederhana**.
-- Jika Anda memerlukan alur autentikasi untuk lingkungan produksi, gunakan **Implementasi terperinci**.
+- Untuk mengimplementasikan penanganan permintaan anonim, kegagalan verifikasi, dan pembaruan sertifikat, gunakan **Implementasi terperinci**.
 
-Jika AI mengajukan pertanyaan, mulailah dengan menjelaskan alamat CMS, nama variabel lingkungan yang memuat token, dan informasi pengguna yang disimpan dalam `secure`.
+Jika AI bertanya, berikan terlebih dahulu alamat CMS, nama variabel lingkungan yang memuat token, dan informasi pengguna yang akan disimpan dalam `secure`.

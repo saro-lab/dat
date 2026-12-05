@@ -219,6 +219,10 @@ export const ar = {
     bench_multi: 'متعدد الخيوط',
     bench_single: 'أحادي الخيط',
 
+    home_apply_note: 'أودّ أولًا تجربة DAT في خدمتي.',
+    home_apply_action: 'دمج DAT بمساعدة الذكاء الاصطناعي',
+    home_learn_note: 'أودّ فهم آلية عمل DAT بمزيد من التفصيل.',
+    home_learn_action: 'قراءة الوثائق',
     network_title: 'تدفق العمليات في نظام DAT',
     network_intranet: 'الشبكة الداخلية',
     network_node_cms: 'خادم CMS',

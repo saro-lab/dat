@@ -28,6 +28,10 @@ export const ur = {
  cms_help_dat_issue_dur:`<b>{cert_issue_delay}</b> کے بعد certificate جس مدت میں DAT issue کر سکتا ہے۔<br/>مدت ختم ہونے پر صرف پہلے issue شدہ DAT verify اور parse کر سکتا ہے۔`,cms_help_dat_ttl:`Issued DAT کی lifetime۔<br/><b>{cert_issue_delay}</b> ختم ہونے کے بعد بھی certificate <b>{dat_ttl}</b> تک parsing اور verification کے لیے رہتا ہے۔<br/>دونوں مدتیں گزرنے کے بعد certificate expire ہوتا ہے۔`,cms_help_cert_cron:`باقاعدہ نئے certificates generate کرنے کا Cron expression۔<br/><b>{cert_issue_delay}</b> اور <b>{dat_issue_dur}</b> کا لحاظ رکھیں۔<br/>بہت چھوٹا interval غیر ضروری certificates اور server resources ضائع کرتا ہے، مناسب operational interval منتخب کریں۔`,
  bench_title:'Performance',bench_note:'{machine} پر پیمائش · Graphs صرف IV-AES256-GCM دکھاتے ہیں',bench_table:'Raw data (فی 10,000 operations ms)',bench_issue:'10,000 DAT issue',bench_parse:'10,000 DAT parse',bench_multi:'Multi-threaded',bench_single:'Single-threaded',
 
+    home_apply_note: 'مجھے اپنی سروس میں DAT آزمانا ہے۔',
+    home_apply_action: 'AI کی مدد سے DAT شامل کریں',
+    home_learn_note: 'مجھے مزید جاننا ہے کہ DAT کیسے کام کرتا ہے۔',
+    home_learn_action: 'دستاویزات پڑھیں',
     network_title: 'DAT نظام کا طریقۂ کار',
     network_intranet: 'اندرونی نیٹ ورک',
     network_node_cms: 'CMS سرور',

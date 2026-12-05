@@ -1,8 +1,12 @@
 # Vibe coding kwa AI
 
-Unaweza kutumia DAT kwa urahisi zaidi kwa kuieleza AI mradi wako wa sasa na tabia unayotaka. Katika mifano ifuatayo, badilisha tu anwani na majina ya vigezo vya mazingira ili yalingane na mradi wako.
+Maombi haya mawili yanaonyesha jinsi ya kuunganisha huduma ya Spring Boot na DAT CMS inayoendeshwa kwenye kompyuta yako. CMS huhifadhi vyeti katika hifadhidata ya SQLite kwenye kompyuta hiyo. Usipoweka `DB_URI`, hutumia faili `./data/data.db`. Huduma ya Spring Boot hupata vyeti vya uthibitishaji pekee kupitia API ya CMS na kuvitumia kuthibitisha DAT katika maombi yanayoingia.
+
+Kwa matumizi katika mazingira ya uzalishaji, unahitaji kusakinisha DAT CMS mwenyewe na kusanidi hifadhidata ya vyeti na tokeni za ufikiaji kwa kila jukumu. Angalia [mwongozo wa kusanidi DAT CMS](./svc/docker-saro-lab-dat-cms) kwa mipangilio ya seva na hatua za kuianzisha.
 
 ## Utekelezaji rahisi
+
+Tumia ombi hili ukitaka kuandaa haraka mfumo wa msingi wa uthibitishaji.
 
 ```text
 Ninatumia Kotlin na Spring Boot.
@@ -14,11 +18,11 @@ kiwango cha DAT na matumizi ya maktaba rasmi.
 Thibitisha tokeni ya Bearer katika kichwa cha Authorization,
 na uthibitishaji ukifaulu weka taarifa za mtumiaji katika SecurityContext.
 
-Seva hii haitoi DAT; inathibitisha tu.
-Inapaswa kupata vyeti vya uthibitishaji pekee kutoka DAT CMS.
+Nimeanzisha DAT CMS kwenye kompyuta yangu, na inahifadhi vyeti katika SQLite.
+Seva hii ya Spring hupata vyeti vya uthibitishaji pekee kupitia API ya CMS na kuvitumia kuthibitisha DAT.
 
-Kwanza tafuta anwani ya seva ya CMS na mipangilio ya tokeni katika mradi;
-usipozipata niulize. Usibuni thamani.
+Kwanza tafuta anwani ya seva ya CMS na mipangilio ya tokeni katika mradi.
+Usipozipata, niulize. Usibuni thamani.
 
 Tumia maktaba rasmi ya Java/Kotlin DAT,
 na utekeleze kulingana na muundo na mtindo wa msimbo uliopo wa mradi.
@@ -26,9 +30,12 @@ na utekeleze kulingana na muundo na mtindo wa msimbo uliopo wa mradi.
 
 ## Utekelezaji wa kina
 
+Tumia ombi hili ukitaka kubainisha jinsi ya kuthibitisha maombi na kushughulikia hitilafu.
+
 ```text
 Mradi huu unatumia Kotlin, Spring Boot na Spring Security.
 Kagua usanidi wa sasa wa usalama kisha ongeza uthibitishaji wa DAT.
+DAT CMS inaendeshwa kwenye kompyuta yangu na inahifadhi vyeti katika SQLite.
 
 Kwanza soma https://dat.saro.me/llms.txt na uhakiki
 kiwango cha DAT, mbinu ya kusawazisha vyeti na API rasmi ya maktaba.
@@ -58,6 +65,6 @@ Kabla ya kubadilisha msimbo, eleza kwa kifupi mtiririko wa uthibitishaji na fail
 ## Nichague mfano upi?
 
 - Ukitaka kuanza na msimbo unaofanya kazi, tumia **Utekelezaji rahisi**.
-- Ukihitaji mtiririko wa uthibitishaji kwa mazingira ya uzalishaji, tumia **Utekelezaji wa kina**.
+- Tumia **Utekelezaji wa kina** ili kubainisha jinsi ya kushughulikia maombi yasiyotambulishwa na hitilafu za uthibitishaji, na jinsi ya kusasisha vyeti.
 
 AI ikiuliza, anza kwa kujibu anwani ya CMS, jina la kigezo cha mazingira chenye tokeni, na taarifa za mtumiaji zitakazowekwa katika data ya `secure`.

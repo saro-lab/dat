@@ -100,6 +100,10 @@ export const it = {
   bench_table: 'Dati originali (ms per 10.000 operazioni)', bench_issue: 'Emissione di 10.000 DAT',
   bench_parse: 'Analisi di 10.000 DAT', bench_multi: 'Multithread', bench_single: 'Thread singolo',
 
+    home_apply_note: 'Vorrei prima provare DAT nel mio servizio.',
+    home_apply_action: 'Integra con l’IA',
+    home_learn_note: 'Vorrei capire più in dettaglio come funziona DAT.',
+    home_learn_action: 'Leggi la documentazione',
     network_title: 'Flusso del sistema DAT',
     network_intranet: 'Rete interna',
     network_node_cms: 'Server CMS',
