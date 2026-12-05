@@ -58,15 +58,15 @@ withDefaults(
   border-inline-start: 3px solid var(--im);
 }
 .im-critical {
-  --im: #dc2626;
-  --im-soft: color-mix(in srgb, #dc2626 16%, transparent);
+  --im: var(--error);
+  --im-soft: var(--error-bg);
 }
 .im-partial {
-  --im: #ea580c;
-  --im-soft: color-mix(in srgb, #ea580c 16%, transparent);
+  --im: var(--warning);
+  --im-soft: color-mix(in srgb, var(--warning) 12%, transparent);
 }
 .im-none {
-  --im: color-mix(in srgb, currentColor 25%, transparent);
+  --im: var(--sub);
   --im-soft: color-mix(in srgb, currentColor 8%, transparent);
 }
 
@@ -113,8 +113,8 @@ withDefaults(
   }
 }
 .ec-http {
-  background-color: color-mix(in srgb, var(--c-accent-1) 14%, transparent);
-  color: var(--c-accent-1);
+  background-color: var(--plate);
+  color: var(--sub);
 }
 
 .ec-body {

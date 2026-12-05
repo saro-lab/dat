@@ -45,15 +45,15 @@ const model = defineModel({
 @reference 'tailwindcss';
 
 .node .tag-ok {
-  @apply text-green-500;
+  color: var(--success);
 }
 .node .tag-info {
-  @apply text-blue-500;
+  color: var(--ink);
 }
 .node .tag-warn {
-  @apply text-orange-500;
+  color: var(--warning);
 }
 .node .tag-error {
-  @apply text-red-500;
+  color: var(--error);
 }
 </style>

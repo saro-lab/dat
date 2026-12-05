@@ -1,9 +1,11 @@
 <template>
   <div ref="root" class="relative select-language">
     <button
+      ref="trigger"
       type="button"
-      class="hdr-btn hdr-nav text-[0.9rem]! font-sans! g-link-hover gap-1"
+      class="hdr-btn hdr-nav font-sans g-link-hover gap-1"
       aria-haspopup="dialog"
+      :aria-label="t('language') + ' · ' + langName"
       :aria-expanded="open"
       @click="open = !open"
     >
@@ -19,32 +21,34 @@
     <div
       v-if="open"
       role="dialog"
-      aria-label="language"
-      class="lang-menu g-glass absolute top-full z-50 mt-1 w-[10rem] max-h-[calc(100vh-4rem)] overflow-y-auto rounded-xl px-0! py-1.5 text-center"
+      :aria-label="t('language')"
+      class="lang-menu absolute top-full z-50 mt-1 w-[10rem] py-1.5 text-center"
     >
       <input
         ref="searchInput"
         :value="query"
         type="text"
-        class="lang-search sticky top-0 z-1 mb-1.5 block w-full px-0! py-1.5 text-center text-[0.875rem] font-sans!"
-        placeholder="language"
-        aria-label="language"
+        class="lang-search block w-full shrink-0 px-0! py-1.5 text-center font-sans!"
+        :placeholder="t('language')"
+        :aria-label="t('language')"
         @compositionstart="composing = true"
         @compositionend="onCompositionEnd"
         @input="onInput"
         @keydown="onSearchKeyDown"
       />
-      <button
-        v-for="([code, name], index) in filteredLanguages"
-        :key="code"
-        type="button"
-        translate="no"
-        class="lang-item flex w-full items-center justify-center px-0! py-1.5 text-[0.875rem] font-sans! g-link-hover"
-        :class="{ 'font-semibold lang-item-active': index === activeIndex }"
-        @click="pick(code)"
-      >
-        {{ name }}
-      </button>
+      <div ref="results" class="lang-results">
+        <button
+          v-for="([code, name], index) in filteredLanguages"
+          :key="code"
+          type="button"
+          translate="no"
+          class="lang-item flex w-full items-center justify-center font-sans g-link-hover"
+          :class="{ 'font-semibold lang-item-active': index === activeIndex }"
+          @click="pick(code)"
+        >
+          {{ name }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -52,9 +56,10 @@
 <script setup lang="ts">
 import { useData } from 'vitepress'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { applyLanguage, languageList, languageMatches, languageRandom } from '../src/langs'
+import { applyLanguage, languageList, languageMatches, languageRandom, useTranslate } from '../src/langs'
 
 const { lang } = useData()
+const { t } = useTranslate()
 const languages = languageRandom()
 const langName = computed(() => languageList[lang.value as keyof typeof languageList] || lang.value)
 const query = ref('')
@@ -62,12 +67,24 @@ const activeIndex = ref(-1)
 const composing = ref(false)
 const filteredLanguages = computed(() => languages.filter(([code, name]) => code !== lang.value && languageMatches(code, name, query.value)))
 const root = ref<HTMLElement | null>(null)
+const trigger = ref<HTMLButtonElement | null>(null)
 const searchInput = ref<HTMLInputElement | null>(null)
+const results = ref<HTMLDivElement | null>(null)
 const open = ref(false)
 
 watch(query, () => {
-  activeIndex.value = filteredLanguages.value.length ? 0 : -1
+  activeIndex.value = open.value && filteredLanguages.value.length ? 0 : -1
 })
+
+watch([activeIndex, query], () => {
+  const list = results.value
+  const item = list?.children.item(activeIndex.value)
+  if (!list || !(item instanceof HTMLElement)) return
+  const top = item.offsetTop
+  const bottom = top + item.offsetHeight
+  if (top < list.scrollTop) list.scrollTop = top
+  else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight
+}, { flush: 'post' })
 
 function onPointerDown(event: Event): void {
   const target = event.target as Node | null
@@ -75,7 +92,10 @@ function onPointerDown(event: Event): void {
 }
 
 function onKeyDown(event: Event): void {
-  if ((event as KeyboardEvent).key === 'Escape') open.value = false
+  if ((event as KeyboardEvent).key === 'Escape') {
+    open.value = false
+    trigger.value?.focus()
+  }
 }
 
 function onInput(event: Event): void {
@@ -129,14 +149,26 @@ function pick(code: string): void {
 
 <style scoped>
 .lang-menu {
-  inset-inline-end: -0.375rem;
-  padding-inline: 0;
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  max-block-size: calc(100vh - 6rem);
+  max-block-size: calc(100dvh - 6rem);
+  background: var(--ivory);
+  border: 1px solid var(--rule);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
-@media (max-width: 46rem) {
-  .lang-menu {
-    inset-inline-end: -0.5rem;
-  }
+.lang-results {
+  position: relative;
+  min-block-size: 0;
+  max-block-size: 16rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.lang-results:not(:empty) {
+  margin-block-start: .375rem;
+  border-block-start: 1px solid var(--faint);
 }
 
 .lang-menu .lang-search {
@@ -165,20 +197,24 @@ function pick(code: string): void {
 }
 
 .lang-menu .lang-item {
-  line-height: 1.25rem;
+  min-height: var(--button-height);
+  padding: .375rem .875rem;
+  font-size: var(--type-control);
+  line-height: 1.5;
   opacity: 0.9;
 }
 
 .lang-menu .lang-item:hover,
 .lang-menu .lang-item:focus-visible,
 .lang-menu .lang-item-active {
-  color: var(--c-link-2);
+  color: var(--c-link-1);
+  background: var(--wash);
   font-weight: 600;
   opacity: 1;
 }
 
 @media (pointer: coarse) {
-  .lang-item {
+  .lang-menu .lang-item {
     min-height: 2.75rem;
   }
 }

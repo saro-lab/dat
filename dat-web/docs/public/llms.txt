@@ -2,7 +2,7 @@
 
 > This document targets DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible.
 
-DAT is a bearer token with mandatory expiration, public bytes, AES-GCM encrypted bytes, and a signature. Certificates bind immutable IDs to keys, algorithms, issuance windows, and token TTL. Optional DAT CMS distributes certificates by version.
+DAT is an access token format for stateless authentication. A DAT bearer token carries an expiration, public bytes, AES-GCM encrypted bytes, and a signature. Certificates bind immutable IDs to keys, algorithms, issuance windows, and token TTL. Optional DAT CMS distributes certificates by version.
 
 ## Protocol
 
@@ -27,7 +27,9 @@ DAT tokens can exceed cookie or HTTP header limits. Test the whole serialized to
 
 ## Integration
 
-- Choose issuer or verifier certificates. Authenticate and authorize only after verification.
+- The service syncs certificates from the CMS. After a successful login, it returns a newly issued DAT in the login response. The client sends that DAT with a later request. The receiving service checks the expiration, finds its local certificate by `cid`, verifies the signature, and decrypts `secure`.
+- In one example deployment, the CMS and application services share an internal network. The gateway at its boundary forwards external clients’ DAT-bearing requests to the destination service and relays responses back to the clients. Each receiving service can sync certificates from the CMS and verify tokens locally.
+- The demo’s certificate types are “Issue / verify” and “Verify only”. After token verification, the receiving service can check the user's current account status before granting access.
 - Initial CMS sync is best-effort and records the concrete error. Use immediate manual sync to propagate failures.
 - Set timeouts, follow runtime redirect policies, and stop the manager at shutdown.
 - Branch on error codes and retry classes. Only `DAT_SIG_MISMATCH` and `DAT_CRYPTO_TAG_MISMATCH` are security events.
@@ -38,7 +40,7 @@ DAT tokens can exceed cookie or HTTP header limits. Test the whole serialized to
 
 - CMS (`Rust server`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-cms/overview.md) · [API](https://dat.saro.me/llms/dat-cms/api.md) · [Errors](https://dat.saro.me/llms/dat-cms/errors.md) · [Operations](https://dat.saro.me/llms/dat-cms/operations.md)
 - Go (`github.com/saro-lab/dat/dat-go/v4`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-go/overview.md) · [API](https://dat.saro.me/llms/dat-go/api.md) · [Errors](https://dat.saro.me/llms/dat-go/errors.md) · [Integration](https://dat.saro.me/llms/dat-go/integration.md)
-- Java/Kotlin (`me.saro:dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-maven/overview.md) · [API](https://dat.saro.me/llms/dat-maven/api.md) · [Errors](https://dat.saro.me/llms/dat-maven/errors.md) · [Integration](https://dat.saro.me/llms/dat-maven/integration.md)
+- Java/Kotlin (`me.saro:dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-maven/overview.md) · [API](https://dat.saro.me/llms/dat-maven/api.md) · [Errors](https://dat.saro.me/llms/dat-maven/errors.md) · [Integration](https://dat.saro.me/llms/dat-maven/integration.md) · [Maven Central publishing](https://dat.saro.me/llms/dat-maven/overview.md#maven-central-publishing)
 - JavaScript/TypeScript (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-npm/overview.md) · [API](https://dat.saro.me/llms/dat-npm/api.md) · [Errors](https://dat.saro.me/llms/dat-npm/errors.md) · [Integration](https://dat.saro.me/llms/dat-npm/integration.md)
 - C#/.NET (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-nuget/overview.md) · [API](https://dat.saro.me/llms/dat-nuget/api.md) · [Errors](https://dat.saro.me/llms/dat-nuget/errors.md) · [Integration](https://dat.saro.me/llms/dat-nuget/integration.md)
 - Python (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-pypi/overview.md) · [API](https://dat.saro.me/llms/dat-pypi/api.md) · [Errors](https://dat.saro.me/llms/dat-pypi/errors.md) · [Integration](https://dat.saro.me/llms/dat-pypi/integration.md)
@@ -60,8 +62,9 @@ The CMS fixture has 42 cases and per-runtime numeric profiles. DAT 4.7.0 checks 
 
 ## Human documentation
 
-- The homepage demo uses the npm SDK to generate certificates, issue tokens, and verify them in the browser. The CMS deployment guide generates configuration and example commands.
-- Installing the site from the repository also installs the sibling SDK. The dev server prints its assigned port at startup. [Repository install and dev commands](https://dat.saro.me/llms/dat-npm/integration.md#repository-installation)
+- The interactive “DAT System Flow” map appears immediately above the homepage certificate demo in all 24 languages. A standalone HTML example is also available locally. The overview shows background traffic at 22 CSS pixels per second, or 14 with reduced motion enabled. Open the page with `?flow=off` to hide the overview markers. Login follows a request through the gateway to the authentication service and shows the token on its way back. Ordering shows the order service verifying the token locally, calling the product and notification services, and returning an order confirmation. On the homepage, captions anchor to the relevant server. Login and order markers move more slowly on mobile, with travel times proportional to the path length. Both animations stop when the user receives the response and can be replayed with the same button. In the homepage certificate synchronization view, arrows carry requests from four services to the CMS. A document icon with a seal travels back to each service. The loop takes 2.5 seconds by default. The overview button restores the full map.
+- The homepage introduces DAT and links to quick-start examples for all eight SDKs. A certificate note links to the ML-DSA profile and FIPS 204. The certificate demo opens directly with generation, followed by import, issuance, verification and byte conversion. The token fields and request flow follow in separate sections. [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+- Installing the site from the repository also installs the sibling SDK. The dev server tries port 5173 first, then each higher port in order until one is free. [Repository install and dev commands](https://dat.saro.me/llms/dat-npm/integration.md#repository-installation)
 - [Korean source](https://dat.saro.me/ko/) · [English](https://dat.saro.me/en/) · [Japanese](https://dat.saro.me/ja/)
 - [Client guides](https://dat.saro.me/en/libs/) · [CMS deployment](https://dat.saro.me/en/svc/docker-saro-lab-dat-cms)
-- The NABI Family menu links to the three apps in the current site language. [Supported website languages](https://dat.saro.me/llms/site-locales.md)
+- The DAT mark links to the locale homepage. The header links to the documentation introduction and GitHub, and offers language search above a scrollable list. The NABI Family menu links to the three apps in the current site language. [Website languages and appearance](https://dat.saro.me/llms/site-locales.md)

@@ -142,12 +142,7 @@
     </div>
 
     <div class="g-label">{{t('sig_alg')}}</div>
-    <div class="g-radio-group">
-      <div v-for="sa in signAlgList">
-        <input type="radio" :id="`sa-${sa}`" name="sa" :value="sa" v-model="certSignAlg"  @change="makeCode">
-        <label :for="`sa-${sa}`">{{sa}}</label>
-      </div>
-    </div>
+    <SignatureAlgorithmPicker name="sa" v-model="certSignAlg" @change="makeCode" />
 
     <div class="g-label">{{t('crypto_alg')}}</div>
     <div class="g-radio-group">
@@ -216,9 +211,10 @@ import {computed, onMounted, ref} from "vue";
 import { CronExpressionParser } from 'cron-parser';
 import LogBox, {LogItem} from "./LogBox.vue";
 import {
-  DatCryptoAlgorithm, DatCryptoAlgorithms, DatSignature, DatSignatureAlgorithm, DatSignatureAlgorithms,
+  DatCryptoAlgorithm, DatCryptoAlgorithms, DatSignature, DatSignatureAlgorithm,
 } from "saro-dat";
 import CodeBox from "./CodeBox.vue";
+import SignatureAlgorithmPicker from "./SignatureAlgorithmPicker.vue";
 import {useTranslate} from "../src/langs";
 import {findLibrary} from "../src/libs";
 const cms = findLibrary('Docker', 'sarolab/dat-cms')!;
@@ -249,7 +245,6 @@ const hostname = ref('');
 const port = ref('');
 
 const showDetail = ref(false);
-const signAlgList = DatSignatureAlgorithms;
 const cryptoAlgList = DatCryptoAlgorithms;
 const certSignAlg = ref<DatSignatureAlgorithm>('HMAC-SHA512-MFS');
 const certCryptoAlg = ref<DatCryptoAlgorithm>('IV-AES256-GCM');

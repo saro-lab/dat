@@ -1,5 +1,5 @@
 export default {
   server: {
-    port: 0,
+    port: 5173,
   },
 }

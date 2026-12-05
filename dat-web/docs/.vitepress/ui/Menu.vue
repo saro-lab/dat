@@ -1,9 +1,11 @@
 <template>
-  <nav class="g-menu" :class="{ 'g-menu-on': onMenu }">
+  <nav id="site-menu" class="g-menu" :aria-label="t('menu_docs')" :class="{ 'g-menu-on': onMenu }">
     <div class="g-menu-backdrop" @click="onMenu = false"></div>
 
     <div class="g-glass md rd-box g-menu-panel">
-      <div translate="no" class="material-symbols-outlined g-menu-close g-link-hover" @click="onMenu = false">close</div>
+      <button type="button" class="g-menu-close g-link-hover" :aria-label="t('close')" @click="onMenu = false">
+        <span aria-hidden="true">×</span>
+      </button>
 
       <div class="menu-sections">
         <section
@@ -91,16 +93,17 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 .g-menu {
     .menu-title {
-        @apply px-2 mb-1 text-[0.7rem] font-semibold uppercase tracking-[0.09em];
-        color: var(--c-muted);
+        @apply px-2 mb-1 text-sm font-semibold;
+        color: var(--ink);
     }
     .menu-group {
-        @apply px-2 mt-3 mb-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.06em];
-        color: color-mix(in srgb, var(--c-text-1) 50%, transparent);
+        @apply px-2 mt-3 mb-1 text-xs font-semibold;
+        color: var(--sub);
     }
     .menu-item {
-        @apply flex items-center gap-1.5 px-2 py-[0.3rem] rounded-md text-[0.84rem] font-medium transition-colors duration-150;
+        @apply flex items-center gap-1.5 px-2 py-1.5 text-sm leading-normal font-medium transition-colors duration-150;
         color: var(--c-text-2);
+        border-inline-start: 2px solid transparent;
         text-decoration: none;
 
         &:hover {
@@ -112,7 +115,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     .menu-item.on {
         @apply font-semibold;
         color: var(--c-link-1);
-        background-color: color-mix(in srgb, var(--c-link-1) 12%, transparent);
+        border-inline-start-color: var(--c-link-1);
+        background-color: var(--wash);
     }
     .menu-section:not(.flat) {
         .menu-entries {
@@ -142,6 +146,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     @variant min-[60rem] {
         @apply min-w-[13rem] max-w-[16rem];
 
+        .g-menu-panel {
+            padding: 0;
+            padding-inline-end: 1rem;
+            border: 0 !important;
+            border-inline-end: 1px solid var(--rule) !important;
+            background: transparent;
+        }
         .g-menu-backdrop,
         .g-menu-close {
             @apply hidden;
@@ -161,17 +172,19 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         .g-menu-backdrop {
             @apply absolute inset-0;
             background-color: rgba(0, 0, 0, 0.35);
-            backdrop-filter: blur(2px);
             animation: g-menu-fade 0.18s ease-out;
         }
         .g-menu-panel {
-            @apply relative m-0! w-full max-w-[36rem] max-h-[78vh] overflow-y-auto
-                border! rounded-xl! backdrop-blur-xl;
+            @apply relative m-0! w-full max-w-[36rem] max-h-[78vh] overflow-y-auto border!;
+            background: var(--paper);
             animation: g-menu-pop 0.18s ease-out;
         }
         .g-menu-close {
             @apply sticky top-0 float-end -me-1 cursor-pointer text-2xl;
-            color: var(--c-text-2);
+            width: 2.5rem;
+            height: 2.5rem;
+            color: var(--ink);
+            background: var(--paper);
         }
 
         .menu-sections {

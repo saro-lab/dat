@@ -1,16 +1,19 @@
 <template>
   <div class="flow-scroll g-ltr g-xscroll my-4">
-    <div class="flow" :style="{ gridTemplateRows: rowTemplate }">
-      <div class="flow-frame" :style="{ gridColumn: '3', gridRow: rowSpan }"></div>
-      <div v-if="service.title" class="flow-title" :style="{ gridColumn: '3', gridRow: '1' }">
+    <div class="flow" :style="{ '--flow-rows': rowTemplate, '--flow-span': rowSpan, '--flow-count': servers.length || 1 }">
+      <div class="flow-frame"></div>
+      <div v-if="service.title" class="flow-title">
         {{ service.title }}
       </div>
 
-      <div class="flow-side" :style="{ gridColumn: '1', gridRow: rowSpan }">
+      <div class="flow-side flow-user">
         <div class="flow-box tall user">
           <div class="flow-box-title">
-            <span v-if="user.icon" translate="no" class="material-symbols-outlined">{{ user.icon }}</span>
-            {{ user.label }}
+            <svg v-if="icons[user.icon || '']" class="flow-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path :d="icons[user.icon || '']" />
+            </svg>
+            <span v-else-if="user.icon" aria-hidden="true" translate="no" class="flow-icon material-symbols-outlined">{{ user.icon }}</span>
+            <span dir="auto">{{ user.label }}</span>
           </div>
           <div v-if="user.note" class="flow-box-note">
             <div v-for="(line, i) in noteLines(user)" :key="i">{{ line }}</div>
@@ -18,11 +21,14 @@
         </div>
       </div>
 
-      <div class="flow-side" :style="{ gridColumn: '5', gridRow: rowSpan }">
+      <div class="flow-side flow-cms">
         <div class="flow-box tall cms">
           <div class="flow-box-title">
-            <span translate="no" class="material-symbols-outlined">{{ cms.icon || 'workspace_premium' }}</span>
-            {{ cms.label }}
+            <svg v-if="icons[cms.icon || 'workspace_premium']" class="flow-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path :d="icons[cms.icon || 'workspace_premium']" />
+            </svg>
+            <span v-else-if="cms.icon" aria-hidden="true" translate="no" class="flow-icon material-symbols-outlined">{{ cms.icon }}</span>
+            <span dir="auto">{{ cms.label }}</span>
           </div>
           <div v-if="cms.note" class="flow-box-note">
             <div v-for="(line, i) in noteLines(cms)" :key="i">{{ line }}</div>
@@ -31,27 +37,30 @@
       </div>
 
       <template v-for="(server, i) in servers" :key="i">
-        <div class="flow-link" :style="{ gridColumn: '2', gridRow: `${i + firstRow}` }">
+        <div class="flow-link exchange" :style="{ '--flow-row': i + firstRow, '--flow-lane': i + 1 }">
           <div v-if="server.request" class="flow-arrow">
-            <div class="flow-label" :class="server.kind">{{ server.request }}</div>
+            <div class="flow-label" :class="server.kind" dir="auto">{{ server.request }}</div>
             <div class="flow-line right" :class="server.kind"></div>
           </div>
           <div v-if="server.response" class="flow-arrow">
-            <div class="flow-label" :class="server.kind">{{ server.response }}</div>
+            <div class="flow-label" :class="server.kind" dir="auto">{{ server.response }}</div>
             <div class="flow-line left" :class="server.kind"></div>
           </div>
         </div>
 
-        <div class="flow-cell" :style="{ gridColumn: '3', gridRow: `${i + firstRow}` }">
+        <div class="flow-cell" :style="{ '--flow-row': i + firstRow, '--flow-lane': i + 1 }">
           <div class="flow-box" :class="server.kind">
-            <span v-if="server.icon" translate="no" class="material-symbols-outlined">{{ server.icon }}</span>
-            {{ server.label }}
+            <svg v-if="icons[server.icon || '']" class="flow-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path :d="icons[server.icon || '']" />
+            </svg>
+            <span v-else-if="server.icon" aria-hidden="true" translate="no" class="flow-icon material-symbols-outlined">{{ server.icon }}</span>
+            <span dir="auto">{{ server.label }}</span>
           </div>
         </div>
 
-        <div class="flow-link" :style="{ gridColumn: '4', gridRow: `${i + firstRow}` }">
+        <div class="flow-link distribute" :style="{ '--flow-row': i + firstRow, '--flow-lane': i + 1 }">
           <div v-if="server.sync" class="flow-arrow">
-            <div class="flow-label" :class="server.kind">{{ server.sync }}</div>
+            <div class="flow-label" :class="server.kind" dir="auto">{{ server.sync }}</div>
             <div class="flow-line left sync" :class="server.kind"></div>
           </div>
         </div>
@@ -84,6 +93,13 @@ const props = defineProps<{
   cms: FlowNode
 }>()
 
+const icons: Record<string, string> = {
+  person: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 8 0 0 1 16 0v2',
+  workspace_premium: 'M7 2h8l4 4v15H5V2h2Zm7 0v5h5M8 11h8m-8 4h6',
+  login: 'M13 3h7v18h-7M3 12h12m-5-5 5 5-5 5',
+  apps: 'M9 3h6l5 3v6c0 4-3 7-8 10-5-3-8-6-8-10V6l5-3Zm-1 9 3 3 5-6',
+}
+
 const servers = computed(() => props.service.servers)
 
 function noteLines(node: FlowNode): string[] {
@@ -102,143 +118,146 @@ const rowSpan = computed(() => `1 / ${servers.value.length + firstRow.value}`)
 </script>
 
 <style scoped>
-@reference 'tailwindcss';
-
 .flow-scroll {
-    @apply overflow-x-auto rounded-lg;
-    background: color-mix(in srgb, currentColor 5%, transparent);
+  container-type: inline-size;
+  max-inline-size: 100%;
+  border-block: 1px solid var(--rule);
+  background: var(--ivory);
 }
 .flow {
-    @apply grid justify-center items-center px-4 py-6;
-    grid-template-columns: auto auto auto auto auto;
-    row-gap: 0.6rem;
-    width: max-content;
-    min-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, .65fr) minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: var(--flow-rows);
+  align-items: center;
+  gap: .65rem .55rem;
+  padding: 1rem .7rem;
+  font: 500 var(--type-meta)/1.45 var(--sans);
+  color: var(--body);
 }
-
+.flow > div { min-inline-size: 0; }
 .flow-frame {
-    @apply rounded-xl self-stretch;
-    margin: -0.7rem 0;
-    border: 1.5px dashed color-mix(in srgb, currentColor 32%, transparent);
-    background: color-mix(in srgb, currentColor 4%, transparent);
+  grid-column: 3;
+  grid-row: var(--flow-span);
+  align-self: stretch;
+  border-inline: 1px solid var(--faint);
+  pointer-events: none;
 }
 .flow-title {
-    @apply relative text-center text-xs font-semibold pb-0.5;
-    color: var(--c-text-1);
+  grid-column: 3;
+  grid-row: 1;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 600;
 }
-.flow-cell {
-    @apply relative px-3;
-}
-
 .flow-side {
-    @apply flex self-stretch shrink-0;
-    margin: -0.7rem 0;
+  display: flex;
+  align-self: center;
+  grid-row: var(--flow-span);
 }
-
+.flow-user { grid-column: 1; }
+.flow-cms { grid-column: 5; }
+.flow-link, .flow-cell { grid-row: var(--flow-row); }
 .flow-link {
-    @apply flex flex-col justify-center gap-2.5 shrink-0 px-3;
-    min-width: 8rem;
+  display: grid;
+  align-content: center;
+  gap: .5rem;
 }
-.flow-arrow {
-    @apply flex flex-col;
+.exchange { grid-column: 2; }
+.flow-cell { grid-column: 3; padding-inline: .5rem; }
+.distribute { grid-column: 4; }
+.flow-arrow { display: grid; gap: .18rem; }
+.flow-label, .flow-box-note {
+  color: var(--sub);
+  font: 400 .71875rem/1.4 var(--sans);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
-.flow-label {
-    @apply text-center mx-auto mb-1;
-    max-width: 8.5rem;
-    word-break: keep-all;
-    font-size: 11px;
-    line-height: 1.45;
-    color: var(--c-text-2);
-
-    &.issuer {
-        color: var(--c-accent-1);
-    }
-    &.verifier {
-        color: var(--c-link-1);
-    }
-}
-
+.flow :where(.issuer) { --role: var(--success); }
+.flow :where(.verifier) { --role: var(--accent); }
 .flow-line {
-    @apply relative;
-    --arrow: color-mix(in srgb, var(--c-text-1) 45%, transparent);
-    border-top: 1.5px solid var(--arrow);
-
-    &.issuer {
-        --arrow: color-mix(in srgb, var(--c-accent-1) 60%, transparent);
-    }
-    &.verifier {
-        --arrow: color-mix(in srgb, var(--c-link-1) 60%, transparent);
-    }
-    &.sync {
-        border-top-style: dashed;
-    }
-
-    &::before,
-    &::after {
-        content: '';
-        @apply absolute;
-        top: -5.5px;
-        border-top: 4.75px solid transparent;
-        border-bottom: 4.75px solid transparent;
-    }
-    &.right::after {
-        right: -1px;
-        border-left: 8px solid var(--arrow);
-    }
-    &.left::before {
-        left: -1px;
-        border-right: 8px solid var(--arrow);
-    }
+  position: relative;
+  border-block-start: 1px solid var(--role, var(--sub));
+  color: var(--role, var(--sub));
 }
-
+.flow-line.sync { border-block-start-style: dashed; }
+.flow-line::after {
+  position: absolute;
+  top: -3.5px;
+  content: '';
+  border-block: 3px solid transparent;
+}
+.flow-line.right::after { right: 0; border-left: 5px solid; }
+.flow-line.left::after { left: 0; border-right: 5px solid; }
 .flow-box {
-    @apply relative flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap;
-    color: var(--c-text-1);
-    background: color-mix(in srgb, currentColor 8%, transparent);
-    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-
-    &.tall {
-        @apply flex-1 flex-col gap-2 px-4;
-    }
-
-    .material-symbols-outlined {
-        @apply text-base! leading-none;
-    }
-
-    &.issuer {
-        background: color-mix(in srgb, var(--c-accent-1) 12%, transparent);
-        border-color: color-mix(in srgb, var(--c-accent-1) 45%, transparent);
-
-        .material-symbols-outlined {
-            color: var(--c-accent-1);
-        }
-    }
-    &.verifier {
-        background: color-mix(in srgb, var(--c-link-1) 12%, transparent);
-        border-color: color-mix(in srgb, var(--c-link-1) 45%, transparent);
-
-        .material-symbols-outlined {
-            color: var(--c-link-1);
-        }
-    }
-    &.cms {
-        background: color-mix(in srgb, var(--c-accent-2) 14%, transparent);
-        border-color: color-mix(in srgb, var(--c-accent-2) 50%, transparent);
-
-        .material-symbols-outlined {
-            color: var(--c-accent-2);
-        }
-    }
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: .4rem .45rem;
+  border: 1px solid var(--rule);
+  border-radius: .25rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 var(--type-meta)/1.4 var(--sans);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
-.flow-box-title {
-    @apply flex items-center justify-center gap-1.5;
+.flow-box.tall { flex-direction: column; }
+.flow-box:is(.issuer, .verifier) {
+  border-color: color-mix(in srgb, var(--role) 50%, var(--rule));
+  background: color-mix(in srgb, var(--role) 5%, var(--paper));
 }
-.flow-box-note {
-    @apply text-center font-normal whitespace-normal;
-    word-break: keep-all;
-    max-width: 11rem;
-    font-size: 11px;
-    line-height: 1.55;
-    color: var(--c-text-2);
+.flow-box:is(.issuer, .verifier) .flow-icon { color: var(--role); }
+.flow-box-title { display: flex; align-items: center; justify-content: center; gap: .3rem; }
+.flow :where(.flow-label, .flow-box, .flow-box-note):lang(ko) { word-break: keep-all; }
+.flow-icon {
+  flex: none;
+  inline-size: .875rem;
+  block-size: .875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  font-size: .875rem;
+  overflow: hidden;
+}
+@container (max-width: 34rem) {
+  .flow {
+    --service-row: 3;
+    grid-template-columns: repeat(var(--flow-count), minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: .45rem .75rem;
+    padding: .75rem .55rem;
+  }
+  .flow:has(> .flow-title) { --service-row: 4; }
+  .flow-frame { display: none; }
+  .flow-user, .flow-cms, .flow-title { grid-column: 1 / -1; }
+  .flow-user { grid-row: 1; }
+  .flow-title { grid-row: 3; }
+  .flow-cms { grid-row: calc(var(--service-row) + 2); }
+  .flow-link, .flow-cell { grid-column: var(--flow-lane); }
+  .exchange { grid-row: 2; }
+  .flow-cell { grid-row: var(--service-row); align-self: stretch; display: flex; padding: 0; }
+  .distribute { grid-row: calc(var(--service-row) + 1); }
+  .flow-link { align-self: stretch; gap: .25rem; padding-inline: .25rem; }
+  .flow-arrow { grid-template-columns: .55rem minmax(0, 1fr); align-items: center; gap: .18rem; }
+  .flow-label { grid-column: 2; grid-row: 1; text-align: start; }
+  .flow-line {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    block-size: .9rem;
+    border: 0;
+    border-left: 1px solid currentColor;
+  }
+  .flow-line.sync { border-left-style: dashed; }
+  .flow-line::after { top: auto; border: 0; }
+  .flow-line.right::after, .flow-line.left::after { left: -3.5px; right: auto; border-inline: 3px solid transparent; }
+  .flow-line.right::after { bottom: 0; border-top: 5px solid; }
+  .flow-line.left::after { top: 0; border-bottom: 5px solid; }
+  .flow-box-note { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 .5rem; }
 }
 </style>

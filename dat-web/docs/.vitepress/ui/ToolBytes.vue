@@ -329,10 +329,11 @@ textarea {
   @apply font-mono;
 }
 textarea.err, div.err {
-  @apply bg-[#ff000020]!
+  background-color: var(--error-bg);
+  border-color: var(--error);
 }
 .err-msg {
-  @apply text-red-500;
+  color: var(--error);
 }
 
 .simple {

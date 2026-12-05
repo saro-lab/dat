@@ -12,7 +12,7 @@
 
       <CodeBox v-if="guideKey === 'c'" lang="shell" code="vcpkg install dat --overlay-ports=/path/to/dat/dat-vcpkg" />
 
-      <h2>빠르게 사용하기</h2>
+      <h2 id="quick-start">빠르게 사용하기</h2>
       <p>CMS에서 인증서를 받은 뒤 JSON 데이터를 담아 DAT를 만들고 다시 검증하는 전체 흐름입니다.</p>
       <CodeBox :lang="guide.language" :code="guide.quick" />
 
@@ -70,7 +70,7 @@
 
       <CodeBox v-if="guideKey === 'c'" lang="shell" code="vcpkg install dat --overlay-ports=/path/to/dat/dat-vcpkg" />
 
-      <h2>Quick start</h2>
+      <h2 id="quick-start">Quick start</h2>
       <p>This complete flow retrieves certificates from CMS, creates a DAT containing JSON data, and verifies it.</p>
       <CodeBox :lang="guide.language" :code="guide.quick" />
 
@@ -128,7 +128,7 @@
 
       <CodeBox v-if="guideKey === 'c'" lang="shell" code="vcpkg install dat --overlay-ports=/path/to/dat/dat-vcpkg" />
 
-      <h2>{{ sharedText.library.quickTitle }}</h2>
+      <h2 id="quick-start">{{ sharedText.library.quickTitle }}</h2>
       <p v-html="renderInline(sharedText.library.quickIntro)" />
       <CodeBox :lang="guide.language" :code="guide.quick" />
 

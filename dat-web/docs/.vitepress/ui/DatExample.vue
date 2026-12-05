@@ -1,246 +1,160 @@
 <template>
-  <div>
-
-    <div class="g-glass rd-box box my-3 md">
-      <div class="g-panel-head">
-        <span class="g-panel-icon"><span translate="no" class="material-symbols-outlined">key</span></span>
-        <h2 class="g-panel-title">{{t('gen_certs')}}</h2>
-      </div>
-
-      <div class="g-label">{{t('sig_alg')}}</div>
-      <div class="g-radio-group">
-        <div v-for="sa in signAlgList">
-          <input type="radio" :id="`gen-sa-${sa}`" name="gen-sa" :value="sa" v-model="genCertSignAlg">
-          <label :for="`gen-sa-${sa}`">{{sa}}</label>
+  <div class="certificate-demo md" :aria-busy="busy">
+    <section id="panel-generate" aria-labelledby="demo-generate" class="demo-panel">
+      <h3 id="demo-generate">{{ t('gen_certs') }}</h3>
+      <fieldset class="option-field" :disabled="busy">
+        <legend>{{ t('sig_alg') }}</legend>
+        <SignatureAlgorithmPicker name="gen-sa" v-model="genCertSignAlg" />
+      </fieldset>
+      <fieldset class="option-field" :disabled="busy">
+        <legend>{{ t('cert_type') }}</legend>
+        <div class="g-radio-group certificate-role">
+          <div><input type="radio" id="gen-sa-vo-0" name="gen-sa-vo" :value="false" v-model="genCertExportVerifyOnly">
+            <label for="gen-sa-vo-0">{{ t('issue_and_verify') }}</label></div>
+          <div><input type="radio" id="gen-sa-vo-1" name="gen-sa-vo" :value="true" :disabled="!canExportVerifyOnly" v-model="genCertExportVerifyOnly">
+            <label for="gen-sa-vo-1">{{ t('verify_only') }}</label></div>
         </div>
-      </div>
-      <div v-if="DatSignature.supportsVerifyOnly(genCertSignAlg)" class="g-radio-group">
-        <div>
-          <input type="radio" :id="`gen-sa-vo-0`" name="gen-sa-vo" :value="false" v-model="genCertExportVerifyOnly">
-          <label :for="`gen-sa-vo-0`">{{t('export_key_pair')}}</label>
+      </fieldset>
+      <fieldset class="option-field" :disabled="busy">
+        <legend>{{ t('crypto_alg') }}</legend>
+        <div class="g-radio-group">
+          <div v-for="algorithm in cryptoAlgList" :key="algorithm">
+            <input type="radio" :id="`gen-ca-${algorithm}`" name="gen-ca" :value="algorithm" v-model="genCertCryptoAlg">
+            <label :for="`gen-ca-${algorithm}`">{{ algorithm }}</label>
+          </div>
         </div>
-        <div>
-          <input type="radio" :id="`gen-sa-vo-1`" name="gen-sa-vo" :value="true" v-model="genCertExportVerifyOnly">
-          <label :for="`gen-sa-vo-1`">{{t('export_verify_only')}}</label>
-        </div>
+      </fieldset>
+      <div class="field-grid generation-fields">
+        <label><span class="g-label">{{ t('dat_issue_start') }} · Unix time</span>
+          <input class="w-full" type="text" inputmode="numeric" v-model="genCertIssueBegin" :readonly="busy"></label>
+        <label><span class="g-label">{{ t('dat_issue_dur') }} · {{ t('seconds') }}</span>
+          <input class="w-full" type="text" inputmode="numeric" v-model="genCertIssueDuration" :readonly="busy"></label>
+        <label><span class="g-label">{{ t('dat_ttl') }} · {{ t('seconds') }}</span>
+          <input class="w-full" type="text" inputmode="numeric" v-model="genCertDatTtl" :readonly="busy"></label>
+        <label><span class="g-label">{{ t('gen_count') }}</span>
+          <input class="w-full" type="text" inputmode="numeric" v-model="genCertCount" :readonly="busy"></label>
       </div>
+      <div class="readout g-ltr" data-allow-mismatch="text" :class="{ bad: !genCertTimeValid }">{{ genCertTimeDisplay }}</div>
+      <div class="action-row"><button type="button" class="btn primary" :aria-disabled="busy" @click="perform(doGenerate)">{{ t('gen') }}</button></div>
+      <div aria-live="polite"><LogBox v-model="genCertLogList" /></div>
+    </section>
 
-      <div class="g-label">{{t('crypto_alg')}}</div>
-      <div class="g-radio-group">
-        <div v-for="ca in cryptoAlgList">
-          <input type="radio" :id="`gen-ca-${ca}`" name="gen-ca" :value="ca" v-model="genCertCryptoAlg">
-          <label :for="`gen-ca-${ca}`">{{ca}}</label>
-        </div>
+    <section id="panel-import" aria-labelledby="demo-import" class="demo-panel">
+      <h3 id="demo-import">{{ t('import_certs') }}</h3>
+      <label class="input-heading" for="import-cert-list">{{ t('paste_cert') }} <span v-if="importCertCount">({{ importCertCount }})</span></label>
+      <div class="language-text">
+        <button type="button" :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event.currentTarget, importCertList)"></button>
+        <textarea id="import-cert-list" class="w-full h-32" spellcheck="false" :placeholder="t('paste_cert')" v-model="importCertList" :readonly="busy"></textarea>
       </div>
+      <div class="action-row"><button type="button" class="btn primary" :aria-disabled="busy" @click="perform(doImportCertificate)">{{ t('import_certs') }}</button></div>
+      <div aria-live="polite"><LogBox v-model="importCertLogList" /></div>
+    </section>
 
+    <section id="panel-issue" aria-labelledby="demo-issue" class="demo-panel">
+      <h3 id="demo-issue">{{ t('issue_dat') }}</h3>
+      <fieldset class="certificate-list" :disabled="busy">
+        <legend class="input-heading">{{ t('mgr_certs') }} <span>({{ mgrCertList.length }})</span></legend>
+        <div v-if="mgrCertCards.length" class="cert-grid">
+          <label v-for="card in mgrCertCards" :key="card.cid" class="cert-card" :class="{ selected: card.cid === mgrCertSelectCid }">
+            <span class="cert-title">
+              <input type="radio" name="issue-cert" :value="card.cid" v-model="mgrCertSelectCid">
+              <bdi>CID {{ card.cid }}</bdi><span class="ttl">TTL {{ card.ttl }}</span>
+            </span>
+            <bdi class="cert-algorithms">{{ card.sig }} · {{ card.crypto }}</bdi>
+            <span class="cert-detail"><span>{{ t('dat_issue_dur') }}</span><bdi>{{ card.from }} – {{ card.to }}</bdi></span>
+            <span class="cert-detail"><span>{{ t('cert_exp') }}</span><bdi>{{ card.expire }}</bdi></span>
+            <span v-if="card.flags.length" class="cert-flags">{{ card.flags.join(' · ') }}</span>
+          </label>
+        </div>
+        <p v-else class="empty-list">{{ t('err_select_cert') }}</p>
+      </fieldset>
       <div class="field-grid">
-        <div>
-          <div class="g-label-row">
-            <span class="g-label">{{t('dat_issue_start')}}</span>
-            <span class="g-label-note">unixtime</span>
-          </div>
-          <input class="w-full" type="text" inputmode="numeric" v-model="genCertIssueBegin" />
-        </div>
-        <div>
-          <div class="g-label-row">
-            <span class="g-label">{{t('dat_issue_dur')}}</span>
-            <span class="g-label-note">{{t('seconds')}}</span>
-          </div>
-          <input class="w-full" type="text" inputmode="numeric" v-model="genCertIssueDuration" />
-        </div>
-        <div>
-          <div class="g-label-row">
-            <span class="g-label">{{t('dat_ttl')}}</span>
-            <span class="g-label-note">{{t('seconds')}}</span>
-          </div>
-          <input class="w-full" type="text" inputmode="numeric" v-model="genCertDatTtl" />
-        </div>
+        <label><span class="g-label">{{ t('dat_plain') }}</span>
+          <input type="text" class="w-full" spellcheck="false" :readonly="busy" v-model="mgrCertDatPlainText" @input="clearParseDat(true)"></label>
+        <label><span class="g-label">{{ t('dat_secure') }}</span>
+          <input type="text" class="w-full" spellcheck="false" :readonly="busy" v-model="mgrCertDatSecureText" @input="clearParseDat(true)"></label>
       </div>
+      <div class="action-row"><button type="button" class="btn primary" :disabled="!mgrCertList.length" :aria-disabled="busy || !mgrCertList.length" @click="perform(doIssueDat)">{{ t('issue_dat') }}</button></div>
+      <div aria-live="polite"><LogBox v-model="mgrCertLogList" /></div>
+    </section>
 
-      <div class="readout mt-3.5" :class="({bad: !genCertTimeValid})">
-        <span translate="no" class="material-symbols-outlined">schedule</span>
-        <span class="readout-body g-ltr">{{genCertTimeDisplay}}</span>
-      </div>
-
-      <div class="action-row">
-        <div class="count-field">
-          <span class="g-label">{{t('gen_count')}}</span>
-          <input class="w-full" type="text" inputmode="numeric" v-model="genCertCount" />
-        </div>
-        <button class="btn primary click-here-bg" :disabled="generating" @click="doGenerate">{{t('gen')}}</button>
-      </div>
-
-      <LogBox v-model="genCertLogList"/>
-    </div>
-
-    <div class="g-glass rd-box box my-3 md">
-      <div class="g-panel-head">
-        <span class="g-panel-icon"><span translate="no" class="material-symbols-outlined">move_to_inbox</span></span>
-        <h2 class="g-panel-title">{{t('import_certs')}}</h2>
-        <span v-if="importCertCount" class="g-panel-aside">{{importCertCount}}</span>
-      </div>
-
-      <div class="mt-4 language-text">
-        <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, importCertList)"></button>
-        <textarea class="w-full h-48 text-xs!" spellcheck="false" :placeholder="t('paste_cert')" v-model="importCertList"></textarea>
+    <section id="panel-verify" aria-labelledby="demo-verify" class="demo-panel">
+      <h3 id="demo-verify">{{ t('demo_verify') }}</h3>
+      <label class="input-heading" for="verify-token">{{ t('paste_dat') }}</label>
+      <div class="language-text">
+        <button type="button" :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event.currentTarget, parseDat)"></button>
+        <input id="verify-token" type="text" class="w-full" spellcheck="false" :placeholder="t('paste_dat')"
+               v-model="parseDat" :readonly="busy" @input="clearParseDat()">
       </div>
       <div class="action-row">
-        <button class="btn" @click="doImportCertificate">{{t('import_certs')}}</button>
+        <button type="button" class="btn primary" :disabled="!canVerify" :aria-disabled="busy || !canVerify" @click="perform(doParseDat)">{{ t('demo_verify') }}</button>
+        <button type="button" class="btn" :disabled="busy" @click="clearParseDat(true)">{{ t('clear') }}</button>
       </div>
-
-      <LogBox v-model="importCertLogList"/>
-    </div>
-
-    <div v-if="mgrCertList.length">
-
-      <div class="g-glass rd-box box my-3 md">
-        <div class="g-panel-head">
-          <span class="g-panel-icon"><span translate="no" class="material-symbols-outlined">badge</span></span>
-          <h2 class="g-panel-title">{{t('mgr_certs')}}</h2>
-          <span class="g-panel-aside">{{mgrCertList.length}}</span>
-        </div>
-
-        <div class="cert-grid">
-          <div v-for="card in mgrCertCards" :key="card.cid" class="cert-card"
-               :class="({sel: card.cid === mgrCertSelectCid, off: !card.ready})"
-               @click="mgrCertSelectCid = card.cid">
-            <div class="cc-head">
-              <span class="cc-dot"></span>
-              <span class="cc-cid">{{card.cid}}</span>
-              <span class="cc-ttl">{{card.ttl}}</span>
-            </div>
-            <div class="cc-tags">
-              <span class="cc-tag">{{card.sig}}</span>
-              <span class="cc-tag">{{card.crypto}}</span>
-            </div>
-            <div class="cc-rows">
-              <div>
-                <span>{{t('dat_issue_dur')}}</span>
-                <b>{{card.from}}</b>
-                <b class="cc-to">{{card.to}}</b>
-              </div>
-              <div>
-                <span>{{t('cert_exp')}}</span>
-                <b>{{card.expire}}</b>
-              </div>
-            </div>
-            <div v-if="card.flags.length" class="cc-flags">
-              <span v-for="f in card.flags" class="cc-flag">{{f}}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="field-grid two">
-          <div>
-            <span class="g-label">{{t('dat_plain')}}</span>
-            <input type="text" class="text-xs! w-full" spellcheck="false" v-model="mgrCertDatPlainText" @input="doInputIssueDat"/>
-          </div>
-          <div>
-            <span class="g-label">{{t('dat_secure')}}</span>
-            <input type="text" class="text-xs! w-full" spellcheck="false" v-model="mgrCertDatSecureText" @input="doInputIssueDat"/>
-          </div>
-        </div>
-        <div class="action-row">
-          <button class="btn primary" @click="doIssueDat">{{t('issue_dat')}}</button>
-        </div>
-
-        <LogBox v-model="mgrCertLogList"/>
+      <p v-if="!mgrCertList.length" class="empty-list">{{ t('err_cert_empty') }}</p>
+      <div aria-live="polite"><LogBox v-model="parseDatLogList" /></div>
+      <div v-if="parseDatInfo" class="mt-4 language-text">
+        <button type="button" :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event.currentTarget, parseDatInfo)"></button>
+        <pre>{{ parseDatInfo }}</pre>
       </div>
-
-      <div class="g-glass rd-box box my-3 md">
-        <div class="g-panel-head">
-          <span class="g-panel-icon"><span translate="no" class="material-symbols-outlined">frame_inspect</span></span>
-          <h2 class="g-panel-title">{{t('parse_dat')}}</h2>
-        </div>
-
-        <div class="mt-4 language-text">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, parseDat)"></button>
-          <input type="text" class="w-full text-xs!" spellcheck="false" :placeholder="t('paste_dat')" v-model="parseDat" />
-        </div>
-        <div class="action-row">
-          <button class="btn primary" @click="doParseDat">{{t('parse_dat')}}</button>
-          <div class="flex-1"></div>
-          <button class="btn" @click="clearParseDat(true)">{{t('clear')}}</button>
-        </div>
-
-        <LogBox v-model="parseDatLogList"/>
-
-        <div v-if="parseDatInfo" class="mt-4 language-text">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, parseDatInfo)"></button>
-          <pre>{{parseDatInfo}}</pre>
-        </div>
-
-        <div class="field-grid two">
-          <div>
-            <span class="g-label">{{t('plain_text')}}</span>
-            <div class="language-text">
-              <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, parseDatPlainText)"></button>
-              <input type="text" readonly class="text-xs! w-full" spellcheck="false" v-model="parseDatPlainText" />
-            </div>
-          </div>
-          <div>
-            <span class="g-label">{{t('secure_text')}}</span>
-            <div class="language-text">
-              <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, parseDatSecureText)"></button>
-              <input type="text" readonly class="text-xs! w-full" spellcheck="false" v-model="parseDatSecureText" />
-            </div>
-          </div>
-          <div>
-            <span class="g-label">{{t('plain_hex')}}</span>
-            <div class="language-text">
-              <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, parseDatPlainHex.replace(/\s+/g, ''))"></button>
-              <input type="text" readonly class="text-xs! w-full" spellcheck="false" v-model="parseDatPlainHex" />
-            </div>
-          </div>
-          <div>
-            <span class="g-label">{{t('secure_hex')}}</span>
-            <div class="language-text">
-              <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, parseDatSecureHex.replace(/\s+/g, ''))"></button>
-              <input type="text" readonly class="text-xs! w-full" spellcheck="false" v-model="parseDatSecureHex" />
-            </div>
+      <div class="field-grid">
+        <div v-for="field in parsedFields" :key="field.key">
+          <label :for="`verified-${field.key}`" class="g-label">{{ t(field.key) }}</label>
+          <div class="language-text">
+            <button type="button" :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event.currentTarget, field.copy)"></button>
+            <input :id="`verified-${field.key}`" type="text" readonly class="w-full" spellcheck="false" :value="field.value">
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="g-glass rd-box box my-3 md">
-      <div class="g-panel-head">
-        <span class="g-panel-icon"><span translate="no" class="material-symbols-outlined">swap_horiz</span></span>
-        <h2 class="g-panel-title">{{t('tool_bytes_title')}}</h2>
-      </div>
+    <section id="panel-bytes" aria-labelledby="demo-bytes" class="demo-panel">
+      <h3 id="demo-bytes">{{ t('tool_bytes_title') }}</h3>
       <ToolBytes class="simple" />
-    </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import {computed, ref, shallowRef} from "vue";
+import {computed, ref, shallowRef, watch} from "vue";
 import {
   DatCertificate, DatInteger,
-  DatCryptoAlgorithm, DatCryptoAlgorithms, DatSignatureAlgorithm, DatSignatureAlgorithms, DatSignature, DatCrypto,
+  DatCryptoAlgorithm, DatCryptoAlgorithms, DatSignatureAlgorithm, DatSignature, DatCrypto,
   DatManager, Dat, DatArrayBuffer, DatBytes,
-
 } from "saro-dat";
 import {Unixtime} from "infinite-unixtime";
 import {doCopyToClipboard} from "../src/comm";
 import LogBox, {LogItem} from "./LogBox.vue";
 import ToolBytes from "./ToolBytes.vue";
-import {useData} from "vitepress";
-const signAlgList = DatSignatureAlgorithms;
+import SignatureAlgorithmPicker from "./SignatureAlgorithmPicker.vue";
+import {useTranslate} from "../src/langs";
+
+const {t} = useTranslate();
+const busy = ref(false);
+
+async function perform(action: () => Promise<void>) {
+  if (busy.value) return;
+  busy.value = true;
+  try {
+    await action();
+  } finally {
+    busy.value = false;
+  }
+}
+
 const cryptoAlgList = DatCryptoAlgorithms;
 
 const genCertSignAlg = ref<DatSignatureAlgorithm>('HMAC-SHA512-MFS');
 const genCertCryptoAlg = ref<DatCryptoAlgorithm>('IV-AES256-GCM');
 const genCertExportVerifyOnly = ref(false);
-const generating = ref(false);
+const canExportVerifyOnly = computed(() => DatSignature.supportsVerifyOnly(genCertSignAlg.value));
+watch(canExportVerifyOnly, supported => {
+  if (!supported) genCertExportVerifyOnly.value = false;
+});
 const genCertIssueBegin = ref((Unixtime.now().time - 10n).toString());
 const genCertIssueDuration = ref('3600');
 const genCertDatTtl = ref('1800');
 const genCertCount = ref('12');
 const genCertLogList = ref<LogItem[]>([]);
-const { lang } = useData();
-import {useTranslate} from "../src/langs";
-const {t} = useTranslate();
 
 
 const genCertTimeValid = computed(() => checkNumberInput(false, false));
@@ -316,9 +230,8 @@ function checkNumberInput(reset: boolean, withCount: boolean): boolean {
 async function doGenerate() {
   let certs = [];
   genCertLogList.value = [];
-  generating.value = true;
   try {
-    checkNumberInput(true, true);
+    if (!checkNumberInput(true, true)) return;
     let begin = BigInt(genCertIssueBegin.value);
     let ttl = BigInt(genCertDatTtl.value);
     let duration = BigInt(genCertIssueDuration.value);
@@ -340,10 +253,9 @@ async function doGenerate() {
 
     importCertList.value = certs.join('\n');
     await doImportCertificate();
+    genCertLogList.value.push(LogItem.ok(`${t('cert')} × ${certs.length}`));
   } catch (e: any) {
     genCertLogList.value.push(LogItem.error(e.message || t('err_unknown')));
-  } finally {
-    generating.value = false;
   }
 }
 
@@ -351,7 +263,7 @@ function makeRandomCid(count: number) {
   let list = new Array(count);
   for (let i = 0; i < count; i++) {
     let cid = Math.floor(0xffffff * Math.random());
-    if (list.find(e => e === cid)) {
+    if (list.includes(cid)) {
       i--;
       continue;
     }
@@ -370,7 +282,6 @@ async function doImportCertificate() {
     importCertLogList.value.push(LogItem.error(t('err_cert_empty')));
     return;
   }
-  mgrCertSelectCid.value = '-1';
   const imported: DatCertificate[] = [];
   for (const format of certs.split(/[\r\n]+/)) {
     try {
@@ -379,12 +290,17 @@ async function doImportCertificate() {
         throw new Error(`${t('ignored')}: ${t('err_cert_exists')} [cid:${cert.cid.toString(16)}]`);
       }
       imported.push(cert);
-      mgrCertSelectCid.value = cert.cid.toString(16);
     } catch (e: any) {
       importCertLogList.value.push(LogItem.error(e.message || t('err_unknown')));
     }
   }
+  const issuer = imported.findLast(cert => cert.issuable());
+  const selected = issuer ?? imported.at(-1);
   mgrCertList.value = imported;
+  if (imported.length) importCertLogList.value.push(LogItem.ok(`${t('cert')} × ${imported.length}`));
+  mgrCertSelectCid.value = selected?.cid.toString(16) ?? '-1';
+  mgrCertLogList.value = [];
+  clearParseDat();
 }
 
 const mgrCertLogList = ref<LogItem[]>([]);
@@ -402,15 +318,11 @@ const mgrCertCards = computed(() => mgrCertList.value.map(cert => {
     from,
     to: to.startsWith(from.substring(0, 11)) ? to.substring(11) : to,
     expire: Unixtime.fromSeconds(cert.datIssuanceEndSeconds + cert.datTtlSeconds).format(`${DATE_FMT} XXX`),
-    ready: cert.signable() && cert.issuable() && !cert.expired(),
     flags: certFlags(cert as DatCertificate),
   };
 }));
 const mgrCertDatPlainText = ref('');
 const mgrCertDatSecureText = ref('');
-function doInputIssueDat() {
-  clearParseDat(true);
-}
 async function doIssueDat() {
   mgrCertLogList.value = [];
   if (mgrCertList.value.length == 0 || mgrCertSelectCid.value === '-1') {
@@ -439,6 +351,7 @@ async function doIssueDat() {
   }
   try {
     parseDat.value = await DatManager.issue(cert, plainText, secureText);
+    mgrCertLogList.value.push(LogItem.ok(`DAT · ${parseDat.value.length} B · CID ${cert.cid.toString(16)}`));
     await doParseDat();
   } catch (e: any) {
     mgrCertLogList.value.push(LogItem.error(e.message || t('err_unknown')));
@@ -446,12 +359,19 @@ async function doIssueDat() {
 }
 
 const parseDat = ref('');
+const canVerify = computed(() => mgrCertList.value.length > 0 && parseDat.value.trim().length > 0);
 const parseDatLogList = ref<LogItem[]>([]);
 const parseDatInfo = ref('');
 const parseDatPlainText = ref('');
 const parseDatPlainHex = ref('');
 const parseDatSecureText = ref('');
 const parseDatSecureHex = ref('');
+const parsedFields = computed(() => [
+  {key: 'plain_text', value: parseDatPlainText.value, copy: parseDatPlainText.value},
+  {key: 'secure_text', value: parseDatSecureText.value, copy: parseDatSecureText.value},
+  {key: 'plain_hex', value: parseDatPlainHex.value, copy: parseDatPlainHex.value.replace(/\s+/g, '')},
+  {key: 'secure_hex', value: parseDatSecureHex.value, copy: parseDatSecureHex.value.replace(/\s+/g, '')},
+]);
 
 function clearParseDat(withDat = false) {
   if (withDat) {
@@ -483,11 +403,12 @@ async function doParseDat() {
     parseDatSecureHex.value = DatArrayBuffer.toHex(payload.secureBytes, true).toUpperCase();
     parseDatPlainText.value = payload.plain;
     parseDatSecureText.value = payload.secure;
+    parseDatLogList.value.push(LogItem.ok(t('msg_parse_ok')));
     if (!payload.plain) {
-      parseDatLogList.value.push(LogItem.info(`${t('msg_parse_ok')} - ${t('msg_plain_empty')}`));
+      parseDatLogList.value.push(LogItem.info(t('msg_plain_empty')));
     }
     if (!payload.secure) {
-      parseDatLogList.value.push(LogItem.info(`${t('msg_parse_ok')} - ${t('msg_secure_empty')}`));
+      parseDatLogList.value.push(LogItem.info(t('msg_secure_empty')));
     }
     parseDatInfo.value += `\nSA: ${cert.signature.algorithm}\nCA: ${cert.crypto.algorithm}\nDAT: ${parseDat.value.length} B\nsignature: ${dat.signature.byteLength} B`;
   } catch (e: any) {
@@ -502,152 +423,121 @@ async function doParseDat() {
 }
 </script>
 
-
 <style scoped>
-@reference 'tailwindcss';
-
-.click-here-bg {
-  animation: blink-accent 0.9s ease-in-out 2;
+.certificate-demo {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  margin-block-start: .75rem;
 }
-@keyframes blink-accent {
-  50% { border-color: var(--c-link-1); background-color: color-mix(in srgb, var(--c-link-1) 22%, transparent); }
+.demo-panel {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.25rem);
+  border-radius: .5rem;
+  background: var(--plate);
+  scroll-margin-block-start: 1rem;
 }
-
-.field-grid {
-  @apply grid grid-cols-1 gap-x-4 gap-y-0 mt-1;
-  @variant min-sm {
-    @apply grid-cols-3;
-  }
-  &.two {
-    @variant min-sm {
-      @apply grid-cols-2;
-    }
-  }
+.demo-panel > h3 {
+  margin: 0 0 1rem;
+  padding: 0;
+  color: var(--ink);
+  font: 600 .9375rem/1.45 var(--sans);
+  letter-spacing: -.01em;
 }
-
+.option-field, .certificate-list { min-width: 0; margin: 0 0 .7rem; padding: 0; border: 0; }
+.option-field legend, .input-heading, .field-grid .g-label, #panel-bytes :deep(h5) {
+  display: block;
+  padding: 0;
+  color: var(--body);
+  font: 550 var(--type-meta)/1.5 var(--sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.option-field legend, .input-heading { margin-block-end: .25rem; }
+.input-heading span { color: var(--sub); font: var(--type-meta)/1.5 var(--mono); }
+.certificate-role label { font-family: var(--sans); }
+.action-row { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-block-start: .75rem; }
+.demo-panel button[aria-disabled="true"] { opacity: .68; }
+.demo-panel .btn:disabled {
+  color: var(--sub);
+  background: transparent;
+  border-color: var(--rule);
+  cursor: default;
+}
+.certificate-demo[aria-busy="true"] .btn.primary { cursor: progress; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .75rem; }
+.field-grid > label, .field-grid > div { display: flex; flex-direction: column; min-width: 0; }
+.field-grid > label input, .field-grid > div .language-text { margin: auto 0 0; }
+.field-grid .g-label { margin: .35rem 0 .25rem; }
+.generation-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.generation-fields input { direction: ltr; }
+.demo-panel :is(input[type="text"], textarea), #panel-bytes :deep(textarea) {
+  min-block-size: var(--control-height);
+  padding: .3rem .55rem;
+  font: 400 var(--type-label)/1.5 var(--mono);
+}
+.demo-panel .language-text :is(input, textarea), #panel-bytes :deep(textarea) { padding-inline-end: 2.2rem; }
+.demo-panel pre {
+  color: var(--body);
+  font: 400 var(--type-code)/1.65 var(--mono);
+}
 .readout {
-  @apply flex items-center gap-2 rounded-lg px-3 py-2.5 font-mono text-[0.78rem];
-  background-color: var(--code-bg);
-  border: 1px solid var(--code-border);
-  color: var(--c-heading);
-  text-shadow: none;
-
-  .material-symbols-outlined {
-    @apply text-base! shrink-0 opacity-55;
-  }
-  .readout-body {
-    @apply min-w-0 overflow-x-auto whitespace-nowrap;
-  }
-  &.bad {
-    color: #e0554a;
-    border-color: color-mix(in srgb, #e0554a 35%, transparent);
-  }
+  margin-block-start: .45rem;
+  color: var(--sub);
+  font: var(--type-meta)/1.55 var(--mono);
+  overflow-wrap: anywhere;
 }
-
-.action-row {
-  @apply flex items-end gap-2 mt-4;
-
-  .count-field {
-    @apply max-w-32;
-
-    .g-label {
-      @apply mt-0;
-    }
-  }
-}
-
-.cert-grid {
-  @apply grid grid-cols-1 gap-2 mt-4;
-  @variant min-md {
-    @apply grid-cols-2;
-  }
-  @variant min-[64rem] {
-    @apply grid-cols-3;
-  }
-}
-
+.readout.bad, .cert-flags { color: var(--error); }
+.cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem; }
 .cert-card {
-  @apply rounded-lg px-3 py-2.5 cursor-pointer select-none transition-colors duration-150;
-  background-color: color-mix(in srgb, currentColor 4%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 8%, transparent);
-
-  &:hover {
-    background-color: var(--ctrl-bg-hover);
-    border-color: var(--ctrl-border-hover);
-  }
-  &.sel {
-    background-color: var(--ctrl-bg-on);
-    border-color: var(--ctrl-border-on);
-
-    .cc-cid {
-      color: var(--ctrl-fg-on);
-    }
-  }
-
-  .cc-head {
-    @apply flex items-center gap-2;
-  }
-  .cc-dot {
-    @apply w-1.5 h-1.5 rounded-full shrink-0;
-    background-color: var(--c-accent-1);
-  }
-  .cc-cid {
-    @apply font-mono text-[0.9rem] tracking-tight;
-    color: var(--c-heading);
-    text-shadow: none;
-  }
-  .cc-ttl {
-    @apply ms-auto font-mono text-[0.68rem];
-    color: var(--c-muted);
-  }
-
-  .cc-tags {
-    @apply flex flex-wrap gap-1 mt-2;
-  }
-  .cc-tag {
-    @apply inline-block rounded px-1.5 py-0.5 font-mono text-[0.62rem] tracking-tight;
-    color: color-mix(in srgb, var(--c-text-1) 72%, transparent);
-    background-color: color-mix(in srgb, currentColor 8%, transparent);
-  }
-
-  .cc-rows {
-    @apply mt-2.5 flex flex-col gap-1;
-
-    > div {
-      @apply flex flex-col;
-    }
-    span {
-      @apply text-[0.62rem] uppercase tracking-[0.07em];
-      color: color-mix(in srgb, var(--c-muted) 85%, transparent);
-    }
-    b {
-      @apply font-mono font-normal text-[0.7rem] break-all;
-      color: var(--c-text-2);
-    }
-    .cc-to::before {
-      content: "– ";
-      color: var(--c-muted);
-    }
-  }
-
-  .cc-flags {
-    @apply flex flex-wrap gap-1 mt-2.5;
-  }
-  .cc-flag {
-    @apply inline-block rounded px-1.5 py-0.5 text-[0.62rem] font-medium;
-    color: #e0554a;
-    background-color: color-mix(in srgb, #e0554a 12%, transparent);
-    border: 1px solid color-mix(in srgb, #e0554a 25%, transparent);
-  }
-
-  &.off {
-    .cc-dot {
-      background-color: color-mix(in srgb, var(--c-muted) 55%, transparent);
-    }
-    .cc-cid {
-      color: var(--c-muted);
-    }
-  }
+  display: grid;
+  min-width: 0;
+  gap: .25rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--faint);
+  border-inline-start: 3px solid transparent;
+  border-radius: .25rem;
+  background: var(--ivory);
+  cursor: pointer;
 }
-
+.cert-card.selected { border-inline-start-color: var(--accent); background: var(--wash); }
+.cert-card:focus-within { outline: 2px solid var(--ctrl-ring); outline-offset: 2px; }
+.cert-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .45rem; font: 650 var(--type-label)/1.45 var(--mono); }
+.cert-title input { accent-color: var(--accent); }
+.cert-title .ttl { margin-inline-start: auto; color: var(--sub); font-size: var(--type-meta); font-weight: 400; }
+.cert-algorithms, .cert-detail bdi { overflow-wrap: anywhere; font: var(--type-meta)/1.55 var(--mono); }
+.cert-detail { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; color: var(--sub); font-size: var(--type-meta); }
+.cert-flags, .demo-panel .empty-list { margin: .35rem 0; font-size: var(--type-label); line-height: 1.55; }
+.demo-panel > .language-text { margin-block: .25rem; }
+.demo-panel :deep(.node) { overflow-wrap: anywhere; word-break: normal; font-size: var(--type-label); line-height: 1.55; }
+.demo-panel :deep(.tag) { font: 650 var(--type-meta)/1.5 var(--mono); }
+#panel-bytes :deep(textarea) { --text-xs: var(--type-label); --text-xs--line-height: 1.5; }
+#panel-bytes :deep(.g-check-group) { flex-wrap: wrap; }
+@media (min-width: 700px) {
+  .option-field {
+    display: flow-root;
+    margin: 0;
+    padding-block: .35rem .45rem;
+  }
+  .option-field legend {
+    float: inline-start;
+    inline-size: 8.25rem;
+    padding-block-start: .3rem;
+    padding-inline-end: .75rem;
+    margin: 0;
+  }
+  .option-field :deep(.g-radio-group) { margin-inline-start: 8.25rem; }
+  .generation-fields { margin-block-start: .5rem; }
+}
+@media (max-width: 699px) {
+  .certificate-demo { gap: .875rem; }
+  .demo-panel { padding: .75rem; }
+  .demo-panel > h3 { margin-block-end: .8rem; }
+  .generation-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .demo-panel :is(input[type="text"], textarea), #panel-bytes :deep(textarea) { font-size: 1rem; }
+  #panel-bytes :deep(textarea) { --text-xs: 1rem; }
+}
+@media (max-width: 36rem) {
+  .field-grid:not(.generation-fields) { grid-template-columns: minmax(0, 1fr); }
+}
 </style>

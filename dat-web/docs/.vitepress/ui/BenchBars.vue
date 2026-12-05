@@ -176,36 +176,20 @@ function dragScroll(e: PointerEvent) {
 }
 </script>
 
-<style>
-.bench-bars {
-    --bb-s1: #407ac1;
-    --bb-s2: #d4724b;
-    --bb-s3: #2d9d75;
-    --bb-s4: #cf961e;
-    --bb-s5: #da89a7;
-    --bb-s6: #107310;
-    --bb-s7: #544899;
-    --bb-s8: #d05c5b;
-}
-html.dark .bench-bars {
-    --bb-s1: #4f89cf;
-    --bb-s2: #c3633c;
-    --bb-s3: #2a8d6b;
-    --bb-s4: #b07d19;
-    --bb-s5: #c56185;
-    --bb-s6: #107310;
-    --bb-s7: #8c83d7;
-    --bb-s8: #d16665;
-}
-</style>
-
 <style scoped>
 @reference 'tailwindcss';
 
 .bench-bars {
     @apply my-4;
+    --bb-s1: var(--c-chart-1);
+    --bb-s2: var(--c-chart-2);
+    --bb-s3: var(--c-chart-3);
+    --bb-s4: var(--sub);
+    --bb-s5: color-mix(in srgb, var(--c-chart-1) 58%, var(--ivory));
+    --bb-s6: color-mix(in srgb, var(--c-chart-2) 65%, var(--ivory));
+    --bb-s7: color-mix(in srgb, var(--c-chart-3) 65%, var(--ivory));
+    --bb-s8: var(--ink);
 }
-
 .bb-filter {
     @apply flex flex-wrap gap-1.5 mb-2;
 
@@ -214,7 +198,11 @@ html.dark .bench-bars {
     }
 }
 .bb-sig {
-    @apply px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer select-none transition-colors duration-150;
+    @apply rounded-xs font-medium cursor-pointer select-none transition-colors duration-150;
+    min-height: var(--choice-height);
+    padding: .3125rem var(--choice-inset);
+    font-size: var(--type-control);
+    line-height: 1.45;
     font-variant-numeric: tabular-nums;
     background: var(--ctrl-bg);
     border: 1px solid var(--ctrl-border);
@@ -233,8 +221,9 @@ html.dark .bench-bars {
 }
 
 .bb-panel {
-    @apply rounded-lg p-4 mb-4;
-    background: color-mix(in srgb, currentColor 4%, transparent);
+    @apply p-4 mb-4;
+    background: var(--plate);
+    border-block: 1px solid var(--rule);
 }
 .bb-panel-title {
     @apply text-[0.72rem] font-semibold uppercase tracking-[0.08em];
@@ -280,7 +269,6 @@ html.dark .bench-bars {
 .bb-bar {
     @apply h-3.5;
     min-width: 3px;
-    border-radius: 0 4px 4px 0;
     transition: width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .bb-val {
@@ -292,7 +280,7 @@ html.dark .bench-bars {
 
 .bb-note {
     @apply text-[11px] mt-1 leading-relaxed;
-    color: color-mix(in srgb, var(--c-text-1) 55%, transparent);
+    color: var(--sub);
 }
 
 .bb-details {

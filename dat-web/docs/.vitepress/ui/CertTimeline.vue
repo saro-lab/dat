@@ -92,8 +92,9 @@ function markAlign(i: number): string {
 }
 
 .ct-scroll {
-    @apply overflow-x-auto rounded-lg;
-    background: color-mix(in srgb, currentColor 5%, transparent);
+    @apply overflow-x-auto;
+    background: var(--plate);
+    border-block: var(--divider);
 }
 .ct-canvas {
     @apply px-4 pt-2 pb-3;
@@ -161,12 +162,12 @@ function markAlign(i: number): string {
 .ct-note {
     @apply text-center px-1 basis-0 min-w-0 leading-snug;
     font-size: 10px;
-    color: color-mix(in srgb, var(--c-text-1) 60%, transparent);
+    color: var(--sub);
 }
 
 .ct-caption {
     @apply mt-2 leading-relaxed;
     font-size: 11px;
-    color: color-mix(in srgb, var(--c-text-1) 65%, transparent);
+    color: var(--sub);
 }
 </style>

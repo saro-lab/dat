@@ -14,6 +14,7 @@ This document targets DAT 4.8.0 and later for the `dat` crate. All 4.8.x release
 - [ ] Prefer `DatPayload::plain()`/`secure()` (`&[u8]`) over `plain_text()`/`secure_text()` unless you control the payload schema and know it is valid UTF-8; the latter return `DAT_TOKEN_MALFORMED` on invalid UTF-8 rather than lossily converting.
 - [ ] Put only non-sensitive routing/schema data in `plain` — it is Base64Url, not encryption.
 - [ ] Never call `parse_without_verify` on a path that feeds authentication/authorization decisions; it returns attacker-controlled fields with no signature check.
+- [ ] If access depends on current account status, look up the account using the identity from a successful `DatManager::parse` before granting access.
 - [ ] Treat `DAT_TOKEN_EXPIRED` as a normal refresh signal, and `DAT_SIG_MISMATCH` / `DAT_CRYPTO_TAG_MISMATCH` (`.security_event() == true`) as security events worth separate alerting/logging.
 
 ## `DatCmsManager` startup and lifecycle

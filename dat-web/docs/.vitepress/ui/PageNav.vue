@@ -45,12 +45,12 @@ function label(entry: NavLink): string {
     border-top: var(--divider);
 }
 .pn-box {
-    @apply flex items-center gap-2 flex-1 p-3 rounded-md min-w-0 transition-colors duration-150;
-    background: color-mix(in srgb, currentColor 5%, transparent);
-    border: 1px solid color-mix(in srgb, currentColor 6%, transparent);
+    @apply flex items-center gap-2 flex-1 p-3 min-w-0 transition-colors duration-150;
+    background: var(--plate);
+    border: 1px solid var(--faint);
 
     &:hover {
-        background: color-mix(in srgb, currentColor 10%, transparent);
+        border-color: var(--c-link-1);
     }
 }
 .pn-next {
@@ -63,7 +63,8 @@ function label(entry: NavLink): string {
     @apply min-w-0;
 }
 .pn-lbl {
-    @apply text-[0.68rem] font-semibold uppercase tracking-[0.08em] opacity-55;
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.08em];
+    color: var(--sub);
 }
 .pn-title {
     @apply text-[0.875rem] font-medium truncate;

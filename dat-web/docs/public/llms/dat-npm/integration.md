@@ -13,7 +13,7 @@ The [homepage demo](https://dat.saro.me/en/) runs certificate generation, export
 
 Run `npm ci` in `dat-web` to install both the site and its sibling SDK. For SDK-only development, run `npm ci` in `dat-npm`. Run `npm audit` in each directory to check both lockfiles.
 
-To run the site locally, run `npm run dev` in `dat-web` and open the `Local` URL printed by VitePress. Each launch requests a free port. To use a specific free port, run `npm run dev -- --port 5200`.
+Run `npm run dev` in `dat-web` and open the `Local` URL printed by VitePress. The server tries 5173, 5174, and so on until it finds a free port. To start at a different port, run `npm run dev -- --port 5200`.
 
 The site approves version-specific install scripts for esbuild and workerd. Both projects use the prebuilt macOS watcher from fsevents and disable its install script.
 

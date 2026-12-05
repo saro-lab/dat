@@ -27,6 +27,10 @@ dependencies {
 </dependency>
 ```
 
+## Maven Central publishing
+
+Before using a new signing key, publish its public key to a [keyserver supported by Maven Central](https://central.sonatype.org/publish/requirements/gpg/#distributing-your-public-key). Run `./gradlew publish` from `dat-maven/` to sign the artifacts and request automatic publication after Central Portal validation.
+
 ## Minimal usage
 
 Issuing and verifying a DAT directly against one certificate (no CMS):

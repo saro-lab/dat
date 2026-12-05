@@ -61,8 +61,9 @@ const caption = computed(() => {
 }
 
 .wf-scroll {
-    @apply overflow-x-auto rounded-lg p-3;
-    background: color-mix(in srgb, currentColor 5%, transparent);
+    @apply overflow-x-auto p-3;
+    background: var(--plate);
+    border-block: var(--divider);
 }
 .wf-track {
     @apply flex items-stretch gap-1;
@@ -71,7 +72,7 @@ const caption = computed(() => {
 
 .wf-dot {
     @apply self-center font-bold shrink-0;
-    color: color-mix(in srgb, var(--c-text-1) 45%, transparent);
+    color: var(--sub);
 }
 
 .wf-seg {
@@ -115,6 +116,6 @@ const caption = computed(() => {
 .wf-caption {
     @apply mt-2 min-h-5 leading-relaxed;
     font-size: 11px;
-    color: color-mix(in srgb, var(--c-text-1) 65%, transparent);
+    color: var(--sub);
 }
 </style>

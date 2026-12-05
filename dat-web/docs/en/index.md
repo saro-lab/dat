@@ -3,53 +3,44 @@ layout: home
 ---
 
 <script setup lang="ts">
-import {useRoot} from "../.vitepress/src/langs";
-import {getLibTags} from "../.vitepress/src/libs";
-import DatExample from "../.vitepress/ui/DatExample.vue";
+import JournalHome from "../.vitepress/ui/JournalHome.vue";
 import ArchFlow from "../.vitepress/ui/ArchFlow.vue";
-import WireFormat from "../.vitepress/ui/WireFormat.vue";
 
-const root = useRoot();
-const tags = getLibTags(root.value);
-const TAG_ICON: Record<string, string> = {
-    Rust: '🦀', Cargo: '📦', Java: '☕', Kotlin: '🟣', Maven: '📦',
-    JavaScript: '🟨', TypeScript: '🔷', Npm: '📦', Python: '🐍', Pypi: '📦',
-    'C#': '🟩', Nuget: '📦', Go: '🐹', Ruby: '💎', Gems: '📦',
-    'C++': '🔧', C: '🔧', Vcpkg: '📦',
+const copy = {
+    description: "DAT is an access token format for stateless authentication.",
+    sessionUse: "The server verifies the token on each request without storing a session. A token can carry both public and encrypted data.",
+    quantumTitle: "Post-quantum support added",
+    quantumNote: "DAT now supports ML-DSA post-quantum digital signatures.",
+    demoTitle: "Certificate demo",
+    start: "Start with DAT",
+    startNote: "Explore tokens, certificates, issuers, and verifiers.",
+    specification: "Token specification",
+    structure: "DAT structure",
+    wireNote: "DAT has five dot-separated ASCII fields. The signature covers the original bytes of the first four fields and their separators.",
+    sdk: "Code examples by language",
+    flow: "How it works",
+    certificates: "Certificates define keys, algorithms, issuance windows, and TTL. Optional DAT CMS syncs full and verify-only certificates.",
+    flowNote: "As with JWT, the client sends the token it received at login with subsequent requests. Issuers use full certificates. ECDSA verifiers can use verify-only certificates. For direct distribution, use the local manager.",
 };
-function tagIcon(name: string): string {
-    return TAG_ICON[name] || (name === '...' ? '' : '📦');
-}
+
+const fields = [
+    {name: 'expire', type: 'uint64 (decimal)', note: 'The Unix time when the DAT expires.'},
+    {name: 'cid', type: 'uint64 (hex)', note: 'The certificate ID used for verification.'},
+    {name: 'plain', type: 'Base64Url', note: 'Public bytes that are not encrypted.'},
+    {name: 'secure', type: 'Base64Url', note: 'Bytes protected with AES-GCM.'},
+    {name: 'signature', type: 'Base64Url', note: 'The signature that verifies all preceding fields.'},
+];
+
 const features = [
-    {icon: '⏱️', title: 'Expiration is part of the specification', desc: 'Every DAT has an expiration time. Token lifetime is not interpreted separately by each application.'},
-    {icon: '🔏', title: 'Public and encrypted regions are separate', desc: 'Put values needed for routing in plain, and values that must not be exposed in secure.'},
-    {icon: '🔑', title: 'Certificates select keys', desc: 'The token\'s cid points to the certificate used for verification. Existing tokens remain verifiable while keys are rotated.'},
-    {icon: '🌐', title: 'Services do not query one another', desc: 'When each service holds the same certificates, issuing and verifying servers can operate separately.'},
+    {title: 'Expiration is part of the specification', desc: 'Every DAT has an expiration time. Token lifetime is not interpreted separately by each application.'},
+    {title: 'Public and encrypted regions are separate', desc: 'Put values needed for routing in plain, and values that must not be exposed in secure.'},
+    {title: 'Certificates select keys', desc: 'The token\'s cid points to the certificate used for verification. Existing tokens remain verifiable while keys are rotated.'},
+    {title: 'Services do not query one another', desc: 'When each service holds the same certificates, issuing and verifying servers can operate separately.'},
 ];
 </script>
 
-<div class="g-glass rd-box md hero">
-
-<div class="hero-title"><a :href="`${root}/intro`">DAT</a></div>
-<div class="hero-sub">Distributed Access Token</div>
-
-<div class="hero-desc">
-DAT lets services issue and verify signed, expiring tokens using local certificates.
-</div>
-
-<div class="hero-desc">
-Certificates define keys, algorithms, issuance windows, and TTL. Optional DAT CMS syncs full and verify-only certificates.
-</div>
-
-<div class="feature-grid">
-    <div class="feature-card" v-for="f in features" :key="f.title">
-        <div class="feature-icon">{{f.icon}}</div>
-        <div class="feature-title">{{f.title}}</div>
-        <div class="feature-desc">{{f.desc}}</div>
-    </div>
-</div>
-
-<div class="section-title">How it works</div>
+<JournalHome :copy="copy" :fields="fields" :features="features">
+<template #flow>
 
 <ArchFlow
     :user="{label: 'User', icon: 'person'}"
@@ -60,41 +51,5 @@ Certificates define keys, algorithms, issuance windows, and TTL. Optional DAT CM
     ]}"
 />
 
-<div class="hero-desc">
-Issuers use full certificates. ECDSA verifiers can use verify-only certificates. For direct distribution, use the local manager.
-</div>
-
-<div class="section-title">DAT structure</div>
-
-<WireFormat
-    hint="Hover over each field to see its description."
-    :segments="[
-        {name: 'expire', type: 'uint64 (decimal)', kind: 'meta', note: 'The Unix time when the DAT expires.'},
-        {name: 'cid', type: 'uint64 (hex)', kind: 'meta', note: 'The certificate ID used for verification.'},
-        {name: 'plain', type: 'Base64Url', kind: 'plain', note: 'Public bytes that are not encrypted.'},
-        {name: 'secure', type: 'Base64Url', kind: 'secure', note: 'Bytes protected with AES-GCM.'},
-        {name: 'signature', type: 'Base64Url', kind: 'sig', note: 'The signature that verifies all preceding fields.'},
-    ]"
-/>
-
-<a :href="`${root}/intro`" class="cta-banner">
-    <div class="cta-icon">📘</div>
-    <div class="cta-text">
-        <div class="cta-title">Start with DAT</div>
-        <div class="cta-desc">Explore tokens, certificates, issuers, and verifiers.</div>
-    </div>
-    <div class="cta-arrow">→</div>
-</a>
-
-<div class="section-title">Libraries</div>
-<div>
-    <a v-for="tag in tags" :key="tag.link" :href="tag.link" class="g-chip">
-        <span v-if="tagIcon(tag.name)">{{tagIcon(tag.name)}}</span>{{tag.name}}
-    </a>
-</div>
-
-</div>
-
-In the demo, select ML-DSA and AES, generate a full certificate, and issue a token. Export the same certificate for verification to verify and decrypt the token. [ML-DSA](./spec/dat-certificate#ml-dsa)
-
-<DatExample />
+</template>
+</JournalHome>
