@@ -16,7 +16,7 @@ export const ar = {
     menu_docs: 'الوثائق',
     menu_intro: 'مقدمة',
     menu_intro_index: 'ما DAT؟',
-    menu_intro_ai: 'البرمجة بأسلوب Vibe بمساعدة AI',
+    menu_intro_ai: 'البرمجة بأسلوب Vibe بمساعدة الذكاء الاصطناعي',
     menu_spec: 'المواصفة',
     menu_spec_dat: 'DAT',
     menu_spec_cert: 'الشهادات',

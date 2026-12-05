@@ -1,69 +1,68 @@
-# AI vibe coding
+# AI کے ساتھ وائب کوڈنگ
 
-AI کو اپنے موجودہ project اور مطلوبہ behavior کے بارے میں بتا کر DAT integration آسان بنائیں۔ ذیل کی مثالوں میں صرف URL اور environment variable names اپنے project کے مطابق بدلیں۔
+ذیل کی دونوں مثالوں میں آپ AI سے کہتے ہیں کہ وہ Spring Boot سروس کو آپ کے مقامی کمپیوٹر پر چلنے والے DAT CMS سے جوڑے۔ CMS سرٹیفکیٹ مقامی SQLite ڈیٹابیس میں محفوظ کرتا ہے۔ اگر `DB_URI` مقرر نہ ہو تو وہ `./data/data.db` فائل استعمال کرتا ہے۔ Spring Boot سروس CMS کے API کے ذریعے صرف تصدیق کے لیے مخصوص سرٹیفکیٹ حاصل کرتی ہے اور ان سے درخواست میں موصول ہونے والے DAT کی تصدیق کرتی ہے۔
 
-دونوں مثالوں میں فرض کیا گیا ہے کہ DAT CMS مقامی مشین پر پہلے سے چل رہا ہے۔ CMS سرٹیفکیٹس SQLite میں محفوظ کرتا ہے اور اگر `DB_URI` سیٹ نہ ہو تو `./data/data.db` فائل استعمال کرتا ہے۔ تصدیق کرنے والی ایپ CMS سے صرف تصدیق کے لیے سرٹیفکیٹس حاصل کرتی ہے۔
+پروڈکشن میں استعمال کے لیے آپ کو خود DAT CMS انسٹال کرنا ہوگا اور سرٹیفکیٹ محفوظ کرنے کے لیے ڈیٹابیس اور ہر کردار کے لیے رسائی کے ٹوکن ترتیب دینے ہوں گے۔ سرور چلانے کا طریقہ اور اس کی ترتیبات [DAT CMS کی سیٹ اپ گائیڈ](./svc/docker-saro-lab-dat-cms) میں دیکھیں۔
 
-پروڈکشن کے لیے آپ کو خود DAT CMS انسٹال کرنا ہوگا اور اسٹوریج کے ساتھ ہر کردار کے لیے رسائی کے ٹوکن بھی ترتیب دینا ہوں گے۔ [DAT CMS کی تنصیب اور سیٹنگز کی رہنمائی](./svc/docker-saro-lab-dat-cms) دیکھیں۔
+## سادہ نفاذ
 
-## سادہ implementation
+بنیادی ڈھانچا جلد تیار کرنے کے لیے یہ درخواست استعمال کریں۔
 
 ```text
 میں Kotlin اور Spring Boot استعمال کر رہا ہوں۔
-Spring Security میں DAT authentication شامل کریں۔
-DAT CMS مقامی مشین پر پہلے سے چل رہا ہے اور سرٹیفکیٹس ڈیفالٹ SQLite ڈیٹابیس میں محفوظ کرتا ہے۔
+Spring Security میں DAT کے ذریعے صارف کی شناخت کی تصدیق شامل کریں۔
 
-پہلے https://dat.saro.me/llms.txt پڑھیں اور
-DAT specification اور official library documentation کا جائزہ لیں۔
+پہلے https://dat.saro.me/llms.txt پڑھیں، پھر DAT کی تفصیلات اور سرکاری لائبریری کے استعمال کا طریقہ دیکھیں۔
 
-Authorization header سے Bearer token verify کریں،
-اور authentication کامیاب ہونے پر user information کو SecurityContext میں رکھیں۔
+Authorization ہیڈر سے Bearer ٹوکن کی تصدیق کریں۔
+تصدیق کامیاب ہونے پر صارف کی معلومات SecurityContext میں رکھیں۔
 
-یہ server DAT issue نہیں کرتا؛ صرف verify کرتا ہے۔
-اسے DAT CMS سے verify-only certificates ملنے چاہییں۔
+میں نے اپنے کمپیوٹر پر DAT CMS چلا رکھا ہے اور یہ سرٹیفکیٹ SQLite میں محفوظ کرتا ہے۔
+یہ Spring سرور CMS کے API کے ذریعے صرف تصدیق کے لیے مخصوص سرٹیفکیٹ حاصل کرتا ہے اور ان سے DAT کی تصدیق کرتا ہے۔
 
-پہلے project میں CMS server URL اور token settings تلاش کریں۔
-نہ ملیں تو مجھ سے پوچھیں۔ values ایجاد نہ کریں۔
+پہلے پروجیکٹ میں CMS سرور کا پتا اور ٹوکن کی ترتیبات تلاش کریں۔
+اگر یہ نہ ملیں تو مجھ سے پوچھیں۔ اپنی طرف سے کوئی قدر فرض نہ کریں۔
 
-official Java/Kotlin DAT library استعمال کریں،
-اور project کی موجودہ structure اور coding style پر عمل کریں۔
+Java/Kotlin کے لیے DAT کی سرکاری لائبریری استعمال کریں۔
+پروجیکٹ کے موجودہ ڈھانچے اور کوڈ لکھنے کے انداز کی پیروی کریں۔
 ```
 
-## تفصیلی implementation
+## تفصیلی نفاذ
+
+تصدیق کا طریقہ اور خرابیوں سے نمٹنے کے اصول تفصیل سے بتانے کے لیے یہ درخواست استعمال کریں۔
 
 ```text
-یہ project Kotlin، Spring Boot اور Spring Security استعمال کرتا ہے۔
-موجودہ security configuration کا جائزہ لے کر DAT authentication شامل کریں۔
-DAT CMS مقامی مشین پر پہلے سے چل رہا ہے اور سرٹیفکیٹس ڈیفالٹ SQLite ڈیٹابیس میں محفوظ کرتا ہے۔
+یہ پروجیکٹ Kotlin، Spring Boot اور Spring Security استعمال کرتا ہے۔
+موجودہ سکیورٹی ترتیبات کا جائزہ لے کر DAT کے ذریعے صارف کی شناخت کی تصدیق شامل کریں۔
+مقامی کمپیوٹر پر چلنے والا DAT CMS سرٹیفکیٹ SQLite میں محفوظ کرتا ہے۔
 
-پہلے https://dat.saro.me/llms.txt پڑھیں اور
-DAT specification، certificate synchronization اور official library API کا جائزہ لیں۔
+پہلے https://dat.saro.me/llms.txt پڑھیں اور DAT کی تفصیلات، سرٹیفکیٹ کی ہم وقت سازی کا طریقہ اور سرکاری لائبریری کا API دیکھیں۔
 
-درج ذیل requirements نافذ کریں۔
+درج ذیل تقاضوں کے مطابق کام کریں۔
 
-- Authorization: Bearer header سے DAT پڑھیں۔
-- DAT نہ ہو تو anonymous request کے طور پر جاری رکھیں۔
-- DAT invalid یا expired ہو تو 401 دیں۔
-- verification کامیاب ہو تو user ID اور permissions کو SecurityContext میں رکھیں۔
-- plain سے صرف وہ values پڑھیں جنہیں ظاہر کرنا محفوظ ہے۔
-- verified secure data سے user ID اور permissions پڑھیں۔
-- یہ server verify-only ہے، اس لیے DAT CMS کے verify-only certificates استعمال کریں۔
-- CMS URL اور token کو environment variables سے پڑھیں۔
-- startup پر certificate synchronization ناکام ہو تو application startup بھی ناکام کریں۔
-- چلتے وقت certificates خودکار refresh کریں اور shutdown پر manager بند کریں۔
-- failure causes کو error messages نہیں، DAT error codes سے الگ کریں۔
-- اصل DAT، CMS token یا personal data log نہ کریں۔
+- Authorization: Bearer ہیڈر سے DAT پڑھیں۔
+- اگر DAT موجود نہ ہو تو درخواست کو گمنام درخواست کے طور پر آگے بڑھائیں۔
+- اگر DAT غلط ہو یا اس کی میعاد ختم ہو چکی ہو تو 401 جواب دیں۔
+- تصدیق کامیاب ہونے پر صارف کی ID اور اجازتیں SecurityContext میں رکھیں۔
+- plain سے صرف وہ قدریں پڑھیں جنہیں ظاہر کرنا محفوظ ہو۔
+- صارف کی ID اور اجازتیں تصدیق شدہ secure ڈیٹا سے پڑھیں۔
+- یہ سرور صرف تصدیق کرتا ہے، اس لیے DAT CMS کے API سے ملنے والے verify-only سرٹیفکیٹ استعمال کریں۔
+- CMS کا پتا اور ٹوکن ماحول کے متغیرات سے پڑھیں۔
+- اگر ایپلی کیشن شروع ہوتے وقت سرٹیفکیٹ کی ہم وقت سازی ناکام ہو جائے تو اسے شروع ہونے سے روک دیں۔
+- ایپلی کیشن چلتے وقت سرٹیفکیٹ خودکار طور پر اپ ڈیٹ کریں اور بند ہوتے وقت مینیجر کو بھی بند کریں۔
+- ناکامی کی وجہ معلوم کرنے کے لیے خرابی کے پیغام کی جگہ DAT کا ایرر کوڈ استعمال کریں۔
+- لاگ میں اصل DAT، CMS ٹوکن یا ذاتی معلومات درج نہ کریں۔
 
-پہلے project کی Spring Security configuration اور user/permission model دیکھیں۔
-CMS URL، token environment variable یا secure data format واضح نہ ہو تو implementation سے پہلے پوچھیں۔
-official Java/Kotlin DAT library کا صرف public API استعمال کریں۔
+پہلے پروجیکٹ میں Spring Security کی ترتیبات اور صارفین اور ان کی اجازتوں کا ڈھانچا دیکھیں۔
+اگر CMS کا پتا، ٹوکن والے ماحولیاتی متغیر کا نام یا secure ڈیٹا کا فارمیٹ واضح نہ ہو تو کوڈ لکھنے سے پہلے پوچھیں۔
+Java/Kotlin کے لیے DAT کی سرکاری لائبریری کا صرف عوامی API استعمال کریں۔
 
-code edit کرنے سے پہلے authentication flow اور بدلنے والی files مختصراً بتائیں۔
+کوڈ میں تبدیلی سے پہلے مختصراً بتائیں کہ شناخت کی تصدیق کیسے ہوگی اور آپ کن فائلوں میں تبدیلی کریں گے۔
 ```
 
 ## کون سی مثال منتخب کروں؟
 
-- پہلے working code چاہیے تو **سادہ implementation** استعمال کریں۔
-- گمنام درخواستوں، تصدیق میں ناکامی اور سرٹیفکیٹس کی تازہ کاری کا طریقہ طے کرنے کے لیے **تفصیلی implementation** استعمال کریں۔
+- پہلے چلنے والا کوڈ تیار کرنے کے لیے **سادہ نفاذ** استعمال کریں۔
+- گمنام درخواستیں سنبھالنے، تصدیق ناکام ہونے پر مناسب جواب دینے اور سرٹیفکیٹ اپ ڈیٹ کرنے کے لیے **تفصیلی نفاذ** استعمال کریں۔
 
-AI سوال کرے تو پہلے CMS URL، token رکھنے والا environment variable اور `secure` میں محفوظ user information دیں۔
+اگر AI سوال کرے تو پہلے CMS کا پتا، ٹوکن رکھنے والے ماحولیاتی متغیر کا نام اور صارف کی وہ معلومات بتائیں جو `secure` میں رکھی جائیں گی۔

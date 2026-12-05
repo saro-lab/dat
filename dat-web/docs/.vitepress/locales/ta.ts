@@ -10,7 +10,7 @@ export const ta = {
   dark_mode: 'இருண்ட பயன்முறை',
   language: 'மொழி',
   close: 'மூடு',
-  menu_docs: 'ஆவணங்கள்', menu_intro: 'அறிமுகம்', menu_intro_index: 'DAT என்றால் என்ன?', menu_intro_ai: 'AI வைப்இல் நிரலாக்கம்',
+  menu_docs: 'ஆவணங்கள்', menu_intro: 'அறிமுகம்', menu_intro_index: 'DAT என்றால் என்ன?', menu_intro_ai: 'AI வைப் கோடிங்',
   menu_spec: 'விவரக்குறிப்பு', menu_spec_dat: 'DAT', menu_spec_cert: 'சான்றிதழ்கள்', menu_spec_cms: 'DAT CMS', menu_spec_errors: 'பிழைக் குறியீடுகள்',
   err_impact_critical: 'மிகத் தீவிரம்', err_impact_partial: 'பகுதி', err_impact_none: 'பாதிப்பில்லை',
   err_retry_transient: 'தற்காலிகம்', err_retry_permanent: 'நிரந்தரம்', err_retry_state: 'நிலை', err_suspect: 'சந்தேகம்', error_handling: 'பிழை கையாளுதல்',

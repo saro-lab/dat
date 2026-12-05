@@ -10,7 +10,7 @@ export const fa = {
   dark_mode: 'حالت تاریک',
   language: 'زبان',
   close: 'بستن',
-  menu_docs: 'مستندات', menu_intro: 'مقدمه', menu_intro_index: 'DAT چیست؟', menu_intro_ai: 'کدنویسی احساسی با هوش مصنوعی',
+  menu_docs: 'مستندات', menu_intro: 'مقدمه', menu_intro_index: 'DAT چیست؟', menu_intro_ai: 'وایب‌کدینگ با هوش مصنوعی',
   menu_spec: 'مشخصات', menu_spec_dat: 'DAT', menu_spec_cert: 'گواهی‌ها', menu_spec_cms: 'DAT CMS', menu_spec_errors: 'کدهای خطا',
   err_impact_critical: 'بحرانی', err_impact_partial: 'جزئی', err_impact_none: 'بدون تأثیر',
   err_retry_transient: 'موقت', err_retry_permanent: 'دائمی', err_retry_state: 'وضعیت', err_suspect: 'مشکوک', error_handling: 'پردازش خطا',
