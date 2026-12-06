@@ -36,17 +36,17 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 
 ## স্বাক্ষর algorithms
 
+সার্টিফিকেটের উদাহরণে পোস্ট-কোয়ান্টাম স্বাক্ষর অ্যালগরিদম `ML-DSA-65` দিয়ে DAT স্বাক্ষর করা হয়। যাচাইকারী সেবা পাবলিক কী দিয়ে স্বাক্ষর যাচাই করে।
+
 | নাম | উদ্দেশ্য | Verify-only সার্টিফিকেট |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | সমর্থিত নয় |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | সমর্থিত নয় |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | সমর্থিত নয় |
-| `ECDSA-P256` | ECDSA P-256 | সমর্থিত |
-| `ECDSA-P384` | ECDSA P-384 | সমর্থিত |
-| `ECDSA-P521` | ECDSA P-521 | সমর্থিত |
 | `ML-DSA-44` | FIPS 204 | সমর্থিত |
 | `ML-DSA-65` | FIPS 204 | সমর্থিত |
 | `ML-DSA-87` | FIPS 204 | সমর্থিত |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | সমর্থিত নয় |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | সমর্থিত নয় |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | সমর্থিত নয় |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | সমর্থিত |
 
 HMAC একই কী দিয়ে স্বাক্ষর ও যাচাই করে, তাই যাচাইকারী সার্ভারকে সেই কী দিলে ইস্যুর ক্ষমতাও দেওয়া হয়। যেখানে ইস্যুর ক্ষমতা আলাদা রাখতে হবে সেখানে ECDSA/ML-DSA ও verify-only সার্টিফিকেট ব্যবহার করুন।
 

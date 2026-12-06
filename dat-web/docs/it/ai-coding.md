@@ -19,6 +19,7 @@ Verifica il token Bearer nell’header Authorization
 e, se l’autenticazione riesce, inserisci i dati dell’utente nel SecurityContext.
 
 Ho avviato DAT CMS in locale e i certificati vengono salvati in SQLite.
+Il servizio di emissione firma i DAT con ML-DSA-65.
 Questo server Spring ottiene i certificati di sola verifica tramite l’API del CMS e li usa per verificare i DAT.
 
 Cerca prima nel progetto l’indirizzo del server CMS e la configurazione del token.
@@ -36,6 +37,7 @@ Usa questa richiesta per specificare in dettaglio come gestire l’autenticazion
 Il progetto usa Kotlin, Spring Boot e Spring Security.
 Esamina la configurazione di sicurezza attuale e aggiungi l’autenticazione DAT.
 L’istanza locale di DAT CMS salva i certificati in SQLite.
+Il servizio di emissione firma i DAT con ML-DSA-65.
 
 Per prima cosa leggi https://dat.saro.me/llms.txt
 e consulta la specifica DAT, la sincronizzazione dei certificati e l’API della libreria ufficiale.

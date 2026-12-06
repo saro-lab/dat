@@ -130,11 +130,11 @@ impl EnvCron {
 
 Just Algorithm:
 signature_algorithm, crypto_algorithm
-ex) HMAC-SHA512-MFS, IV-AES256-GCM
+ex) ML-DSA-65, IV-AES256-GCM
 
 Detailed:
 signature_algorithm, crypto_algorithm, cron, certificate_propagation_delay_seconds, dat_issuance_duration_seconds, dat_ttl_seconds
-ex) HMAC-SHA512-MFS, IV-AES256-GCM, 0 0/30 * * * *, 1200, 10800, 600
+ex) ML-DSA-65, IV-AES256-GCM, 0 0/30 * * * *, 1200, 10800, 600
 ".trim();
             let mut parts = cron.split(',').map(|x| x.trim()).collect::<Vec<&str>>();
             if parts.len() == 2 {

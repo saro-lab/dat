@@ -246,7 +246,7 @@ const port = ref('');
 
 const showDetail = ref(false);
 const cryptoAlgList = DatCryptoAlgorithms;
-const certSignAlg = ref<DatSignatureAlgorithm>('HMAC-SHA512-MFS');
+const certSignAlg = ref<DatSignatureAlgorithm>('ML-DSA-65');
 const certCryptoAlg = ref<DatCryptoAlgorithm>('IV-AES256-GCM');
 
 const cronDefault = '0 0/30 * * * *';

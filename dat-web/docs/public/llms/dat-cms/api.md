@@ -30,7 +30,7 @@ Send the raw token value in the `Authorization` header — no `Bearer` prefix. `
 
 `POST /v1/cert/ML-DSA-65/IV-AES256-GCM/1200/10800/600` registers an ML-DSA issuer with a 1,200-second propagation delay.
 
-The first two path arguments become fields 5 and 6 of the DAT certificate. For example, selecting `ECDSA-P256` and `IV-AES256-GCM` produces the certificate fragment `.ECDSA-P256.IV-AES256-GCM.`.
+The first two path arguments become fields 5 and 6 of the DAT certificate. For example, selecting `ML-DSA-65` and `IV-AES256-GCM` produces the certificate fragment `.ML-DSA-65.IV-AES256-GCM.`.
 
 `POST /v1/cert/{sig}/{crypto}/{delay}/{duration}/{ttl}` validates in this order:
 
@@ -54,7 +54,7 @@ Any HTTP status `200..299` is a success body. Strict ASCII; first line is the ve
 
 ```text
 42
-a.0.32506363000.32506358400.HMAC-SHA256-MFS.IV-AES256-GCM.<sig-key>.<aes-key>
+a.0.32506363000.32506358400.ML-DSA-65.IV-AES256-GCM.<seed-or-public-key>.<aes-key>
 ```
 
 A version-only body (`42\n` or `42`) is valid when there are no eligible certificates to return for that query. `verify-only` requests return each certificate's public verification key for ECDSA or ML-DSA; HMAC certificates never appear in the verify-only response (HMAC has no verify-only export).

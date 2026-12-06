@@ -19,6 +19,7 @@ DAT 规范和官方库的用法。
 认证成功时将用户信息放入 SecurityContext。
 
 我已在本地启动 DAT CMS，证书保存在 SQLite 中。
+签发服务使用 ML-DSA-65 为 DAT 签名。
 这个 Spring 服务通过 CMS API 获取仅用于验证的证书，用来验证 DAT。
 
 先在项目中查找 CMS 服务器 URL 和令牌设置。
@@ -36,6 +37,7 @@ DAT 规范和官方库的用法。
 此项目使用 Kotlin、Spring Boot 和 Spring Security。
 请先查看当前安全配置，再添加 DAT 认证。
 本地运行的 DAT CMS 将证书保存在 SQLite 中。
+签发服务使用 ML-DSA-65 为 DAT 签名。
 
 首先阅读 https://dat.saro.me/llms.txt，并查看
 DAT 规范、证书同步和官方库 API。

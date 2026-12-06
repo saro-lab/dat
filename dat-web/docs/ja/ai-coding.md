@@ -17,6 +17,7 @@ Spring Security に DAT 認証を追加してください。
 Authorization ヘッダーの Bearer トークンを検証し、認証に成功したらユーザー情報を SecurityContext に格納してください。
 
 ローカルで DAT CMS を起動済みで、証明書は SQLite に保存しています。
+発行サービスは ML-DSA-65 で DAT に署名します。
 この Spring サーバーは CMS API から検証専用証明書を取得して DAT を検証します。
 
 まずプロジェクト内で CMS サーバーの URL とトークン設定を探してください。見つからない場合は私に確認し、値を作り上げないでください。
@@ -32,6 +33,7 @@ Authorization ヘッダーの Bearer トークンを検証し、認証に成功�
 このプロジェクトは Kotlin、Spring Boot、Spring Security を使用しています。
 現在のセキュリティ設定を確認してから、DAT 認証を追加してください。
 ローカルで起動している DAT CMS が証明書を SQLite に保存しています。
+発行サービスは ML-DSA-65 で DAT に署名します。
 
 まず https://dat.saro.me/llms.txt を読み、DAT 仕様、証明書の同期、公式ライブラリ API を確認してください。
 

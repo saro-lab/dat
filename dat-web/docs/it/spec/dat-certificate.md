@@ -36,17 +36,17 @@ Eliminare un certificato appena termina il periodo di emissione renderebbe impos
 
 ## Algoritmi di firma
 
+Nella demo dei certificati, i DAT vengono firmati con l’algoritmo post-quantistico `ML-DSA-65`. Il servizio di verifica controlla la firma con la chiave pubblica.
+
 | Nome | Uso | Certificato di sola verifica |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Non supportato |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Non supportato |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Non supportato |
-| `ECDSA-P256` | ECDSA P-256 | Supportato |
-| `ECDSA-P384` | ECDSA P-384 | Supportato |
-| `ECDSA-P521` | ECDSA P-521 | Supportato |
 | `ML-DSA-44` | FIPS 204 | Supportato |
 | `ML-DSA-65` | FIPS 204 | Supportato |
 | `ML-DSA-87` | FIPS 204 | Supportato |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Non supportato |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Non supportato |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Non supportato |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Supportato |
 
 HMAC usa la stessa chiave per firmare e verificare, quindi fornire la chiave a un servizio di verifica gli consente anche di emettere token. Se l’autorità di emissione deve restare separata, usare ECDSA/ML-DSA e certificati di sola verifica.
 

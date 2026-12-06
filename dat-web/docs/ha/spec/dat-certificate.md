@@ -36,17 +36,17 @@ Idan an goge takardar da zarar lokacin bayarwa ya ƙare, ba za a iya tabbatar da
 
 ## Algorithms na sa hannu
 
+A misalin takardar shaida, ana sa wa DAT hannu da `ML-DSA-65`, tsarin sa hannu mai jure hare-haren kwamfutocin kwantam. Sabis ɗin tantancewa yana duba sa hannun da maɓallin jama’a.
+
 | Suna | Amfani | Takardar tabbatarwa kaɗai |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Ba a goyon baya |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Ba a goyon baya |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Ba a goyon baya |
-| `ECDSA-P256` | ECDSA P-256 | Ana goyon baya |
-| `ECDSA-P384` | ECDSA P-384 | Ana goyon baya |
-| `ECDSA-P521` | ECDSA P-521 | Ana goyon baya |
 | `ML-DSA-44` | FIPS 204 | Ana goyon baya |
 | `ML-DSA-65` | FIPS 204 | Ana goyon baya |
 | `ML-DSA-87` | FIPS 204 | Ana goyon baya |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Ba a goyon baya |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Ba a goyon baya |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Ba a goyon baya |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Ana goyon baya |
 
 HMAC yana amfani da maɓalli iri ɗaya don sa hannu da tabbatarwa, don haka bai wa sabar tabbatarwa maɓallin yana ba ta ikon bayarwa ma. A wuraren da dole a raba ikon bayarwa, yi amfani da ECDSA/ML-DSA da takardun tabbatarwa kaɗai.
 

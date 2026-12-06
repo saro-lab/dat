@@ -4,6 +4,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+### Changed
+
+- Use ML-DSA-65 in token issuance and verification examples.
+
 ### Fixed
 
 - Resolved the npm install warning for the macOS file watcher, which includes a prebuilt native module.

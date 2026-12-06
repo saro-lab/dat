@@ -143,7 +143,7 @@ async function perform(action: () => Promise<void>) {
 
 const cryptoAlgList = DatCryptoAlgorithms;
 
-const genCertSignAlg = ref<DatSignatureAlgorithm>('HMAC-SHA512-MFS');
+const genCertSignAlg = ref<DatSignatureAlgorithm>('ML-DSA-65');
 const genCertCryptoAlg = ref<DatCryptoAlgorithm>('IV-AES256-GCM');
 const genCertExportVerifyOnly = ref(false);
 const canExportVerifyOnly = computed(() => DatSignature.supportsVerifyOnly(genCertSignAlg.value));

@@ -62,7 +62,6 @@ DAT CMS — необязательный сервис, который созда
 | TLS 1.3 · ECDHE | TLS 1.3 · ECDHE + ML-KEM |
 | --- | --- |
 | `x25519` | `X25519MLKEM768` |
-| `secp256r1` | `SecP256r1MLKEM768` |
 | `secp384r1` | `SecP384r1MLKEM1024` |
 
 [ML-DSA](./dat-certificate#ml-dsa) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)

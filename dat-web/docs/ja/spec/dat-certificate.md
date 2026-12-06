@@ -36,17 +36,17 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 
 ## 署名アルゴリズム
 
+証明書デモでは、耐量子署名アルゴリズム `ML-DSA-65` で DAT に署名します。検証サービスは公開鍵で署名を検証します。
+
 | 名前 | 用途 | 検証専用証明書 |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | 非対応 |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | 非対応 |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | 非対応 |
-| `ECDSA-P256` | ECDSA P-256 | 対応 |
-| `ECDSA-P384` | ECDSA P-384 | 対応 |
-| `ECDSA-P521` | ECDSA P-521 | 対応 |
 | `ML-DSA-44` | FIPS 204 | 対応 |
 | `ML-DSA-65` | FIPS 204 | 対応 |
 | `ML-DSA-87` | FIPS 204 | 対応 |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | 非対応 |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | 非対応 |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | 非対応 |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | 対応 |
 
 HMAC は同じ鍵で署名と検証を行うため、検証サーバーにその鍵を与えると発行権限も与えることになります。発行権限を分離する必要がある環境では、ECDSA/ML-DSA と検証専用証明書を使用してください。
 

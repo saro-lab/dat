@@ -41,7 +41,7 @@ In-process certificate store. Not networked; `DatCmsManager` wraps one of these.
 | `signature_algorithm()` / `crypto_algorithm()` | `DatSignatureAlgorithm` / `DatCryptoAlgorithm` | |
 | `try_clone()` | `Result<Self, DatError>` | Deep-clones key material |
 
-`DatSignatureAlgorithm`: `HmacSha256Mfs`, `HmacSha384Mfs`, `HmacSha512Mfs`, `EcdsaP256`, `EcdsaP384`, `EcdsaP521`. `DatCryptoAlgorithm`: `IvAes128Gcm`, `IvAes256Gcm`. Each has an `as_str()`/`FromStr` pair matching the exact wire names in the main protocol reference.
+`DatSignatureAlgorithm`: `MlDsa44`, `MlDsa65`, `MlDsa87`, `HmacSha256Mfs`, `HmacSha384Mfs`, `HmacSha512Mfs`, `EcdsaP256`, `EcdsaP384`, `EcdsaP521`. `DatCryptoAlgorithm`: `IvAes128Gcm`, `IvAes256Gcm`. Each has an `as_str()`/`FromStr` pair matching the exact wire names in the main protocol reference.
 
 ## `DatCmsManager` / `DatCmsManagerBuilder` (`dat::cms_manager`, feature `dat_cms` or `full`)
 

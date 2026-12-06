@@ -12,7 +12,7 @@ class TestExamplePorted < Minitest::Test
       now - 10,
       20,
       1800,
-      Saro::Dat::DatSignature.generate(Saro::Dat::DatSignatureAlgorithm::ECDSA_P256),
+      Saro::Dat::DatSignature.generate(Saro::Dat::DatSignatureAlgorithm::ML_DSA_65),
       Saro::Dat::DatCrypto.generate(Saro::Dat::DatCryptoAlgorithm::IV_AES256_GCM)
     )
 

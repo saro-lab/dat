@@ -36,17 +36,17 @@ Nếu xóa chứng chỉ ngay khi giai đoạn phát hành kết thúc, DAT đã
 
 ## Thuật toán chữ ký
 
+Trong ví dụ về chứng thư, DAT được ký bằng thuật toán chữ ký hậu lượng tử `ML-DSA-65`. Dịch vụ xác minh dùng khóa công khai để kiểm tra chữ ký.
+
 | Tên | Mục đích | Chứng chỉ chỉ xác minh |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Không hỗ trợ |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Không hỗ trợ |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Không hỗ trợ |
-| `ECDSA-P256` | ECDSA P-256 | Hỗ trợ |
-| `ECDSA-P384` | ECDSA P-384 | Hỗ trợ |
-| `ECDSA-P521` | ECDSA P-521 | Hỗ trợ |
 | `ML-DSA-44` | FIPS 204 | Hỗ trợ |
 | `ML-DSA-65` | FIPS 204 | Hỗ trợ |
 | `ML-DSA-87` | FIPS 204 | Hỗ trợ |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Không hỗ trợ |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Không hỗ trợ |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Không hỗ trợ |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Hỗ trợ |
 
 HMAC dùng cùng một khóa để ký và xác minh, nên cung cấp khóa cho dịch vụ xác minh cũng trao cho dịch vụ đó khả năng phát hành. Khi cần tách quyền phát hành, hãy dùng ECDSA/ML-DSA và chứng chỉ chỉ xác minh.
 

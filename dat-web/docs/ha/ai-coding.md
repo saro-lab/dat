@@ -19,6 +19,7 @@ Tabbatar da Bearer token a Authorization header,
 kuma idan tantancewa ta yi nasara saka bayanan mai amfani a SecurityContext.
 
 Na kunna DAT CMS a kwamfutata, kuma yana adana takardun shaida a SQLite.
+Sabis ɗin da ke bayar da DAT yana sa musu hannu da ML-DSA-65.
 Wannan sabar Spring tana karɓar takardun shaida da aka keɓe don tabbatarwa ta API na CMS, sannan ta yi amfani da su don tabbatar da DAT.
 
 Da farko nemo adireshin sabar CMS da saitunan token a cikin aikin,
@@ -36,6 +37,7 @@ Yi amfani da wannan buƙatar idan kana son fayyace yadda za a tantance mai amfan
 Wannan aiki yana amfani da Kotlin, Spring Boot da Spring Security.
 Duba saitunan tsaro na yanzu sannan ka ƙara tantancewar DAT.
 DAT CMS da ke aiki a kwamfutata yana adana takardun shaida a SQLite.
+Sabis ɗin da ke bayar da DAT yana sa musu hannu da ML-DSA-65.
 
 Da farko karanta https://dat.saro.me/llms.txt sannan ka duba
 ƙa'idar DAT, hanyar daidaita takardun shaida da API na ɗakin karatu na hukuma.

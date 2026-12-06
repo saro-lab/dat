@@ -19,6 +19,7 @@ Xác minh Bearer token trong header Authorization.
 Nếu xác thực thành công, đưa thông tin người dùng vào SecurityContext.
 
 Tôi đã chạy DAT CMS trên máy cục bộ và lưu chứng chỉ trong SQLite.
+Dịch vụ phát hành ký DAT bằng ML-DSA-65.
 Máy chủ Spring này lấy chứng chỉ chỉ có chức năng xác minh qua API của CMS để xác minh DAT.
 
 Trước tiên hãy tìm địa chỉ máy chủ CMS và cấu hình token trong dự án.
@@ -36,6 +37,7 @@ Dùng lời nhắc này khi bạn muốn chỉ định cụ thể cách xác th�
 Đây là dự án dùng Kotlin, Spring Boot và Spring Security.
 Hãy kiểm tra cấu hình bảo mật hiện tại rồi thêm xác thực DAT.
 DAT CMS đang chạy trên máy cục bộ và lưu chứng chỉ trong SQLite.
+Dịch vụ phát hành ký DAT bằng ML-DSA-65.
 
 Trước tiên, đọc https://dat.saro.me/llms.txt
 và kiểm tra đặc tả DAT, cách đồng bộ chứng chỉ cùng API thư viện chính thức.

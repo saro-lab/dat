@@ -19,6 +19,7 @@ Verifikasi Bearer token pada header Authorization,
 dan jika autentikasi berhasil, masukkan informasi pengguna ke SecurityContext.
 
 Saya sudah menjalankan DAT CMS secara lokal dan menyimpan sertifikat di SQLite.
+Layanan penerbit menandatangani DAT dengan ML-DSA-65.
 Server Spring ini mengambil sertifikat khusus verifikasi melalui API CMS untuk memverifikasi DAT.
 
 Cari terlebih dahulu alamat server CMS dan konfigurasi token di dalam proyek.
@@ -36,6 +37,7 @@ Gunakan prompt ini untuk menentukan secara rinci cara autentikasi dan penanganan
 Proyek ini menggunakan Kotlin, Spring Boot, dan Spring Security.
 Periksa konfigurasi keamanan saat ini, lalu tambahkan autentikasi DAT.
 DAT CMS yang sedang berjalan secara lokal menyimpan sertifikat di SQLite.
+Layanan penerbit menandatangani DAT dengan ML-DSA-65.
 
 Pertama, baca https://dat.saro.me/llms.txt lalu periksa
 spesifikasi DAT, metode sinkronisasi sertifikat, dan API pustaka resmi.

@@ -19,6 +19,7 @@ Authorization başlığındaki Bearer belirtecini doğrula.
 Kimlik doğrulama başarılı olursa kullanıcı bilgilerini SecurityContext’e ekle.
 
 DAT CMS’yi yerel ortamda çalıştırdım ve sertifikalar SQLite’ta saklanıyor.
+DAT düzenleyen servis, belirteçleri ML-DSA-65 ile imzalar.
 Bu Spring sunucusu, CMS API’sinden yalnızca doğrulama için kullanılan sertifikaları alıyor ve bunlarla DAT’ları doğruluyor.
 
 Önce projede CMS sunucu adresini ve erişim belirtecinin ayarlarını ara.
@@ -36,6 +37,7 @@ Kimlik doğrulamanın ve hata yönetiminin nasıl işleyeceğini ayrıntılı ol
 Bu proje Kotlin, Spring Boot ve Spring Security kullanıyor.
 Mevcut güvenlik yapılandırmasını inceleyip DAT kimlik doğrulaması ekle.
 Yerel ortamda çalışan DAT CMS, sertifikaları SQLite’ta saklıyor.
+DAT düzenleyen servis, belirteçleri ML-DSA-65 ile imzalar.
 
 Önce https://dat.saro.me/llms.txt adresini oku ve
 DAT standardını, sertifika eşitleme yöntemini ve resmî kütüphane API'sini incele.

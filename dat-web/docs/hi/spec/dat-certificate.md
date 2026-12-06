@@ -36,17 +36,17 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 
 ## Signature algorithms
 
+प्रमाणपत्र के उदाहरण में DAT पर हस्ताक्षर के लिए पोस्ट-क्वांटम एल्गोरिदम `ML-DSA-65` का उपयोग होता है। सत्यापन सेवा सार्वजनिक कुंजी से हस्ताक्षर की जाँच करती है।
+
 | नाम | उद्देश्य | Verify-only प्रमाणपत्र |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | समर्थित नहीं |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | समर्थित नहीं |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | समर्थित नहीं |
-| `ECDSA-P256` | ECDSA P-256 | समर्थित |
-| `ECDSA-P384` | ECDSA P-384 | समर्थित |
-| `ECDSA-P521` | ECDSA P-521 | समर्थित |
 | `ML-DSA-44` | FIPS 204 | समर्थित |
 | `ML-DSA-65` | FIPS 204 | समर्थित |
 | `ML-DSA-87` | FIPS 204 | समर्थित |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | समर्थित नहीं |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | समर्थित नहीं |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | समर्थित नहीं |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | समर्थित |
 
 HMAC एक ही कुंजी से हस्ताक्षर और सत्यापन करता है, इसलिए वह कुंजी सत्यापन सर्वर को देने से जारी करने का अधिकार भी मिल जाता है। जहाँ issuance authority अलग रखनी हो वहाँ ECDSA/ML-DSA और verify-only प्रमाणपत्र उपयोग करें।
 

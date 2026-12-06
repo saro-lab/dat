@@ -6,7 +6,7 @@ The standalone Rust/axum server creates, stores, and distributes certificates th
 
 Each certificate pairs one signature algorithm with one encryption algorithm. During synchronization, the service sends its last known version to the CMS. The CMS returns the current version and any new certificates for the service to store locally. The issuing service uses an issuable certificate to sign the DAT it returns to the user. When the user presents the DAT, the receiving service uses the token’s `cid` to select its local certificate and verify the token.
 
-For example, the CMS can share an internal network with the issuer and verifiers. A gateway at the network boundary routes requests from external web and mobile clients. Each service that syncs certificates keeps its own version. For ECDSA or ML-DSA, verifiers can pull the verify-only feed while the issuer pulls full certificates.
+For example, the CMS can share an internal network with the issuer and verifiers. A gateway at the network boundary routes requests from external web and mobile clients. Each service that syncs certificates keeps its own version. With ML-DSA-65 certificates, verifiers can pull the verify-only feed while the issuer pulls full certificates.
 
 In the local standalone service-network example, the web and mobile icons share a single user node. Select `로그인 (토큰 발급)` to follow one request from the user through the gateway to the authentication service. Each leg takes time in proportion to its length on screen. The service issues one DAT and returns it over the same route. The token carries the user's session information, and the issuer can place sensitive values in its encrypted field. The DAT stays at the user node until you replay the login or switch views.
 

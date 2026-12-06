@@ -36,17 +36,17 @@ Token verme süresi sona erer ermez sertifika silinirse daha önce verilmiş DAT
 
 ## İmza algoritmaları
 
+Sertifika örneğinde DAT, kuantum sonrası imza algoritması `ML-DSA-65` ile imzalanır. Doğrulama servisi imzayı açık anahtarla doğrular.
+
 | Ad | Kullanım | Yalnızca doğrulama sertifikası |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Desteklenmez |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Desteklenmez |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Desteklenmez |
-| `ECDSA-P256` | ECDSA P-256 | Desteklenir |
-| `ECDSA-P384` | ECDSA P-384 | Desteklenir |
-| `ECDSA-P521` | ECDSA P-521 | Desteklenir |
 | `ML-DSA-44` | FIPS 204 | Desteklenir |
 | `ML-DSA-65` | FIPS 204 | Desteklenir |
 | `ML-DSA-87` | FIPS 204 | Desteklenir |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Desteklenmez |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Desteklenmez |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Desteklenmez |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Desteklenir |
 
 HMAC aynı anahtarla imzalama ve doğrulama yaptığından anahtarı doğrulama sunucusuna vermek token verme yetkisini de verir. Token verme yetkisinin ayrılması gereken ortamlarda ECDSA/ML-DSA ve yalnızca doğrulama sertifikaları kullanın.
 

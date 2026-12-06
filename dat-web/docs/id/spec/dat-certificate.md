@@ -36,17 +36,17 @@ Jika sertifikat langsung dihapus ketika periode penerbitan berakhir, DAT yang su
 
 ## Algoritme tanda tangan
 
+Dalam demo sertifikat, DAT ditandatangani dengan algoritma tanda tangan pascakuantum `ML-DSA-65`. Layanan verifikasi memeriksa tanda tangan dengan kunci publik.
+
 | Nama | Kegunaan | Sertifikat khusus verifikasi |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Tidak didukung |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Tidak didukung |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Tidak didukung |
-| `ECDSA-P256` | ECDSA P-256 | Didukung |
-| `ECDSA-P384` | ECDSA P-384 | Didukung |
-| `ECDSA-P521` | ECDSA P-521 | Didukung |
 | `ML-DSA-44` | FIPS 204 | Didukung |
 | `ML-DSA-65` | FIPS 204 | Didukung |
 | `ML-DSA-87` | FIPS 204 | Didukung |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Tidak didukung |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Tidak didukung |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Tidak didukung |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Didukung |
 
 HMAC menggunakan kunci yang sama untuk menandatangani dan memverifikasi. Karena itu, memberikan kunci kepada server pemverifikasi juga memungkinkannya menerbitkan. Pada lingkungan yang harus memisahkan kewenangan penerbitan, gunakan ECDSA/ML-DSA dan sertifikat khusus verifikasi.
 

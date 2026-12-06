@@ -27,7 +27,9 @@ import { useTranslate } from '../src/langs'
 defineProps<{ name: string }>()
 const selected = defineModel<DatSignatureAlgorithm>({ required: true })
 const { t } = useTranslate()
-const options = DatSignatureAlgorithms.map(algorithm => ({ algorithm, postQuantum: algorithm.startsWith('ML-DSA-') }))
+const options = DatSignatureAlgorithms
+  .map(algorithm => ({ algorithm, postQuantum: algorithm.startsWith('ML-DSA-') }))
+  .sort((a, b) => Number(b.postQuantum) - Number(a.postQuantum))
 const active = ref<DatSignatureAlgorithm>()
 const pinned = ref(false)
 

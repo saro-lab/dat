@@ -10,7 +10,7 @@ func TestManagerExample(t *testing.T) {
 	manager := dat.NewManager()
 
 	now := dat.NowUnixTimestamp()
-	cert, err := dat.GenerateCertificate(1, now-10, 610, 60, dat.EcdsaP256, dat.IvAes256Gcm)
+	cert, err := dat.GenerateCertificate(1, now-10, 610, 60, dat.MlDsa65, dat.IvAes256Gcm)
 	if err != nil {
 		t.Fatal(err)
 	}

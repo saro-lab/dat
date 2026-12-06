@@ -36,17 +36,17 @@ A `cid` binds keys and time ranges. Rotate with a new `cid`, synchronize it earl
 
 ## Signature algorithms
 
+The certificate demo signs DATs with the post-quantum signature algorithm `ML-DSA-65`. The verifying service checks the signature with the public key.
+
 | Name | Purpose | Verify-only certificate |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Not supported |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Not supported |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Not supported |
-| `ECDSA-P256` | ECDSA P-256 | Supported |
-| `ECDSA-P384` | ECDSA P-384 | Supported |
-| `ECDSA-P521` | ECDSA P-521 | Supported |
 | `ML-DSA-44` | FIPS 204 | Supported |
 | `ML-DSA-65` | FIPS 204 | Supported |
 | `ML-DSA-87` | FIPS 204 | Supported |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Not supported |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Not supported |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Not supported |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Supported |
 
 HMAC shares one key for signing and verification. Use ECDSA/ML-DSA to separate those privileges.
 

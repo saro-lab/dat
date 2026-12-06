@@ -53,7 +53,7 @@ func NewCryptoKey(algorithm CryptoAlgorithm, data []byte) (*Crypto, error)
 func GenerateCryptoKey(algorithm CryptoAlgorithm) (*Crypto, error)
 ```
 
-`(*Signature).Sign([]byte) ([]byte, error)`, `.Verify(body, sign []byte) error`, `.ExportKey()`/`.ExportVerifyOnlyKey()`/`.ExportKeyOption(verifyOnly bool)`, `.Signable() bool`, `.SupportVerifyOnly() bool`. `(*Crypto).Encrypt([]byte) ([]byte, error)`, `.Decrypt([]byte) ([]byte, error)`. Algorithm name constants (exact wire spelling): `EcdsaP256`, `EcdsaP384`, `EcdsaP521`, `HmacSha256Mfs`, `HmacSha384Mfs`, `HmacSha512Mfs` (`SignatureAlgorithm`); `IvAes128Gcm`, `IvAes256Gcm` (`CryptoAlgorithm`).
+`(*Signature).Sign([]byte) ([]byte, error)`, `.Verify(body, sign []byte) error`, `.ExportKey()`/`.ExportVerifyOnlyKey()`/`.ExportKeyOption(verifyOnly bool)`, `.Signable() bool`, `.SupportVerifyOnly() bool`. `(*Crypto).Encrypt([]byte) ([]byte, error)`, `.Decrypt([]byte) ([]byte, error)`. Algorithm name constants (matching DAT wire names): `MlDsa44`, `MlDsa65`, `MlDsa87`, `EcdsaP256`, `EcdsaP384`, `EcdsaP521`, `HmacSha256Mfs`, `HmacSha384Mfs`, `HmacSha512Mfs` (`SignatureAlgorithm`); `IvAes128Gcm`, `IvAes256Gcm` (`CryptoAlgorithm`).
 
 ## `Dat` (parsed token)
 

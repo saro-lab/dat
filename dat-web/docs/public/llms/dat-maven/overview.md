@@ -36,11 +36,15 @@ Before using a new signing key, publish its public key to a [keyserver supported
 Issuing and verifying a DAT directly against one certificate (no CMS):
 
 ```kotlin
+import me.saro.dat.Unixtime
+import me.saro.dat.crypto.DatCryptoAlgorithm
 import me.saro.dat.dat.DatCertificate
 import me.saro.dat.dat.DatManager
+import me.saro.dat.signature.DatSignatureAlgorithm
 
-val certificate: DatCertificate = DatCertificate.parse(
-    "a.0.32506363000.32506358400.HMAC-SHA256-MFS.IV-AES256-GCM.<sig-key>.<aes-key>"
+val certificate = DatCertificate.generate(
+    1, Unixtime.now(), 3600, 900,
+    DatSignatureAlgorithm.ML_DSA_65, DatCryptoAlgorithm.IV_AES256_GCM
 )
 
 val issued = DatManager.issue(certificate, "public-plain", "confidential-secure")

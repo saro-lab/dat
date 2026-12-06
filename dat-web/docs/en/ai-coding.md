@@ -19,6 +19,7 @@ Verify the Bearer token from the Authorization header,
 and put the user information in SecurityContext when authentication succeeds.
 
 I already have DAT CMS running locally with SQLite for certificate storage.
+The issuing service signs DATs with ML-DSA-65.
 This Spring service only verifies DATs. Fetch verify-only certificates through the CMS API.
 
 First look for the CMS server URL and token settings in the project.
@@ -36,6 +37,7 @@ Use this prompt when you want to specify how authentication and error handling s
 This project uses Kotlin, Spring Boot, and Spring Security.
 Review the current security configuration, then add DAT authentication.
 My local DAT CMS is already running and stores certificates in SQLite.
+The issuing service signs DATs with ML-DSA-65.
 
 First, read https://dat.saro.me/llms.txt and review
 the DAT specification, certificate synchronization, and the official library API.

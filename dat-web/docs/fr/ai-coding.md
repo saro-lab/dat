@@ -19,6 +19,7 @@ Vérifie le jeton Bearer de l’en-tête Authorization
 et place les informations utilisateur dans SecurityContext lorsque l’authentification réussit.
 
 J’ai démarré DAT CMS en local et il stocke les certificats dans SQLite.
+Le service émetteur signe les DAT avec ML-DSA-65.
 Ce serveur Spring récupère via l’API du CMS des certificats réservés à la vérification et les utilise pour vérifier les DAT.
 
 Commence par chercher dans le projet les paramètres d’URL du serveur CMS et du token.
@@ -36,6 +37,7 @@ Utilisez cette demande pour préciser le fonctionnement de l’authentification 
 Ce projet utilise Kotlin, Spring Boot et Spring Security.
 Examine la configuration de sécurité actuelle, puis ajoute l’authentification DAT.
 L’instance locale de DAT CMS stocke les certificats dans SQLite.
+Le service émetteur signe les DAT avec ML-DSA-65.
 
 Commence par lire https://dat.saro.me/llms.txt, puis examine
 la spécification DAT, la synchronisation des certificats et l’API de la bibliothèque officielle.

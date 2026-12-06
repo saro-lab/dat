@@ -36,17 +36,17 @@ Cheti kikifutwa mara tu kipindi cha utoaji kinapoisha, DAT zilizotolewa tayari h
 
 ## Algoriti za sahihi
 
+Katika mfano wa cheti, DAT hutiwa sahihi kwa algoriti ya `ML-DSA-65` inayostahimili mashambulizi ya kompyuta za kwanta. Huduma ya uthibitishaji hukagua sahihi kwa ufunguo wa umma.
+
 | Jina | Matumizi | Cheti cha uthibitishaji pekee |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Haitumiki |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Haitumiki |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Haitumiki |
-| `ECDSA-P256` | ECDSA P-256 | Inatumika |
-| `ECDSA-P384` | ECDSA P-384 | Inatumika |
-| `ECDSA-P521` | ECDSA P-521 | Inatumika |
 | `ML-DSA-44` | FIPS 204 | Inatumika |
 | `ML-DSA-65` | FIPS 204 | Inatumika |
 | `ML-DSA-87` | FIPS 204 | Inatumika |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Haitumiki |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Haitumiki |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Haitumiki |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Inatumika |
 
 HMAC hutumia ufunguo uleule kusaini na kuthibitisha, kwa hiyo kuupa seva ya uthibitishaji ufunguo pia huipa uwezo wa kutoa tokeni. Katika mazingira yanayohitaji kutenganisha mamlaka ya utoaji, tumia ECDSA/ML-DSA na vyeti vya uthibitishaji pekee.
 

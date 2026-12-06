@@ -32,13 +32,14 @@ const captionAnchor = computed(() => {
   const id = view === 'order' ? 'orders' : view === 'login' ? 'auth' : 'cms'
   const [x, y] = nodes.find(node => node.id === id)!.position
   const [gatewayX] = nodes.find(node => node.id === 'gateway')!.position
-  const anchorX = view === 'order' ? x + width * (compact.value ? .16 : -.22) : x
-  const anchorY = view === 'order' ? y - height * .27 : y - height / 2 - 3
+  const below = compact.value && view === 'login'
+  const anchorX = compact.value && view === 'order' ? x + width / 3 : x
   const units = (distance: number) => `${100 * distance / viewport.width}cqw`
   return {
     '--pin-x': units(anchorX - viewport.x),
-    '--pin-y': units(anchorY),
-    '--safe-left': `calc(${units(gatewayX + width / 2 - viewport.x)} + 6px)`,
+    '--caption-offset': units((below ? y : viewport.height - y) + height / 2),
+    '--safe-left': view === 'order' ? `calc(${units(gatewayX + width / 2 - viewport.x)} + 12px)` : '6px',
+    '--safe-right': view === 'sync' && !compact.value ? `calc(${units(viewport.width + viewport.x - x - width / 2)} + 12px)` : '6px',
   }
 })
 let motion: ReturnType<typeof createServiceNetworkMotion> | undefined
@@ -146,7 +147,9 @@ onBeforeUnmount(() => {
 .stage-wrap {
   background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--sub) 20%, transparent) .75px, transparent 1px) 0 0 / 15px 15px, var(--mesh-paper);
 }
-.stage { position: relative; margin-inline: auto; container-type: inline-size }
+.stage { display: grid; margin-inline: auto; container-type: inline-size }
+.map, .caption-anchor { grid-area: 1 / 1; align-self: end }
+.compact[data-view="login"] :is(.map, .caption-anchor) { align-self: start }
 .compact .stage { max-inline-size: 27rem }
 .map { display: block; width: 100%; height: auto; pointer-events: none; user-select: none }
 .zone { fill: var(--wash); fill-opacity: .45; stroke: var(--indicator-border); stroke-dasharray: 5 4; stroke-width: 1; vector-effect: non-scaling-stroke }
@@ -205,21 +208,23 @@ onBeforeUnmount(() => {
 [data-network-packet]:not([data-kind="token"]) .token,
 [data-network-packet]:not([data-kind="certificate"]) .certificate { display: none }
 .caption-anchor {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  position: relative; z-index: 1; pointer-events: none;
+  --caption-tail: 5px;
+  margin-block: 6px calc(var(--caption-offset) + var(--caption-tail));
   --outline: color-mix(in srgb, var(--packet) 68%, var(--paper));
 }
+.compact[data-view="login"] .caption-anchor { margin-block: calc(var(--caption-offset) + var(--caption-tail)) 6px }
 .caption-anchor::after {
-  content: ''; position: absolute; left: var(--pin-x); top: var(--pin-y);
-  width: 7px; height: 7px; transform: translate(-50%, -50%) rotate(45deg);
+  content: ''; position: absolute; z-index: 2; left: var(--pin-x); top: 100%;
+  box-sizing: border-box; width: 7px; height: 7px; transform: translate(-50%, -50%) rotate(45deg);
   background: var(--paper); border-right: 1px solid var(--outline); border-bottom: 1px solid var(--outline);
 }
+.compact[data-view="login"] .caption-anchor::after { top: 0; transform: translate(-50%, -50%) rotate(225deg) }
 .caption {
-  position: absolute; left: var(--pin-x); top: var(--pin-y); z-index: 1; box-sizing: border-box;
-  width: max-content; max-width: min(23rem, calc(100cqw - var(--safe-left) - 6px)); padding: .4rem .65rem;
-  transform: translate(
-    clamp(calc(var(--safe-left) - var(--pin-x)), -50%, calc(100cqw - 6px - var(--pin-x) - 100%)),
-    max(-100%, calc(6px - var(--pin-y)))
-  );
+  position: relative; left: var(--pin-x); z-index: 1; box-sizing: border-box;
+  width: max-content; max-width: min(23rem, calc(100cqw - var(--safe-left) - var(--safe-right))); padding: .4rem .65rem;
+  margin-left: 0; margin-right: auto; overflow-wrap: anywhere;
+  transform: translateX(clamp(calc(var(--safe-left) - var(--pin-x)), -50%, calc(100cqw - var(--safe-right) - var(--pin-x) - 100%)));
   border: 1px solid var(--outline);
   border-radius: .4rem; background: var(--paper); color: var(--packet);
   text-align: start; font: 650 .82rem/1.35 var(--sans);

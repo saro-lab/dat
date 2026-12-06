@@ -19,6 +19,7 @@ Authorization 헤더의 Bearer 토큰을 검증하고,
 인증에 성공하면 SecurityContext에 사용자 정보를 넣어줘.
 
 로컬에서 DAT CMS를 실행해 두었고, 인증서는 SQLite에 저장하고 있어.
+발급 서비스는 ML-DSA-65로 DAT에 서명해.
 이 Spring 서버는 CMS API로 검증 전용 인증서를 받아 DAT를 검증해.
 
 CMS 서버 주소와 토큰 설정을 프로젝트에서 먼저 찾아보고,
@@ -36,6 +37,7 @@ CMS 서버 주소와 토큰 설정을 프로젝트에서 먼저 찾아보고,
 Kotlin, Spring Boot, Spring Security를 사용하는 프로젝트야.
 현재 보안 설정을 확인한 뒤 DAT 인증을 추가해줘.
 로컬에서 실행 중인 DAT CMS가 인증서를 SQLite에 저장하고 있어.
+발급 서비스는 ML-DSA-65로 DAT에 서명해.
 
 먼저 https://dat.saro.me/llms.txt 를 읽고
 DAT 규격, 인증서 동기화 방식과 공식 라이브러리 API를 확인해줘.

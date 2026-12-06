@@ -33,7 +33,7 @@ For manifest mode, set `overlay-ports` in `vcpkg-configuration.json` to the loca
 ```c
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <time.h>
 #include "dat/dat.h"
 
 int main(void) {
@@ -42,10 +42,10 @@ int main(void) {
     dat_certificate_t* cert = NULL;
     dat_error_t err = dat_certificate_create(
         1,                       /* cid */
-        0,                       /* issuance window start (unix seconds) */
+        (uint64_t)time(NULL),
         200,                     /* issuance window duration (seconds) */
         100,                     /* DAT TTL (seconds) */
-        DAT_SIG_ECDSA_P256,
+        DAT_SIG_ML_DSA_65,
         DAT_CRYPTO_IV_AES256_GCM,
         &cert);
     if (err != DAT_SUCCESS) { return 1; }

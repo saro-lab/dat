@@ -36,7 +36,7 @@ cert = Saro::Dat::DatCertificate.new(
   now,                                                     # dat_issuance_start_seconds
   20,                                                       # dat_issuance_duration_seconds
   1800,                                                     # dat_ttl_seconds
-  Saro::Dat::DatSignature.generate(Saro::Dat::DatSignatureAlgorithm::ECDSA_P256),
+  Saro::Dat::DatSignature.generate(Saro::Dat::DatSignatureAlgorithm::ML_DSA_65),
   Saro::Dat::DatCrypto.generate(Saro::Dat::DatCryptoAlgorithm::IV_AES256_GCM)
 )
 

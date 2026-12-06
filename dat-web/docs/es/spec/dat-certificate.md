@@ -36,17 +36,17 @@ Si el certificado se elimina en cuanto termina el periodo de emisión, los DAT y
 
 ## Algoritmos de firma
 
+En la demostración de certificados, los DAT se firman con el algoritmo poscuántico `ML-DSA-65`. El servicio de verificación comprueba la firma con la clave pública.
+
 | Nombre | Uso | Certificado exclusivo para verificación |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | No compatible |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | No compatible |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | No compatible |
-| `ECDSA-P256` | ECDSA P-256 | Compatible |
-| `ECDSA-P384` | ECDSA P-384 | Compatible |
-| `ECDSA-P521` | ECDSA P-521 | Compatible |
 | `ML-DSA-44` | FIPS 204 | Compatible |
 | `ML-DSA-65` | FIPS 204 | Compatible |
 | `ML-DSA-87` | FIPS 204 | Compatible |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | No compatible |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | No compatible |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | No compatible |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Compatible |
 
 HMAC usa la misma clave para firmar y verificar, de modo que entregar la clave a un servidor verificador también le permite emitir. En entornos que deben separar el permiso de emisión, utiliza ECDSA/ML-DSA y certificados exclusivos para verificación.
 

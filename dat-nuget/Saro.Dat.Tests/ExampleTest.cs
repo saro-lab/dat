@@ -14,7 +14,7 @@ public class ExampleTest
             now - 10,
             7200,
             1800,
-            DatSignatureAlgorithm.EcdsaP256,
+            DatSignatureAlgorithm.MlDsa65,
             DatCryptoAlgorithm.IvAes128Gcm
         );
 

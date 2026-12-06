@@ -15,6 +15,7 @@
   --user 10001:10001 \
   -v "$PWD/dat-cms-data:/data" \
   -e DB_URI='sqlite:/data/data.db' \
+  -e SINGLE_NODE='ML-DSA-65,IV-AES256-GCM' \
   -e TOKEN_MASTER='replace-with-a-secret' \
   -e TOKEN_CERT_FULL='replace-with-a-secret' \
   -e TOKEN_CERT_VERIFY='replace-with-a-secret' \
@@ -85,6 +86,7 @@ containers:
   --user 10001:10001 \
   -v "$PWD/dat-cms-data:/data" \
   -e DB_URI='sqlite:/data/data.db' \
+  -e SINGLE_NODE='ML-DSA-65,IV-AES256-GCM' \
   -e TOKEN_MASTER='replace-with-a-secret' \
   -e TOKEN_CERT_FULL='replace-with-a-secret' \
   -e TOKEN_CERT_VERIFY='replace-with-a-secret' \
@@ -155,6 +157,7 @@ containers:
   --user 10001:10001 \
   -v "$PWD/dat-cms-data:/data" \
   -e DB_URI='sqlite:/data/data.db' \
+  -e SINGLE_NODE='ML-DSA-65,IV-AES256-GCM' \
   -e TOKEN_MASTER='replace-with-a-secret' \
   -e TOKEN_CERT_FULL='replace-with-a-secret' \
   -e TOKEN_CERT_VERIFY='replace-with-a-secret' \

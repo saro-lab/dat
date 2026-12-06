@@ -19,6 +19,7 @@ Prüfe das Bearer-Token im Authorization-Header und
 lege bei erfolgreicher Authentifizierung die Benutzerdaten im SecurityContext ab.
 
 DAT CMS läuft bei mir lokal und speichert die Zertifikate in SQLite.
+Der ausstellende Dienst signiert DATs mit ML-DSA-65.
 Dieser Spring-Server ruft über die CMS-API reine Prüfzertifikate ab und verwendet sie zur Prüfung von DATs.
 
 Suche zuerst im Projekt nach der CMS-Serveradresse und der Tokenkonfiguration.
@@ -36,6 +37,7 @@ Mit diesem Prompt legen Sie die Authentifizierung und die Fehlerbehandlung im De
 Dieses Projekt verwendet Kotlin, Spring Boot und Spring Security.
 Prüfe die aktuelle Sicherheitskonfiguration und füge DAT-Authentifizierung hinzu.
 Die lokale DAT-CMS-Instanz speichert die Zertifikate in SQLite.
+Der ausstellende Dienst signiert DATs mit ML-DSA-65.
 
 Lies zuerst https://dat.saro.me/llms.txt und prüfe
 die DAT-Spezifikation, das Verfahren zur Zertifikatssynchronisierung und die API der offiziellen Bibliothek.

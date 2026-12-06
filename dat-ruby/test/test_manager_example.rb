@@ -12,7 +12,7 @@ class TestManager < Minitest::Test
       Time.now.to_i - 10,
       110,
       1800,
-      Saro::Dat::DatSignature.generate(Saro::Dat::DatSignatureAlgorithm::HMAC_SHA512_MFS),
+      Saro::Dat::DatSignature.generate(Saro::Dat::DatSignatureAlgorithm::ML_DSA_65),
       Saro::Dat::DatCrypto.generate(Saro::Dat::DatCryptoAlgorithm::IV_AES128_GCM)
     )]
     manager.import_certificates(cert)

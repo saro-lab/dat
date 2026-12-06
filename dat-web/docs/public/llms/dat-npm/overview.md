@@ -27,7 +27,7 @@ const now = BigInt(Math.floor(Date.now() / 1000))
 const certificate = new DatCertificate(
   255n,                 // cid
   now - 10n, 3600n, 1800n, // start, duration, ttl
-  await DatSignature.generate('ECDSA-P256'),
+  await DatSignature.generate('ML-DSA-65'),
   await DatCrypto.generate('IV-AES128-GCM'),
 )
 

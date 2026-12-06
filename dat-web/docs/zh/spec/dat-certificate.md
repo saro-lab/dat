@@ -36,17 +36,17 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 
 ## 签名算法
 
+证书演示使用后量子签名算法 `ML-DSA-65` 为 DAT 签名。验证服务使用公钥验证签名。
+
 | 名称 | 用途 | 仅验证证书 |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | 不支持 |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | 不支持 |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | 不支持 |
-| `ECDSA-P256` | ECDSA P-256 | 支持 |
-| `ECDSA-P384` | ECDSA P-384 | 支持 |
-| `ECDSA-P521` | ECDSA P-521 | 支持 |
 | `ML-DSA-44` | FIPS 204 | 支持 |
 | `ML-DSA-65` | FIPS 204 | 支持 |
 | `ML-DSA-87` | FIPS 204 | 支持 |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | 不支持 |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | 不支持 |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | 不支持 |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | 支持 |
 
 HMAC 使用同一密钥签名和验证，因此向验证服务器提供该密钥也会授予签发权。在需要分离签发权的环境中，请使用 ECDSA/ML-DSA 和仅验证证书。
 

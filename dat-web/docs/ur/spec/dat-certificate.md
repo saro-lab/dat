@@ -36,17 +36,17 @@ Issuance period ختم ہوتے ہی certificate حذف کرنے سے پہلے �
 
 ## Signature algorithms
 
+سرٹیفکیٹ کی مثال میں DAT پر دستخط کرنے کے لیے پوسٹ کوانٹم الگورتھم `ML-DSA-65` استعمال ہوتا ہے۔ تصدیقی سروس عوامی کلید سے دستخط کی جانچ کرتی ہے۔
+
 | نام | مقصد | Verify-only certificate |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | معاون نہیں |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | معاون نہیں |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | معاون نہیں |
-| `ECDSA-P256` | ECDSA P-256 | معاون |
-| `ECDSA-P384` | ECDSA P-384 | معاون |
-| `ECDSA-P521` | ECDSA P-521 | معاون |
 | `ML-DSA-44` | FIPS 204 | معاون |
 | `ML-DSA-65` | FIPS 204 | معاون |
 | `ML-DSA-87` | FIPS 204 | معاون |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | معاون نہیں |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | معاون نہیں |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | معاون نہیں |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | معاون |
 
 HMAC ایک ہی key سے sign اور verify کرتا ہے، اس لیے verifying server کو وہ key دینے سے issuance authority بھی ملتی ہے۔ جہاں issuance authority الگ رکھنی ہو وہاں ECDSA/ML-DSA اور verify-only certificates استعمال کریں۔
 

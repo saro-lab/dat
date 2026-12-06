@@ -36,17 +36,17 @@ cid.start.duration.ttl.sig-alg.crypto-alg.sig-key.crypto-key
 
 ## 서명 알고리즘
 
+인증서 데모는 DAT를 발급할 때 양자내성 전자서명 `ML-DSA-65`를 사용합니다. 검증 서비스는 공개키로 서명을 확인합니다.
+
 | 이름 | 용도 | 검증 전용 인증서 |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | 지원하지 않음 |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | 지원하지 않음 |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | 지원하지 않음 |
-| `ECDSA-P256` | ECDSA P-256 | 지원 |
-| `ECDSA-P384` | ECDSA P-384 | 지원 |
-| `ECDSA-P521` | ECDSA P-521 | 지원 |
 | `ML-DSA-44` | FIPS 204 | 지원 |
 | `ML-DSA-65` | FIPS 204 | 지원 |
 | `ML-DSA-87` | FIPS 204 | 지원 |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | 지원하지 않음 |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | 지원하지 않음 |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | 지원하지 않음 |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | 지원 |
 
 HMAC은 같은 키로 서명과 검증을 하므로 검증 서버에 키를 주면 발급도 가능합니다. 발급 권한을 분리해야 하는 환경에서는 ECDSA 또는 ML-DSA 검증 전용 인증서를 사용합니다.
 

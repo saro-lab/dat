@@ -11,7 +11,7 @@ class TestExample(unittest.TestCase):
         dat_manager = DatManager()
 
         now = int(time.time())
-        cert = DatCertificate(0, now - 10, 20, 1800, DatSignature.generate(DatSignatureAlgorithm.ECDSA_P256), DatCrypto.generate(DatCryptoAlgorithm.IV_AES128_GCM))
+        cert = DatCertificate(0, now - 10, 20, 1800, DatSignature.generate(DatSignatureAlgorithm.ML_DSA_65), DatCrypto.generate(DatCryptoAlgorithm.IV_AES128_GCM))
 
         dat_manager.import_certificates([cert])
 

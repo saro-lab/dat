@@ -13,6 +13,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The sit
 
 ### Changed
 
+- Use ML-DSA-65 in the certificate demo, CMS configuration examples, and SDK quick starts. Lead with post-quantum signatures in all 24 certificate guides.
+
 - Aligned all 24 AI integration guides with the Korean examples and linked each guide to CMS setup in the same language.
 - Renamed the homepage map “DAT System Flow” and balanced its desktop margins. Anchored captions to their servers and slowed login and order markers on mobile so short hops are easier to follow.
 - Distinguished certificate sync requests and responses on the homepage map with arrows to the CMS and sealed certificate icons on the return paths.
@@ -29,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The sit
 
 ### Fixed
 
+- Kept homepage flow captions clear of active servers and routes, including the order server and the mobile login path.
 - Start the development server on port 5173 and try successive ports when earlier ones are in use.
 - Resolved npm install-script warnings for esbuild, workerd, and the prebuilt macOS file watcher.
 

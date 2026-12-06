@@ -19,6 +19,7 @@ Thibitisha tokeni ya Bearer katika kichwa cha Authorization,
 na uthibitishaji ukifaulu weka taarifa za mtumiaji katika SecurityContext.
 
 Nimeanzisha DAT CMS kwenye kompyuta yangu, na inahifadhi vyeti katika SQLite.
+Huduma inayotoa DAT hutia sahihi tokeni hizo kwa ML-DSA-65.
 Seva hii ya Spring hupata vyeti vya uthibitishaji pekee kupitia API ya CMS na kuvitumia kuthibitisha DAT.
 
 Kwanza tafuta anwani ya seva ya CMS na mipangilio ya tokeni katika mradi.
@@ -36,6 +37,7 @@ Tumia ombi hili ukitaka kubainisha jinsi ya kuthibitisha maombi na kushughulikia
 Mradi huu unatumia Kotlin, Spring Boot na Spring Security.
 Kagua usanidi wa sasa wa usalama kisha ongeza uthibitishaji wa DAT.
 DAT CMS inaendeshwa kwenye kompyuta yangu na inahifadhi vyeti katika SQLite.
+Huduma inayotoa DAT hutia sahihi tokeni hizo kwa ML-DSA-65.
 
 Kwanza soma https://dat.saro.me/llms.txt na uhakiki
 kiwango cha DAT, mbinu ya kusawazisha vyeti na API rasmi ya maktaba.

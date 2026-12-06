@@ -7,7 +7,7 @@ describe('DAT Example Test', () => {
         const now = Unixtime.now().$time;
         const certificate = new DatCertificate(
             255, now - 10, 3600n, 1800n,
-            await DatSignature.generate("ECDSA-P256"),
+            await DatSignature.generate("ML-DSA-65"),
             await DatCrypto.generate("IV-AES128-GCM"),
         );
 

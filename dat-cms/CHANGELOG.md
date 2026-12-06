@@ -4,6 +4,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+### Changed
+
+- Use ML-DSA-65 in single-node configuration help.
+
 ### Fixed
 
 - Restored Docker and Podman image builds with `dat-cms/` as the build context.

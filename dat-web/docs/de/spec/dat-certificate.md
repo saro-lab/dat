@@ -36,17 +36,17 @@ Wird ein Zertifikat unmittelbar nach Ende des Ausstellungszeitraums gelöscht, k
 
 ## Signaturalgorithmen
 
+In der Zertifikatsdemo signiert der Aussteller DATs mit dem Post-Quanten-Signaturverfahren `ML-DSA-65`. Der prüfende Dienst verifiziert die Signatur mit dem öffentlichen Schlüssel.
+
 | Name | Verwendung | Zertifikat nur zur Prüfung |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Nicht unterstützt |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Nicht unterstützt |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Nicht unterstützt |
-| `ECDSA-P256` | ECDSA P-256 | Unterstützt |
-| `ECDSA-P384` | ECDSA P-384 | Unterstützt |
-| `ECDSA-P521` | ECDSA P-521 | Unterstützt |
 | `ML-DSA-44` | FIPS 204 | Unterstützt |
 | `ML-DSA-65` | FIPS 204 | Unterstützt |
 | `ML-DSA-87` | FIPS 204 | Unterstützt |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Nicht unterstützt |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Nicht unterstützt |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Nicht unterstützt |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Unterstützt |
 
 HMAC verwendet denselben Schlüssel zum Signieren und Prüfen. Erhält ein Prüfdienst den Schlüssel, kann er deshalb ebenfalls Tokens ausstellen. Verwenden Sie in Umgebungen mit getrennter Ausstellungsberechtigung ECDSA/ML-DSA und Zertifikate nur zur Prüfung.
 

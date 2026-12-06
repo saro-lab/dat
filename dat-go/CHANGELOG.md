@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8.x releases are fully wire- and API-compatible.
 
+## [Unreleased]
+
+### Changed
+
+- Use ML-DSA-65 in token issuance and verification examples.
+
 ## [4.8.0] - 2026-12-04
 
 ### Added

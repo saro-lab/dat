@@ -36,17 +36,17 @@ Le `cid` est le contrat public qui identifie une clé et ses plages temporelles.
 
 ## Algorithmes de signature
 
+Dans la démonstration, les DAT sont signés avec l’algorithme post-quantique `ML-DSA-65`. Le service de vérification utilise la clé publique pour vérifier la signature.
+
 | Nom | Rôle | Certificat verify-only |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Non pris en charge |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Non pris en charge |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Non pris en charge |
-| `ECDSA-P256` | ECDSA P-256 | Pris en charge |
-| `ECDSA-P384` | ECDSA P-384 | Pris en charge |
-| `ECDSA-P521` | ECDSA P-521 | Pris en charge |
 | `ML-DSA-44` | FIPS 204 | Pris en charge |
 | `ML-DSA-65` | FIPS 204 | Pris en charge |
 | `ML-DSA-87` | FIPS 204 | Pris en charge |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Non pris en charge |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Non pris en charge |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Non pris en charge |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Pris en charge |
 
 HMAC signe et vérifie avec la même clé. Fournir cette clé à un serveur de vérification lui confère donc également le pouvoir d’émission. Utilisez ECDSA/ML-DSA et des certificats verify-only dans les environnements où ce pouvoir doit être séparé.
 

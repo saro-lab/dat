@@ -52,10 +52,10 @@ use dat::crypto::DatCryptoAlgorithm;
 
 let cert = DatCertificate::generate(
     1,                              // cid
-    0,                              // issuance window start (unix seconds)
+    dat::util::now_unix_timestamp(),
     3600,                           // issuance window duration (seconds)
     900,                            // DAT TTL (seconds)
-    DatSignatureAlgorithm::HmacSha256Mfs,
+    DatSignatureAlgorithm::MlDsa65,
     DatCryptoAlgorithm::IvAes256Gcm,
 )?;
 

@@ -4,6 +4,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+### Changed
+
+- Use ML-DSA-65 in token issuance and verification examples.
+
 ## [4.8.0] - 2026-12-04
 
 ### Added

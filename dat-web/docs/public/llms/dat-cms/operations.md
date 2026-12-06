@@ -75,11 +75,11 @@ When `SINGLE_NODE` is non-empty, `dat-cms` registers one certificate immediately
 ```text
 # short form: just algorithms, default schedule/timing
 signature_algorithm,crypto_algorithm
-# e.g. HMAC-SHA512-MFS,IV-AES256-GCM
+# e.g. ML-DSA-65,IV-AES256-GCM
 
 # detailed form
 signature_algorithm,crypto_algorithm,cron,delay_seconds,duration_seconds,ttl_seconds
-# e.g. HMAC-SHA512-MFS,IV-AES256-GCM,0 0/30 * * * *,1200,10800,600
+# e.g. ML-DSA-65,IV-AES256-GCM,0 0/30 * * * *,1200,10800,600
 ```
 
 The short form defaults to cron `0 0/30 * * * *`, `delay=1200`, `duration=10800`, `ttl=600`. Algorithm names and the register-command arguments (delay `>= 0`, duration/ttl `> 0`, all `<= 315360000`) are validated at startup; an invalid value panics the process before it starts serving. If the initial registration fails (e.g. the database schema is not ready), the scheduler does not start and the server fails to come up. This is intended for a single-node/test deployment that self-provisions a rotating certificate; multi-node deployments should provision certificates explicitly through `POST /v1/cert/...` instead.

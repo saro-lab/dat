@@ -33,7 +33,7 @@ const char* dat_crypto_alg_to_str(dat_crypto_alg_t alg);
 dat_error_t  dat_crypto_alg_from_str(const char* s, dat_crypto_alg_t* out);
 ```
 
-`*_to_str`/`*_from_str` round-trip the exact DAT wire algorithm names (`HMAC-SHA256-MFS`, `ECDSA-P256`, `IV-AES128-GCM`, ...).
+`*_to_str`/`*_from_str` round-trip the exact DAT wire algorithm names (for example, `ML-DSA-65` and `IV-AES256-GCM`).
 
 ## Payload
 

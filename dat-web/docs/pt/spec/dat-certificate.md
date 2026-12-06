@@ -36,17 +36,17 @@ Se o certificado for removido assim que o período de emissão terminar, os DAT 
 
 ## Algoritmos de assinatura
 
+Na demonstração de certificados, os DATs são assinados com o algoritmo pós-quântico `ML-DSA-65`. O serviço de verificação usa a chave pública para verificar a assinatura.
+
 | Nome | Uso | Certificado exclusivo para verificação |
 | --- | --- | --- |
-| `HMAC-SHA256-MFS` | HMAC SHA-256 | Não suportado |
-| `HMAC-SHA384-MFS` | HMAC SHA-384 | Não suportado |
-| `HMAC-SHA512-MFS` | HMAC SHA-512 | Não suportado |
-| `ECDSA-P256` | ECDSA P-256 | Suportado |
-| `ECDSA-P384` | ECDSA P-384 | Suportado |
-| `ECDSA-P521` | ECDSA P-521 | Suportado |
 | `ML-DSA-44` | FIPS 204 | Suportado |
 | `ML-DSA-65` | FIPS 204 | Suportado |
 | `ML-DSA-87` | FIPS 204 | Suportado |
+| `HMAC-SHA256-MFS` | HMAC SHA-256 | Não suportado |
+| `HMAC-SHA384-MFS` | HMAC SHA-384 | Não suportado |
+| `HMAC-SHA512-MFS` | HMAC SHA-512 | Não suportado |
+| `ECDSA-P256`, `ECDSA-P384`, `ECDSA-P521` | ECDSA | Suportado |
 
 O HMAC usa a mesma chave para assinar e verificar. Portanto, fornecer a chave a um servidor verificador também permite que ele emita. Em ambientes que precisam separar a permissão de emissão, use ECDSA/ML-DSA e certificados exclusivos para verificação.
 
