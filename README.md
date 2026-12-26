@@ -11,16 +11,22 @@
 - [Quick Start](https://dat.saro.me/svc/docker-saro-lab-dat-cms)
 - [Download](https://github.com/saro-lab/dat/releases)
 
-## Clients
+## Platform versions
 
-- [Rust](https://github.com/saro-lab/dat/tree/master/dat-rust)
-- [Java, Kotlin](https://github.com/saro-lab/dat/tree/master/dat-maven)
-- [Javascript, Typescript](https://github.com/saro-lab/dat/tree/master/dat-npm)
-- [C#](https://github.com/saro-lab/dat/tree/master/dat-nuget)
-- [Python](https://github.com/saro-lab/dat/tree/master/dat-pypi)
-- [Go](https://github.com/saro-lab/dat/tree/master/dat-go)
-- [Ruby](https://github.com/saro-lab/dat/tree/master/dat-ruby)
-- [C/C++ (Vcpkg)](https://github.com/saro-lab/dat/tree/master/dat-vcpkg)
+| Platform | Project | Version |
+| --- | --- | --- |
+| DAT CMS | [dat-cms](dat-cms/) | [4.8.1](dat-cms/CHANGELOG.md) |
+| Web | [dat-web](dat-web/) | [4.8.1](dat-web/CHANGELOG.md) |
+| Rust | [dat-rust](dat-rust/) | [4.8.1](dat-rust/CHANGELOG.md) |
+| Java / Kotlin | [dat-maven](dat-maven/) | [4.8.1](dat-maven/CHANGELOG.md) |
+| JavaScript / TypeScript | [dat-npm](dat-npm/) | [4.8.1](dat-npm/CHANGELOG.md) |
+| C# / .NET | [dat-nuget](dat-nuget/) | [4.8.1](dat-nuget/CHANGELOG.md) |
+| Python | [dat-pypi](dat-pypi/) | [4.8.1](dat-pypi/CHANGELOG.md) |
+| Go | [dat-go](dat-go/v4/) | [4.8.1](dat-go/CHANGELOG.md) |
+| Ruby | [dat-ruby](dat-ruby/) | [4.8.1](dat-ruby/CHANGELOG.md) |
+| C / C++ | [dat-vcpkg](dat-vcpkg/) | [4.8.1](dat-vcpkg/CHANGELOG.md) |
+
+DAT releases in the same minor series are fully wire- and API-compatible.
 
 ## Algorithms
 

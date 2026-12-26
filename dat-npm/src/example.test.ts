@@ -1,5 +1,5 @@
-import {describe, it} from 'vitest';
-import {DatCertificate, DatCrypto, DatManager, DatSignature,} from "./index.test.js";
+import {describe, expect, it} from 'vitest';
+import {DatCertificate, DatCrypto, DatManager, DatSignature,} from "./index.js";
 import {Unixtime} from "infinite-unixtime";
 
 describe('DAT Example Test', () => {
@@ -17,19 +17,17 @@ describe('DAT Example Test', () => {
         const secureData = ">! secure data 암호화 데이터 @@@@"
 
         let dat = await manager.issue(plainData, secureData);
-        console.log(`dat: ${dat}`);
 
         let payload = await manager.parse(dat);
-        console.log(`payload: ${payload.plain} / ${payload.secure}`);
+        expect(payload).toMatchObject({plain: plainData, secure: secureData});
 
         let certificates = await manager.exports();
         await manager.imports(certificates, true);
 
         dat = await manager.issue(plainData, secureData);
-        console.log(`dat: ${dat}`);
 
         payload = await manager.parse(dat);
-        console.log(`payload: ${payload.plain} / ${payload.secure}`);
+        expect(payload).toMatchObject({plain: plainData, secure: secureData});
     });
 
 });

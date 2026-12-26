@@ -10,6 +10,8 @@ use axum::{Extension, Router};
 use serde::Deserialize;
 
 pub static API_VERSION: &str = "v1";
+const FULL: bool = false;
+const VERIFY_ONLY: bool = true;
 
 #[derive(Deserialize)]
 pub struct GetCertificateQuery {
@@ -19,10 +21,10 @@ pub struct GetCertificateQuery {
 pub fn router() -> Router<AppState> {
     Router::new()
         .route(format!("/{API_VERSION}/cert/{{signature_algorithm}}/{{crypto_algorithm}}/{{certificate_propagation_delay_seconds}}/{{dat_issuance_duration_seconds}}/{{dat_ttl_seconds}}").as_str(), post(generate_certificate))
-        .route(format!("/{API_VERSION}/certs").as_str(), get(get_certificate_list))
-        .route(format!("/{API_VERSION}/certs.json").as_str(), get(get_certificate_list_json))
-        .route(format!("/{API_VERSION}/certs/verify-only").as_str(), get(get_certificate_verify_only_list))
-        .route(format!("/{API_VERSION}/certs/verify-only.json").as_str(), get(get_certificate_verify_only_list_json))
+        .route(format!("/{API_VERSION}/certs").as_str(), get(get_certificate_list::<FULL>))
+        .route(format!("/{API_VERSION}/certs.json").as_str(), get(get_certificate_list_json::<FULL>))
+        .route(format!("/{API_VERSION}/certs/verify-only").as_str(), get(get_certificate_list::<VERIFY_ONLY>))
+        .route(format!("/{API_VERSION}/certs/verify-only.json").as_str(), get(get_certificate_list_json::<VERIFY_ONLY>))
         .route("/health", get(health))
         .route("/ip", get(ip))
         .route("/version", get(version))
@@ -77,82 +79,45 @@ pub async fn generate_certificate(
     Ok("OK".to_string())
 }
 
-pub async fn get_certificate_list(
+async fn get_certificate_list<const VERIFY: bool>(
     ApiQuery(params): ApiQuery<GetCertificateQuery>,
     Extension(ctx): Extension<RequestContext>,
     State(state): State<AppState>,
 ) -> ApiResult<String> {
-    ctx.is_cert_full()?;
-    let certs = state
-        .certificates
-        .list(
-            ListCertificatesQuery {
-                version: params.version.unwrap_or(0),
-                verify_only: false,
-            },
-            &state.db,
-        )
-        .await?;
-    tracing::info!("{} GET {} CERTIFICATES", ctx.ip(), certs.size());
+    let certs = list_certificates(&state, &ctx, params.version, VERIFY).await?;
     Ok(certs.export(params.version.is_some()))
 }
 
-pub async fn get_certificate_list_json(
+async fn get_certificate_list_json<const VERIFY: bool>(
     ApiQuery(params): ApiQuery<GetCertificateQuery>,
     Extension(ctx): Extension<RequestContext>,
     State(state): State<AppState>,
 ) -> ApiResult<Api<CertificateList>> {
-    ctx.is_cert_full()?;
-    let certs = state
-        .certificates
-        .list(
-            ListCertificatesQuery {
-                version: params.version.unwrap_or(0),
-                verify_only: false,
-            },
-            &state.db,
-        )
-        .await?;
-    tracing::info!("{} GET {} CERTIFICATES", ctx.ip(), certs.size());
+    let certs = list_certificates(&state, &ctx, params.version, VERIFY).await?;
     Ok(Api::ok(certs))
 }
 
-pub async fn get_certificate_verify_only_list(
-    ApiQuery(params): ApiQuery<GetCertificateQuery>,
-    Extension(ctx): Extension<RequestContext>,
-    State(state): State<AppState>,
-) -> ApiResult<String> {
-    ctx.is_cert_verify()?;
-    let certs = state
-        .certificates
-        .list(
-            ListCertificatesQuery {
-                version: params.version.unwrap_or(0),
-                verify_only: true,
-            },
-            &state.db,
-        )
-        .await?;
-    tracing::info!("{} GET {} VERIFY CERTIFICATES", ctx.ip(), certs.size());
-    Ok(certs.export(params.version.is_some()))
-}
-
-pub async fn get_certificate_verify_only_list_json(
-    ApiQuery(params): ApiQuery<GetCertificateQuery>,
-    Extension(ctx): Extension<RequestContext>,
-    State(state): State<AppState>,
-) -> ApiResult<Api<CertificateList>> {
-    ctx.is_cert_verify()?;
-    let certs = state
-        .certificates
-        .list(
-            ListCertificatesQuery {
-                version: params.version.unwrap_or(0),
-                verify_only: true,
-            },
-            &state.db,
-        )
-        .await?;
-    tracing::info!("{} GET {} VERIFY CERTIFICATES", ctx.ip(), certs.size());
-    Ok(Api::ok(certs))
+async fn list_certificates(
+    state: &AppState,
+    ctx: &RequestContext,
+    version: Option<i64>,
+    verify_only: bool,
+) -> ApiResult<CertificateList> {
+    if verify_only {
+        ctx.is_cert_verify()?;
+    } else {
+        ctx.is_cert_full()?;
+    }
+    let query = ListCertificatesQuery {
+        version: version.unwrap_or(0),
+        verify_only,
+    };
+    let certs = state.certificates.list(query, &state.db).await?;
+    let kind = if verify_only {
+        "VERIFY CERTIFICATES"
+    } else {
+        "CERTIFICATES"
+    };
+    tracing::info!("{} GET {} {}", ctx.ip(), certs.size(), kind);
+    Ok(certs)
 }

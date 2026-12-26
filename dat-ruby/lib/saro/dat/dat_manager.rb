@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'set'
 require_relative 'error'
 require_relative 'dat_certificate'
 require_relative 'dat'
@@ -23,39 +22,27 @@ module Saro
       def import_certificates(input_certs, clear: false)
         return 0 if input_certs.nil? || input_certs.empty?
 
-        seen_cids = Set.new
+        pending = {}
         input_certs.each do |cert|
-          if seen_cids.include?(cert.cid)
+          if pending.key?(cert.cid)
             raise Saro::Dat::Error.new(Saro::Dat::ErrorCode::CERT_DUPLICATE_CID, "duplicate cid #{cert.cid.to_s(16)}")
           end
-          seen_cids.add(cert.cid)
+          pending[cert.cid] = cert
         end
 
-        renew_count = 0
         @write_lock.synchronize do
           certificates = clear ? [] : @state.certificates.dup
-
-          cids = Set.new(certificates.map(&:cid))
-
-          input_certs.each do |cert|
-            next if cids.include?(cert.cid)
-
-            cids.add(cert.cid)
-            certificates << cert
-            renew_count += 1
-          end
+          certificates.each { |cert| pending.delete(cert.cid) }
+          certificates.concat(pending.values)
 
           certificates.reject!(&:expired)
           certificates.sort_by!(&:dat_issuance_end_seconds)
 
           issuer = certificates.reverse_each.find(&:issuable)
-
-          by_cid = {}
-          certificates.each { |cert| by_cid[cert.cid] = cert }
-
+          by_cid = certificates.to_h { |cert| [cert.cid, cert] }
           @state = State.new(issuer, certificates.freeze, by_cid.freeze).freeze
         end
-        renew_count
+        pending.size
       end
 
       def imports(format_str, clear: false)

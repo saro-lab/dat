@@ -1,3 +1,4 @@
+import {randomBase62} from "../test/helpers.js";
 import {assert, describe, it} from 'vitest';
 import {
     DatCertificate,
@@ -6,8 +7,7 @@ import {
     DatManager,
     DatSignature,
     DatSignatureAlgorithms,
-    randomBase62,
-} from "./index.test.js";
+} from "./index.js";
 import pLimit from 'p-limit';
 import {Unixtime} from "infinite-unixtime";
 
@@ -36,13 +36,7 @@ async function loops(multiThread: boolean, loop: number, certificates: DatCertif
 }
 
 describe('DAT Performance', () => {
-    it('DAT Performance', { timeout: 120000 }, async () => {
-
-        // @ts-ignore
-        if (process.env.BENCH != 'TEST') {
-            console.log('Ignore Bench Test if you want this test -> please type:\nnpm run bench\n')
-            return;
-        }
+    it.runIf(process.env.BENCH === 'TEST')('DAT Performance', { timeout: 120000 }, async () => {
 
         const loop = 10000;
         const now = Unixtime.now().time;

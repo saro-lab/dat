@@ -1,6 +1,6 @@
 # dat-npm API Reference
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-npm/src`. All methods that touch cryptography or CMS I/O are `async` and return `Promise`.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-npm/src`. All methods that touch cryptography or CMS I/O are `async` and return `Promise`.
 
 ## `Dat`
 
@@ -35,7 +35,7 @@ In-memory certificate set with issue/parse and CMS-style merge import. Not itsel
 | `constructor(issuer?, certificates?)` | `new DatManager(issuer: DatCertificate \| null = null, certificates: DatCertificate[] = [])` | |
 | `static from(certificates: DatCertificate[])` | `DatManager` | Convenience: builds an empty manager, then `importCertificates(certificates, true)`. |
 | `imports(format: string, clear = false)` | `Promise<number>` | Parses newline-separated certificate wire text, then calls `importCertificates`. |
-| `importCertificates(certificates: DatCertificate[], clear = false)` | `number` | Throws `DAT_CERT_DUPLICATE_CID` if the input list itself repeats a `cid`. `clear=false` merges: existing `cid`s win, new ones are added, expired ones are dropped. Returns the count of newly added (or, if `clear`, total) certificates. Recomputes the selected issuer as the last signable+issuable certificate. |
+| `importCertificates(certificates: DatCertificate[], clear = false)` | `number` | Throws `DAT_CERT_DUPLICATE_CID` if the input list itself repeats a `cid`. `clear=false` merges: existing `cid`s win, new ones are added, expired ones are dropped. A merge counts new CIDs before expiry filtering. A replacement returns the number retained after filtering. Recomputes the selected issuer as the last signable+issuable certificate. |
 | `exports(verifyOnly = false)` | `Promise<string>` | Newline-joined certificate wire lines. |
 | `find(cid: bigint)` | `DatCertificate \| null` | |
 | `issue(plain, secure)` | `Promise<string>` | `plain`/`secure`: `ArrayBufferLike \| Uint8Array \| string \| null \| undefined`. Throws `DAT_MANAGER_NO_CERTIFICATE` if empty, or `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE` (with cause) if none is currently signable. |

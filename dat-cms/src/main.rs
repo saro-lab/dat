@@ -2,6 +2,8 @@ use crate::env::ENV;
 use std::process::ExitCode;
 use std::time::Duration;
 
+#[cfg(test)]
+mod cms_contract_stress_test;
 mod cron;
 mod dto;
 mod entity;

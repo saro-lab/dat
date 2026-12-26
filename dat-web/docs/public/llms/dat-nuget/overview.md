@@ -1,8 +1,8 @@
 # saro-dat (C# / .NET) — Overview
 
-This document targets DAT 4.8.0 and later for the `dat-nuget` client (NuGet package `saro-dat`, namespace `Saro.Dat`, targets `net8.0`/`net10.0`). All 4.8.x releases are fully wire- and API-compatible. The full DAT wire protocol, certificate grammar, and CMS v1 contract are documented at [https://dat.saro.me/llms.txt](https://dat.saro.me/llms.txt) and apply unchanged to this client.
+This document targets DAT 4.8.1 for the `dat-nuget` client (NuGet package `saro-dat`, namespace `Saro.Dat`, targets `net8.0`/`net10.0`). All 4.8.x releases are fully wire- and API-compatible. The full DAT wire protocol, certificate grammar, and CMS v1 contract are documented at [https://dat.saro.me/llms.txt](https://dat.saro.me/llms.txt) and apply unchanged to this client.
 
-ML-DSA uses `BouncyCastle.Cryptography` `2.7.0` on both targets. The runtime dependency `Microsoft.Extensions.Logging.Abstractions` is `10.0.15` for `net8.0` and `11.0.0` for `net10.0`. The test project uses `Microsoft.NET.Test.Sdk` `18.12.0` for both targets.
+ML-DSA uses `BouncyCastle.Cryptography` `2.7.0` on both targets. The runtime dependency `Microsoft.Extensions.Logging.Abstractions` is `10.0.16` for `net8.0` and `11.0.1` for `net10.0`. The test project uses `Microsoft.NET.Test.Sdk` `18.13.0` for both targets.
 
 ## Install
 

@@ -1,6 +1,6 @@
 # dat-rust Overview
 
-This document targets DAT 4.8.0 and later for the `dat` crate (`dat-rust`). All 4.8.x releases are fully wire- and API-compatible.
+This document targets DAT 4.8.1 for the `dat` crate (`dat-rust`). All 4.8.x releases are fully wire- and API-compatible.
 
 [Protocol reference](https://dat.saro.me/llms.txt)
 
@@ -28,14 +28,14 @@ This split is a deliberate performance choice, not unfinished backend consolidat
 
 ```toml
 [dependencies]
-dat = "4.8.0"
+dat = "4.8.1"
 ```
 
 Enable CMS v1 client support (pulls in `tokio` with the `time` feature and `reqwest`) with the `dat_cms` feature, or the `full` feature (`dat_cms` + `tracing` log lines):
 
 ```toml
 [dependencies]
-dat = { version = "4.8.0", features = ["full"] }
+dat = { version = "4.8.1", features = ["full"] }
 ```
 
 See docs.rs for the full list of feature flags.
@@ -97,4 +97,4 @@ let token = manager.issue("route=a", "user-id=42")?;
 
 ## Post-quantum signatures
 
-Use `DatSignatureAlgorithm::MlDsa65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires aws-lc-rs 1.19.0. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)
+Use `DatSignatureAlgorithm::MlDsa65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires aws-lc-rs 1.20.0. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)

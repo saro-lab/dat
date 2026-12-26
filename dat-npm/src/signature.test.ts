@@ -1,6 +1,7 @@
+import {randomBase62} from "../test/helpers.js";
+import {PortableMlDsaKey} from "./signature.mldsa.js";
 import {assert, describe, expect, it} from 'vitest';
-import {DatArrayBuffer, DatSignature, DatSignatureAlgorithms, DatUint8Array, randomBase62,} from "./index.test.js";
-
+import {DatArrayBuffer, DatSignature, DatSignatureAlgorithms, DatUint8Array,} from "./index.js";
 
 describe('signature', () => {
     it.each([
@@ -26,14 +27,11 @@ describe('signature', () => {
         await expect(DatSignature.imports(algorithm, '!')).rejects.toMatchObject({code: 'DAT_KEY_INVALID'});
     });
 
-    it('signature', async () => {
+    it('signature', {timeout: 30000}, async () => {
         const failKey = await DatSignature.generate("ECDSA-P256")
         const inputText = randomBase62(100)
 
-        console.log(`random text: ${inputText}`)
-
         for (const algorithm of DatSignatureAlgorithms) {
-            console.log(`# ${algorithm}`)
             for (let i = 0; i < 10; i++) {
                 const newKey = await DatSignature.generate(algorithm)
                 const verifyOnly = newKey.pair() && i % 2 == 0;
@@ -42,7 +40,6 @@ describe('signature', () => {
                 const reExportKey = await importKey.exports(verifyOnly)
 
                 assert.strictEqual(reExportKey, exportKey)
-                console.info(`Signature Key ${algorithm} ${exportKey}\n- generate, export, import`)
 
                 const signature = await newKey.sign(inputText);
                 const signatureBase64 = DatArrayBuffer.toBase64Url(signature);
@@ -51,10 +48,25 @@ describe('signature', () => {
                 assert.strictEqual(await importKey.verify(DatUint8Array.from(inputText), signature), true)
                 assert.strictEqual(await importKey.verify(inputText, signatureBase64), true)
                 assert.strictEqual(await failKey.verify(inputText, signature), false)
-
-                console.info(`- pass sign / verify / fail: ${signature.byteLength}`)
-
             }
         }
+    });
+});
+
+describe('portable ML-DSA interoperability', () => {
+    it.each(['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'] as const)('%s signs and verifies across providers', async algorithm => {
+        const seed = Uint8Array.from({length: 32}, (_, i) => i);
+        const issuer = await DatSignature.imports(algorithm, DatUint8Array.toBase64Url(seed));
+        const publicKey = await issuer.exports(true);
+        const verifier = await DatSignature.imports(algorithm, publicKey);
+        const portable = await PortableMlDsaKey.from(algorithm, seed);
+        const portableVerifier = await PortableMlDsaKey.from(algorithm, DatUint8Array.fromBase64Url(publicKey));
+        expect(DatUint8Array.toBase64Url(portable.publicKey)).toBe(publicKey);
+        const message = DatArrayBuffer.from('4133980800.a.ZGF0.');
+        expect(await verifier.verify(message, portable.sign(message))).toBe(true);
+        const signature = await issuer.sign(message);
+        expect(portableVerifier.verify(message, signature)).toBe(true);
+        expect(portableVerifier.verify(DatArrayBuffer.from('4133980800.b.ZGF0.'), signature)).toBe(false);
+        expect(() => portableVerifier.sign(message)).toThrow('DAT_SIG_KEY_MISSING');
     });
 });

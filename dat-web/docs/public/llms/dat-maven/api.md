@@ -1,6 +1,6 @@
 # dat-maven API Reference
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-maven/src/main/kotlin/me/saro/dat/`. Package identity: Maven `me.saro:dat`. All classes below are `me.saro.dat.dat.*` unless noted.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-maven/src/main/kotlin/me/saro/dat/`. Package identity: Maven `me.saro:dat`. All classes below are `me.saro.dat.dat.*` unless noted.
 
 ## `DatManager`
 
@@ -21,7 +21,7 @@ DatManager.newInstance(): DatManager
 | `exportsIds` | `exportsIds(): List<Long>` | Held certificate IDs (decimal `Long`, not the hex wire form) |
 | `exportsCertificates` | `exportsCertificates(): List<DatCertificate>` | Defensive-cloned snapshot of held certificates |
 | `exports` | `exports(verifyOnly: Boolean): String` | Newline-joined wire-format certificate text; `verifyOnly = true` strips signing authority per algorithm rules |
-| `imports` | `imports(format: String, clear: Boolean): Int` | Parses newline-delimited wire-format certificates and merges/replaces. Returns the count of newly added certificates. Throws `DatException(CERT_DUPLICATE_CID)` if the input itself repeats a `cid` |
+| `imports` | `imports(format: String, clear: Boolean): Int` | Parses newline-delimited wire-format certificates and merges/replaces. A merge counts new CIDs before expiry filtering. A successful replacement (`clear=true`) returns `0`. Throws `DatException(CERT_DUPLICATE_CID)` if the input itself repeats a `cid` |
 | `imports` | `imports(certificates: List<DatCertificate>, clear: Boolean): Int` | Same merge semantics for already-parsed certificates |
 
 `imports(..., clear = false)` is a `clear=false` merge: an existing `cid` in the manager wins over a repeated `cid` in the input, expired certificates are dropped, and the issuer is recomputed from the merged set — matching the CMS v1 import contract in the main protocol document.

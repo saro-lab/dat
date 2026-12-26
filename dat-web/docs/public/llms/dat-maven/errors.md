@@ -1,6 +1,6 @@
 # dat-maven Error Contract
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
 
 Errors surface as `me.saro.dat.exception.DatException` (a `RuntimeException`). Its message is `"<code>"` or `"<code>: <detail>"` when a detail string was supplied.
 

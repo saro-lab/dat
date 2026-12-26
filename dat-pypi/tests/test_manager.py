@@ -29,22 +29,13 @@ class TestManager(unittest.TestCase):
                 for _ in range(30):
                     i += 1
                     cert = generate_certificate(i, sa, ca)
-                    manager.import_certificates([cert], False)
+                    assert manager.import_certificates([cert], False) == 1
                     dat = DatManager._issue(cert, original_plain, original_secure)
                     dat_list.append(dat)
 
-        print(f"DAT Manager Import : {len(dat_list)} Certificates")
-
-        manager_full_export = manager.exports(False)
-
-
         reimport_full_manager = DatManager()
-        reimport_full_manager.imports(manager_full_export)
-
+        assert reimport_full_manager.imports(manager.exports()) == len(dat_list)
         dat_list.append(reimport_full_manager.issue(original_plain, original_secure))
-
-        print(f"DAT Manager Re-Import")
-        print(f"ISSUE {len(dat_list)} DAT")
 
         for dat in dat_list:
             dat1 = manager.parse(dat)
@@ -53,7 +44,6 @@ class TestManager(unittest.TestCase):
             assert dat1.secure == original_secure
             assert dat4.plain == original_plain
             assert dat4.secure == original_secure
-            print(f"PARSE DAT: {dat}")
 
 if __name__ == "__main__":
     unittest.main()

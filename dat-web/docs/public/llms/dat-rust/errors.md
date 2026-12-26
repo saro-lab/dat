@@ -1,6 +1,6 @@
 # dat-rust Error Reference
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
 
 `dat::error::DatError` is a `Clone + Eq + std::error::Error` enum. Match on `.code()` (the stable `DAT_*` string), not the enum variant name or the `Display`/message text, for cross-language and cross-version stability.
 

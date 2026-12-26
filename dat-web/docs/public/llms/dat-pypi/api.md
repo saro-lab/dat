@@ -1,6 +1,6 @@
 # dat-pypi API reference
 
-Source-verified against `dat-pypi/src/saro_dat/*.py`. This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Package/module: `saro_dat`.
+Source-verified against `dat-pypi/src/saro_dat/*.py`. This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. Package/module: `saro_dat`.
 
 ## `DatManager`
 
@@ -8,7 +8,7 @@ Certificate-holding manager with no network I/O. Use it directly when certificat
 
 | Method | Signature | Behavior |
 | --- | --- | --- |
-| `import_certificates` | `(input_certs: List[DatCertificate], clear: bool = False) -> int` | Merge (`clear=False`) or replace (`clear=True`) certificates; returns the number of newly added certificates. Raises `DatError(CERT_DUPLICATE_CID)` if `input_certs` itself repeats a `cid` |
+| `import_certificates` | `(input_certs: List[DatCertificate], clear: bool = False) -> int` | Merge (`clear=False`) or replace (`clear=True`) certificates. Returns the count of new CIDs before expiry filtering. Empty input preserves the store even with `clear=True`. Raises `DatError(CERT_DUPLICATE_CID)` if `input_certs` itself repeats a `cid` |
 | `imports` | `(format_str: str, clear: bool = False) -> int` | Parse newline-separated certificate wire lines, then `import_certificates` |
 | `exports` | `(verify_only: bool = False) -> str` | Serialize held certificates as newline-joined wire lines |
 | `issue` | `(plain: bytes \| str \| None, secure: bytes \| str \| None) -> str` | Issue a DAT with the currently selected issuer certificate |

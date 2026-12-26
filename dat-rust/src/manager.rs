@@ -3,12 +3,21 @@ use crate::dat::Dat;
 use crate::error::DatError;
 use crate::payload::DatPayload;
 use crate::util::{encode_base64_url_out, now_unix_timestamp, to_hex_u64_out};
-use itertools::Itertools;
+use std::collections::HashSet;
 use std::sync::{PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 struct DatManagerState {
-    issuer: Option<DatCertificate>,
+    issuer: Option<usize>,
     certificates: Vec<DatCertificate>,
+}
+
+impl DatManagerState {
+    fn certificate(&self, cid: u64) -> Result<&DatCertificate, DatError> {
+        self.certificates
+            .iter()
+            .find(|cert| cert.cid == cid)
+            .ok_or(DatError::CertNotFound)
+    }
 }
 
 pub struct DatManager {
@@ -75,8 +84,8 @@ impl DatManager {
 
     pub fn issue(&self, plain: &str, secure: &str) -> Result<String, DatError> {
         let state = self.read()?;
-        if let Some(certificate) = state.issuer.as_ref() {
-            Self::_issue(certificate, plain, secure)
+        if let Some(index) = state.issuer {
+            Self::_issue(&state.certificates[index], plain, secure)
         } else if state.certificates.is_empty() {
             Err(DatError::ManagerNoCertificate)
         } else {
@@ -91,13 +100,7 @@ impl DatManager {
         dat: impl TryInto<Dat, Error = E>,
     ) -> Result<DatPayload, DatError> {
         let dat = dat.try_into().map_err(Into::into)?;
-        let cid = dat.cid;
-        let state = self.read()?;
-        if let Some(certificate) = state.certificates.iter().find(|x| x.cid == cid) {
-            Self::_parse(certificate, dat)
-        } else {
-            Err(DatError::CertNotFound)
-        }
+        Self::_parse(self.read()?.certificate(dat.cid)?, dat)
     }
 
     pub fn parse_without_verify<E: Into<DatError>>(
@@ -105,13 +108,7 @@ impl DatManager {
         dat: impl TryInto<Dat, Error = E>,
     ) -> Result<DatPayload, DatError> {
         let dat = dat.try_into().map_err(Into::into)?;
-        let cid = dat.cid;
-        let state = self.read()?;
-        if let Some(certificate) = state.certificates.iter().find(|x| x.cid == cid) {
-            Self::_parse_without_verify(certificate, dat)
-        } else {
-            Err(DatError::CertNotFound)
-        }
+        Self::_parse_without_verify(self.read()?.certificate(dat.cid)?, dat)
     }
 
     pub fn export_cids(&self) -> Vec<u64> {
@@ -164,50 +161,37 @@ impl DatManager {
             return Ok(0);
         }
 
-        let mut apply_certs: usize = 0;
-        let mut ids = new_certificates.iter().map(|x| x.cid).collect::<Vec<u64>>();
-        ids.sort();
-        ids.dedup();
-        if ids.len() != new_certificates.len() {
-            return Err(DatError::CertDuplicateCid);
-        }
-
-        let mut state = self.write()?;
-
-        let mut certificates = if clear {
-            vec![]
-        } else {
-            state
-                .certificates
-                .iter()
-                .map(|x| x.try_clone())
-                .collect::<Result<Vec<DatCertificate>, DatError>>()?
-        };
-
-        for certificate in new_certificates {
-            if !certificates.contains(&certificate) {
-                certificates.push(certificate);
-                apply_certs += 1;
+        let mut incoming = HashSet::with_capacity(new_certificates.len());
+        for cert in &new_certificates {
+            if !incoming.insert(cert.cid) {
+                return Err(DatError::CertDuplicateCid);
             }
         }
 
-        let certificates = certificates
-            .into_iter()
-            .filter(|certificate| !certificate.expired())
-            .sorted_by(|a, b| a.dat_issuance_end_seconds.cmp(&b.dat_issuance_end_seconds))
-            .collect::<Vec<DatCertificate>>();
+        let mut state = self.write()?;
+        let mut certificates = if clear {
+            new_certificates
+        } else {
+            for cert in &state.certificates {
+                incoming.remove(&cert.cid);
+            }
+            let mut merged = std::mem::take(&mut state.certificates);
+            merged.extend(
+                new_certificates
+                    .into_iter()
+                    .filter(|cert| incoming.contains(&cert.cid)),
+            );
+            merged
+        };
 
-        let issuer = certificates
-            .iter()
-            .rev()
-            .find(|x| x.issuable())
-            .map(|x| x.try_clone())
-            .transpose()?;
-
-        state.issuer = issuer;
-        state.certificates = certificates;
-
-        Ok(apply_certs)
+        certificates.retain(|cert| !cert.expired());
+        certificates.sort_by_key(|cert| cert.dat_issuance_end_seconds);
+        let issuer = certificates.iter().rposition(DatCertificate::issuable);
+        *state = DatManagerState {
+            issuer,
+            certificates,
+        };
+        Ok(incoming.len())
     }
 
     pub fn _issue<U: AsRef<[u8]>>(

@@ -6,7 +6,7 @@
 
 The SDK supports Node.js 24+ and uses ES modules (`import`). Its Base64Url and hexadecimal codecs also work on runtimes that lack the corresponding `Uint8Array` methods. DAT fields use unpadded Base64Url with zero unused trailing bits.
 
-This guide targets DAT 4.8.0. All 4.8.x releases are fully wire- and API-compatible.
+This guide targets [DAT 4.8.1](https://github.com/saro-lab/dat#platform-versions). All 4.8.x releases are fully wire- and API-compatible.
 
 For post-quantum token signatures, select `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` with either DAT AES-GCM algorithm. The issuer certificate stores a 32-byte seed in the signature key field. A verify-only certificate stores the raw public key in that field and retains the AES key. The SDK uses native Web Crypto when supported and loads `@noble/post-quantum` on demand for runtimes without the required ML-DSA operations. Upgrade verifiers before introducing a new ML-DSA certificate into their CMS feed.
 

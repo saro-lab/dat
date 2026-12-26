@@ -7,7 +7,7 @@
 
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <PackageId>saro-dat</PackageId>
-        <Version>4.8.0</Version>
+        <Version>4.8.1</Version>
         <Authors>Marker Seoul</Authors>
         <Company>SARO</Company>
 
@@ -34,8 +34,8 @@
 
     <ItemGroup>
       <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
-      <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" Condition="'$(TargetFramework)' == 'net8.0'" />
-      <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+      <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
+      <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" Condition="'$(TargetFramework)' == 'net10.0'" />
     </ItemGroup>
 
 </Project>

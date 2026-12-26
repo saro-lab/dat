@@ -12,12 +12,8 @@ fn rand_string() -> String {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(debug_assertions, ignore = "release benchmark")]
 async fn crypto_copy_test() {
-    if cfg!(debug_assertions) {
-        println!("performance test is disabled in debug mode.");
-        return;
-    }
-
     let loop_size = 10000;
     let mut len = 0;
 

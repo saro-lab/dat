@@ -1,5 +1,5 @@
 import {assert, describe, it} from 'vitest';
-import {DatArrayBuffer, DatArrayBufferLike, DatBytes, DatUint8Array,} from "../index.test.js";
+import {DatArrayBuffer, DatArrayBufferLike, DatBytes, DatUint8Array,} from "../index.js";
 
 describe('Dat Util', () => {
 

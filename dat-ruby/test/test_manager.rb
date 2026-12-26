@@ -47,33 +47,17 @@ class TestManager < Minitest::Test
     Saro::Dat::DatSignatureAlgorithm.all.each do |sa|
       Saro::Dat::DatCryptoAlgorithm.all.each do |ca|
         10.times do
-          begin
-            i += 1
-            cert = generate_certificate(i, sa, ca)
-            manager.import_certificates([cert], clear: false)
-            dat = Saro::Dat::DatManager._issue(cert, original_plain, original_secure)
-            dat_list << dat
-          rescue OpenSSL::Cipher::CipherError
-          end
+          i += 1
+          cert = generate_certificate(i, sa, ca)
+          assert_equal 1, manager.import_certificates([cert], clear: false)
+          dat_list << Saro::Dat::DatManager._issue(cert, original_plain, original_secure)
         end
       end
     end
 
-    puts "DAT Manager Import : #{dat_list.length} Certificates"
-
-    manager_full_export = manager.exports(false)
-
     reimport_full_manager = Saro::Dat::DatManager.new
-    reimport_full_manager.imports(manager_full_export)
-
-    begin
-      dat_list << reimport_full_manager.issue(original_plain, original_secure)
-    rescue OpenSSL::Cipher::CipherError
-    end
-
-
-    puts "DAT Manager Re-Import"
-    puts "ISSUE #{dat_list.length} DAT"
+    assert_equal dat_list.size, reimport_full_manager.imports(manager.exports)
+    dat_list << reimport_full_manager.issue(original_plain, original_secure)
 
     dat_list.each do |dat|
       dat1 = manager.parse(dat)
@@ -82,7 +66,6 @@ class TestManager < Minitest::Test
       assert_equal original_secure, dat1.secure
       assert_equal original_plain, dat4.plain
       assert_equal original_secure, dat4.secure
-      puts "PARSE DAT: #{dat}"
     end
   end
 end

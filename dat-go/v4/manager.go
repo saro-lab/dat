@@ -1,6 +1,7 @@
 package dat
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 	"strings"
@@ -41,7 +42,6 @@ func noIssuableCause(certificates []*Certificate) error {
 	case !signableSeen:
 		return ErrCertVerifyOnly
 	case notYet:
-
 		return ErrCertNotYetIssuable
 	case ended:
 		return ErrCertIssuanceEnded
@@ -73,11 +73,14 @@ func (m *Manager) Parse(datStr string) (Payload, error) {
 	return m.ParseDat(d)
 }
 
-func (m *Manager) ParseDat(dat *Dat) (Payload, error) {
+func (m *Manager) certificate(cid uint64) *Certificate {
 	m.mu.RLock()
-	cert := m.certIndex[dat.Cid]
-	m.mu.RUnlock()
+	defer m.mu.RUnlock()
+	return m.certIndex[cid]
+}
 
+func (m *Manager) ParseDat(dat *Dat) (Payload, error) {
+	cert := m.certificate(dat.Cid)
 	if cert == nil {
 		return Payload{}, ErrCertNotFound
 	}
@@ -93,10 +96,7 @@ func (m *Manager) ParseWithoutVerify(datStr string) (Payload, error) {
 }
 
 func (m *Manager) ParseDatWithoutVerify(dat *Dat) (Payload, error) {
-	m.mu.RLock()
-	cert := m.certIndex[dat.Cid]
-	m.mu.RUnlock()
-
+	cert := m.certificate(dat.Cid)
 	if cert == nil {
 		return Payload{}, ErrCertNotFound
 	}
@@ -162,54 +162,36 @@ func (m *Manager) Import(format string, clear bool) (int, error) {
 }
 
 func (m *Manager) ImportCertificates(newCertificates []*Certificate, clear bool) (int, error) {
-	ids := make(map[uint64]bool)
+	pending := make(map[uint64]bool, len(newCertificates))
 	for _, cert := range newCertificates {
-		if ids[cert.Cid] {
+		if pending[cert.Cid] {
 			return 0, ErrCertDuplicateCid
 		}
-		ids[cert.Cid] = true
+		pending[cert.Cid] = true
 	}
-
-	var renewCount int = 0
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	var certificates []*Certificate
-	if clear {
-		certificates = []*Certificate{}
-	} else {
-		certificates = slices.Clone(m.certificates)
-	}
-
-	for _, newCert := range newCertificates {
-		found := false
-		for _, cert := range certificates {
-			if cert.Cid == newCert.Cid {
-				found = true
-				break
-			}
-		}
-		if !found {
-			certificates = append(certificates, newCert)
-			renewCount++
+	var existing []*Certificate
+	if !clear {
+		existing = m.certificates
+		for _, cert := range existing {
+			delete(pending, cert.Cid)
 		}
 	}
 
-	var filtered []*Certificate
-	for _, cert := range certificates {
-		if !cert.Expired() {
-			filtered = append(filtered, cert)
+	certificates := make([]*Certificate, 0, len(existing)+len(pending))
+	certificates = append(certificates, existing...)
+	for _, cert := range newCertificates {
+		if pending[cert.Cid] {
+			certificates = append(certificates, cert)
 		}
 	}
 
+	filtered := slices.DeleteFunc(certificates, (*Certificate).Expired)
 	slices.SortFunc(filtered, func(a, b *Certificate) int {
-		if a.DatIssuanceEndSeconds < b.DatIssuanceEndSeconds {
-			return -1
-		} else if a.DatIssuanceEndSeconds > b.DatIssuanceEndSeconds {
-			return 1
-		}
-		return 0
+		return cmp.Compare(a.DatIssuanceEndSeconds, b.DatIssuanceEndSeconds)
 	})
 
 	var issuer *Certificate
@@ -229,7 +211,7 @@ func (m *Manager) ImportCertificates(newCertificates []*Certificate, clear bool)
 	m.certificates = filtered
 	m.certIndex = certIndex
 
-	return renewCount, nil
+	return len(pending), nil
 }
 
 func (m *Manager) IssueWithCertificate(certificate *Certificate, plain, secure string) (string, error) {

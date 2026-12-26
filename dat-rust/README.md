@@ -6,7 +6,7 @@
 
 ## ML-DSA signatures
 
-This document targets DAT 4.8.0. All 4.8.x releases are fully wire- and API-compatible.
+This document targets [DAT 4.8.1](https://github.com/saro-lab/dat#platform-versions). All 4.8.x releases are fully wire- and API-compatible.
 
 Use `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` in the certificate signing-algorithm field. The signing key field holds a 32-byte seed for issuance or the raw public key for verification, encoded with unpadded Base64URL. Sign the original token body with pure ML-DSA and an empty context. Verify-only certificates retain the AES key. Give ML-DSA certificates a separate CMS feed until every consumer supports them.
 

@@ -1,6 +1,6 @@
 # DAT CMS — Operations Reference
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-cms/Dockerfile`, `dat-cms/src/env.rs`, `dat-cms/src/cron.rs`, and `dat-cms/src/services/cert_service.rs`.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-cms/Dockerfile`, `dat-cms/src/env.rs`, `dat-cms/src/cron.rs`, and `dat-cms/src/services/cert_service.rs`.
 
 ## Container
 
@@ -12,9 +12,9 @@ podman build --memory=16g --memory-swap=-1 \
   --manifest docker.io/sarolab/dat-cms:latest .
 ```
 
-With Docker, run `docker build -t sarolab/dat-cms:4.8.0 .` from `dat-cms/`, or `docker build -t sarolab/dat-cms:4.8.0 ./dat-cms` from the repository root.
+With Docker, run `docker build -t sarolab/dat-cms:4.8.1 .` from `dat-cms/`, or `docker build -t sarolab/dat-cms:4.8.1 ./dat-cms` from the repository root.
 
-The Dockerfile builds with the pinned `rust:1.100.1-alpine3.24` image (musl static target, `RUSTFLAGS=-C target-feature=+crt-static`) and produces a `scratch` runtime image containing the static `dat-cms` binary, the CA certificate bundle, and an empty `/data` directory owned by UID/GID `10001:10001`.
+The Dockerfile builds with the pinned `rust:1.100.1-alpine3.25` image (musl static target, `RUSTFLAGS=-C target-feature=+crt-static`) and produces a `scratch` runtime image containing the static `dat-cms` binary, the CA certificate bundle, and an empty `/data` directory owned by UID/GID `10001:10001`.
 
 - Runs as non-root `USER 10001:10001`.
 - The image binary carries `cap_net_bind_service=ep` so the non-root user can bind to port 80.
@@ -34,7 +34,7 @@ docker run --rm -p 8088:80 \
   -e TOKEN_MASTER='masterToken' \
   -e TOKEN_CERT_FULL='fullToken' \
   -e TOKEN_CERT_VERIFY='verifyToken' \
-  sarolab/dat-cms:4.8.0
+  sarolab/dat-cms:4.8.1
 ```
 
 With `DB_URI` omitted, the image starts with SQLite at `/data/data.db` without a volume mount. To retain the database when replacing the container, mount persistent storage at `/data`, writable by UID/GID `10001:10001`.

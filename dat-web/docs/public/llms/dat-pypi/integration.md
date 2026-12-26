@@ -1,5 +1,7 @@
 # dat-pypi integration checklist
 
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
+
 Python-specific checklist derived from the shared DAT integration checklist ([dat.saro.me/llms.txt](https://dat.saro.me/llms.txt)). See [api.md](./api.md) for exact signatures and [errors.md](./errors.md) for the error catalog.
 
 ## Role and certificate deployment

@@ -2,11 +2,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
-#ifdef _WIN32
-#include <windows.h>
-#else
-#include <time.h>
-#endif
 #ifdef DAT_CMS_CURL
 #include "../include/dat/dat_cms.h"
 
@@ -29,12 +24,13 @@ static void example_log_fn(dat_log_level_t level, const char* message, void* use
 int main(void) {
 #ifndef DAT_CMS_CURL
     printf("CMS support not compiled in, skipping.\n");
-    return 0;
+    return 77;
 #else
-    const char* url = "http://localhost:8088";
+    const char* url = getenv("DAT_TEST_CMS_URL");
+    if (!url) return 77;
     const char* token = "1234";
     bool verify_only = false;
-    uint64_t interval_seconds = 1;
+    uint64_t interval_seconds = 0;
     dat_log_fn_t log_fn = example_log_fn;
 
     dat_cms_manager_t* manager = NULL;
@@ -52,6 +48,8 @@ int main(void) {
         printf("initial sync failed: %s (retry=%s)\n",
                dat_error_code(sync_err),
                dat_error_retry(sync_err) == DAT_RETRY_TRANSIENT ? "transient" : "permanent");
+        dat_cms_manager_free(manager);
+        return 1;
     }
 
     static const char* plain  = "Unicode 유니코드 ユニコード 万国码 يونيكود यूनिकोड Юникод 🦄💻";
@@ -77,14 +75,7 @@ int main(void) {
     }
     free(dat_str);
 
-#ifdef _WIN32
-    Sleep(5000);
-#else
-    struct timespec ts = { 5, 0 };
-    nanosleep(&ts, NULL);
-#endif
-
     dat_cms_manager_free(manager);
-    return 0;
+    return err == DAT_SUCCESS ? 0 : 1;
 #endif
 }

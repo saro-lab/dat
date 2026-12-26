@@ -1,6 +1,6 @@
 # dat-vcpkg API Reference
 
-This document targets DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible. It describes the headers in `include/dat/`: `dat.h`, `dat_cms.h`, `dat_error.h`. This is a C API (usable from C++ via `extern "C"`) — see [overview.md](./overview.md).
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. It describes the headers in `include/dat/`: `dat.h`, `dat_cms.h`, `dat_error.h`. This is a C API (usable from C++ via `extern "C"`) — see [overview.md](./overview.md).
 
 ## Ownership rules
 
@@ -123,6 +123,7 @@ dat_error_t dat_manager_parse_without_verify_with_cert(const dat_certificate_t* 
 ```
 
 - `import(..., clear=false, ...)` merges: an existing `cid` is kept, new ones are added, expired ones are dropped, and a duplicate `cid` within the same input rejects the whole call with `DAT_CERT_DUPLICATE_CID`.
+- For a successful nonempty import, `count_out` counts new CIDs before expiry filtering. Empty wire input preserves both the store and `count_out`.
 - `dat_manager_parse_without_verify*` returns fields without signature verification — **never** use its output for authentication or authorization (see [integration.md](./integration.md)).
 - `dat_manager_issuable_cause` returns `DAT_SUCCESS` when an issuable certificate exists, `DAT_MANAGER_NO_CERTIFICATE` when the manager holds none, or the specific `DAT_CERT_*` cause (`DAT_CERT_NOT_YET_ISSUABLE`, `DAT_CERT_ISSUANCE_ENDED`, `DAT_CERT_EXPIRED`, `DAT_CERT_VERIFY_ONLY`) otherwise. This is the C substitute for the exception-chained cause other languages expose via `cause`/`__cause__`/`InnerException`.
 

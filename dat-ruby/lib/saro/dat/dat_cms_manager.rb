@@ -205,6 +205,7 @@ module Saro
         @token = ""
         @verify_only = false
         @interval_seconds = 60
+        @timeouts = {}
       end
 
       def uri(uri)
@@ -233,12 +234,12 @@ module Saro
       end
 
       def connect_timeout_seconds(seconds)
-        @connect_timeout_seconds = seconds
+        @timeouts[:connect_timeout_seconds] = seconds
         self
       end
 
       def sync_timeout_seconds(seconds)
-        @sync_timeout_seconds = seconds
+        @timeouts[:sync_timeout_seconds] = seconds
         self
       end
 
@@ -268,8 +269,7 @@ module Saro
           token: @token,
           interval_seconds: @interval_seconds,
           verify_only: @verify_only,
-          connect_timeout_seconds: @connect_timeout_seconds,
-          sync_timeout_seconds: @sync_timeout_seconds
+          **@timeouts
         )
       end
     end

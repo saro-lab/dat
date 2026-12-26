@@ -13,12 +13,8 @@ fn rand_string() -> String {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(debug_assertions, ignore = "release benchmark")]
 async fn ecdsa() {
-    if cfg!(debug_assertions) {
-        println!("performance test is disabled in debug mode.");
-        return;
-    }
-
     let loop_size = 10000;
 
     let mut text = "가나다".to_string();
@@ -57,12 +53,8 @@ async fn ecdsa() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(debug_assertions, ignore = "release benchmark")]
 async fn ring() {
-    if cfg!(debug_assertions) {
-        println!("performance test is disabled in debug mode.");
-        return;
-    }
-
     let loop_size = 10000;
 
     let mut text = "가나다".to_string();
@@ -125,12 +117,8 @@ async fn ring() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(debug_assertions, ignore = "release benchmark")]
 async fn aws() {
-    if cfg!(debug_assertions) {
-        println!("performance test is disabled in debug mode.");
-        return;
-    }
-
     let loop_size = 10000;
 
     let mut text = "가나다".to_string();

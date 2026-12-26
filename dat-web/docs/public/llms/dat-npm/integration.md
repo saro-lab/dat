@@ -1,6 +1,6 @@
 # dat-npm Integration Checklist
 
-This document targets DAT 4.8.0 and later for `saro-dat`. All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
+This document targets DAT 4.8.1 for `saro-dat`. All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
 
 ## Runtime and packaging
 
@@ -16,6 +16,12 @@ Run `npm ci` in `dat-web` to install both the site and its sibling SDK. For SDK-
 Run `npm run dev` in `dat-web` and open the `Local` URL printed by VitePress. The server tries 5173, 5174, and so on until it finds a free port. To start at a different port, run `npm run dev -- --port 5200`.
 
 The site approves version-specific install scripts for esbuild and workerd. Both projects use the prebuilt macOS watcher from fsevents and disable its install script.
+
+## README versions
+
+From the repository root, run `npm --prefix dat-web run readme:sync` after a version change. The docs build and the `npm version` hooks in `dat-web` and `dat-npm` also run this step. Use `npm --prefix dat-web run readme:check` to check for stale entries without writing files.
+
+The [platform version table](https://github.com/saro-lab/dat#platform-versions) and SDK README targets use each project's package version. Go uses the first numbered release in `dat-go/CHANGELOG.md`. Performance sections retain the versions used for measurement.
 
 ## Role and certificate deployment
 

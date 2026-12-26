@@ -1,6 +1,6 @@
 # dat-vcpkg Error Contract
 
-This document targets DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible. It describes the stable public error strings. This catalog has **57 public `DAT_*` codes**: 47 client/common codes (all reachable through this C library's `dat_error_t`) and 10 CMS-server-only codes (server-side JSON `code` values this library never returns directly — a non-2xx CMS response is instead mapped to one of the `DAT_CMS_*` client codes below).
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. It describes the stable public error strings. This catalog has **57 public `DAT_*` codes**: 47 client/common codes (all reachable through this C library's `dat_error_t`) and 10 CMS-server-only codes (server-side JSON `code` values this library never returns directly — a non-2xx CMS response is instead mapped to one of the `DAT_CMS_*` client codes below).
 
 ```text
 DAT_<AREA>_<REASON>

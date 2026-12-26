@@ -4,8 +4,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+### Added
+
+- Run the README version sync when `npm version` changes the SDK version.
+
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Added regression tests for CMS retries and issuer rotation, expiry boundaries, binary payloads and ML-DSA interoperability.
+
 ### Changed
 
+- Separated CMS transport, response validation and certificate updates.
+- Updated @noble/post-quantum to 0.8.1, TypeScript to 7.1.2 and Node.js types to 26.6.12.
 - Use ML-DSA-65 in token issuance and verification examples.
 
 ### Fixed

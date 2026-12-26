@@ -47,9 +47,10 @@ static dat_manager_t* issuable_manager(uint64_t cid) {
 static char* with_expire(const char* token, uint64_t expire) {
     const char* rest = strchr(token, '.');
     ASSERT_TRUE(rest);
-    char* out = malloc(strlen(token) + 32);
+    size_t size = strlen(token) + 32;
+    char* out = malloc(size);
     ASSERT_TRUE(out);
-    sprintf(out, "%llu%s", (unsigned long long)expire, rest);
+    snprintf(out, size, "%llu%s", (unsigned long long)expire, rest);
     return out;
 }
 
@@ -79,22 +80,20 @@ static void test_malformed_token_shapes(void) {
 
     ASSERT_CODE(dat_manager_parse(m, "1.2.3", &out), "DAT_TOKEN_MALFORMED");
 
-    char* extra = malloc(strlen(token) + 8);
-    sprintf(extra, "%s.extra", token);
-    ASSERT_CODE(dat_manager_parse(m, extra, &out), "DAT_TOKEN_MALFORMED");
-    free(extra);
+    size_t size = strlen(token) + 8;
+    char* malformed = malloc(size);
+    ASSERT_TRUE(malformed);
+    snprintf(malformed, size, "%s.extra", token);
+    ASSERT_CODE(dat_manager_parse(m, malformed, &out), "DAT_TOKEN_MALFORMED");
 
-    char* signed_expire = malloc(strlen(token) + 2);
-    sprintf(signed_expire, "+%s", token);
-    ASSERT_CODE(dat_manager_parse(m, signed_expire, &out), "DAT_TOKEN_MALFORMED");
-    free(signed_expire);
+    snprintf(malformed, size, "+%s", token);
+    ASSERT_CODE(dat_manager_parse(m, malformed, &out), "DAT_TOKEN_MALFORMED");
 
     const char* d1 = strchr(token, '.');
     const char* d2 = strchr(d1 + 1, '.');
-    char* bad_cid = malloc(strlen(token) + 8);
-    sprintf(bad_cid, "%.*s.zz%s", (int)(d1 - token), token, d2);
-    ASSERT_CODE(dat_manager_parse(m, bad_cid, &out), "DAT_TOKEN_MALFORMED");
-    free(bad_cid);
+    snprintf(malformed, size, "%.*s.zz%s", (int)(d1 - token), token, d2);
+    ASSERT_CODE(dat_manager_parse(m, malformed, &out), "DAT_TOKEN_MALFORMED");
+    free(malformed);
 
     free(token);
     dat_manager_free(m);

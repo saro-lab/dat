@@ -28,22 +28,6 @@ public class CmsFixtureTest
         Assert.That(cms.LastError!.Code, Is.EqualTo(DatErrorCode.CmsHttpStatus));
     }
 
-    private sealed class FixtureHandler : HttpMessageHandler
-    {
-        public int Status = 200;
-        public byte[] Body = Encoding.ASCII.GetBytes("0");
-        public bool Unreachable;
-
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            if (Unreachable) throw new HttpRequestException("fixture transport failure");
-            return Task.FromResult(new HttpResponseMessage((HttpStatusCode)Status) {
-                Content = new ByteArrayContent(Body),
-                RequestMessage = request
-            });
-        }
-    }
-
     private sealed class BlockingHandler : HttpMessageHandler
     {
         public bool Block;
@@ -150,5 +134,21 @@ public class CmsFixtureTest
             stream.Write(bytes);
         }
         return stream.ToArray();
+    }
+}
+
+internal sealed class FixtureHandler : HttpMessageHandler
+{
+    public int Status = 200;
+    public byte[] Body = Encoding.ASCII.GetBytes("0");
+    public bool Unreachable;
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        if (Unreachable) throw new HttpRequestException("fixture transport failure");
+        return Task.FromResult(new HttpResponseMessage((HttpStatusCode)Status) {
+            Content = new ByteArrayContent(Body),
+            RequestMessage = request
+        });
     }
 }

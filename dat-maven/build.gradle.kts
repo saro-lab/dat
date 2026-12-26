@@ -13,7 +13,7 @@ plugins {
 
 val datGroupId = "me.saro"
 val datArtifactId = "dat"
-val datVersion = "4.8.0"
+val datVersion = "4.8.1"
 
 group = datGroupId
 version = datVersion
@@ -28,21 +28,24 @@ dependencies {
 
 	testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
-    testImplementation("ch.qos.logback:logback-classic:1.6.8")
+    testImplementation("ch.qos.logback:logback-classic:1.6.10")
 }
 
 java {
     withJavadocJar()
     withSourcesJar()
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
 }
 
 tasks.withType<Test> {
 	useJUnitPlatform {
-        excludeTags("benchmark")
+        if (!project.hasProperty("includeBenchmarks")) excludeTags("benchmark")
     }
 	testLogging {
-        events("passed", "skipped", "failed", "standardOut", "standardError")
-		showStandardStreams = true
+        events("passed", "skipped", "failed")
+        showStandardStreams = project.hasProperty("includeBenchmarks")
 	}
     jvmArgs("-XX:+TieredCompilation")
 }
@@ -54,23 +57,11 @@ tasks.withType<Javadoc>().configureEach {
 	}
 }
 
-configure<JavaPluginExtension> {
-	sourceCompatibility = JavaVersion.VERSION_17
-	targetCompatibility = JavaVersion.VERSION_17
-}
-
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
     }
 }
-
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
-    }
-}
-
 
 publishing {
     publications {

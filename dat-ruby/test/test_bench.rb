@@ -80,17 +80,7 @@ class TestBench < Minitest::Test
       Saro::Dat::DatSignatureAlgorithm::ECDSA_P521
     ].each do |sa|
       Saro::Dat::DatCryptoAlgorithm.all.each do |ca|
-        begin
-          certificates << Saro::Dat::DatCertificate.new(
-            0,
-            now - 10,
-            610,
-            60,
-            Saro::Dat::DatSignature.generate(sa),
-            Saro::Dat::DatCrypto.generate(ca)
-          )
-        rescue OpenSSL::Cipher::CipherError
-        end
+        certificates << Saro::Dat::DatCertificate.generate(0, now - 10, 610, 3600, sa, ca)
       end
     end
 

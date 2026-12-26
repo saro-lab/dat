@@ -38,29 +38,21 @@ class DatManager:
         self._certificates_by_cid: dict = {}
         self._write_lock = threading.Lock()
 
-
     def import_certificates(self, input_certs: List[DatCertificate], clear: bool = False) -> int:
         if not input_certs:
             return 0
 
-        seen_cids = set()
+        pending = {}
         for cert in input_certs:
-            if cert.cid in seen_cids:
+            if cert.cid in pending:
                 raise DatError(E.CERT_DUPLICATE_CID, f"duplicate cid {cert.cid:x}")
-            seen_cids.add(cert.cid)
+            pending[cert.cid] = cert
 
         with self._write_lock:
             certificates = [] if clear else list(self._certificates)
-            renew_count = 0
-
-            before_cids = set(map(lambda x: x.cid, certificates))
-
-            for cert in input_certs:
-                if cert.cid in before_cids:
-                    continue
-                before_cids.add(cert.cid)
-                certificates.append(cert)
-                renew_count += 1
+            for cert in certificates:
+                pending.pop(cert.cid, None)
+            certificates.extend(pending.values())
 
             certificates = [c for c in certificates if not c.expired()]
             certificates.sort(key=lambda x: x.dat_issuance_end_seconds)
@@ -70,29 +62,15 @@ class DatManager:
             self._certificates = tuple(certificates)
             self._certificates_by_cid = {c.cid: c for c in certificates}
 
-            return renew_count
-
+            return len(pending)
 
     def imports(self, format_str: str, clear: bool = False) -> int:
-        format_str = format_str.strip()
-        if not format_str:
-            return 0
-        certs = []
-        for line in format_str.split('\n'):
-            if line.strip():
-                certs.append(DatCertificate.imports(line.strip()))
+        lines = map(str.strip, format_str.split('\n'))
+        certs = [DatCertificate.imports(line) for line in lines if line]
         return self.import_certificates(certs, clear)
 
     def exports(self, verify_only: bool = False) -> str:
-        lines = []
-
-        for cert in self._certificates:
-            lines.append(cert.exports(verify_only))
-
-        return '\n'.join(lines)
-
-    def _find_unsafe(self, cid: int) -> Optional[DatCertificate]:
-        return self._certificates_by_cid.get(cid)
+        return '\n'.join(cert.exports(verify_only) for cert in self._certificates)
 
     def issue(self, plain: Union[bytes, str, None], secure: Union[bytes, str, None]) -> str:
         issuer = self._issuer

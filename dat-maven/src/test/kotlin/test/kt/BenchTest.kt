@@ -8,10 +8,12 @@ import me.saro.dat.dat.DatManager.Companion.issue
 import me.saro.dat.dat.DatManager.Companion.parse
 import me.saro.dat.dat.Payload
 import me.saro.dat.signature.DatSignatureAlgorithm
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.util.function.IntFunction
 import java.util.stream.IntStream
 
+@Tag("benchmark")
 class BenchTest {
     private fun stream(multiThread: Boolean, loop: Int): IntStream {
         val stream = IntStream.range(0, loop)

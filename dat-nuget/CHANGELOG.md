@@ -4,9 +4,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Regression tests for certificate rotation, failed imports and a Python 4.8.0 binary token.
+
 ### Changed
 
 - Use ML-DSA-65 in token issuance and verification examples.
+- Reused the certificate index during imports and consolidated duplicate checks.
+- Replaced the CMS example's network dependency with a test response.
+- Updated logging dependencies, the test SDK and NUnit analyzers.
 
 ## [4.8.0] - 2026-12-04
 

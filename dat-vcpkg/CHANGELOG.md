@@ -4,9 +4,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Regression tests for certificate rotation, failed imports and a Python 4.8.0 binary token.
+
 ### Changed
 
 - Use ML-DSA-65 in token issuance and verification examples.
+- Streamlined certificate merging and cleanup. Validated OpenSSL 4.1.1 and libcurl 8.24.0.
+- Enabled assertions in Release tests. Set `DAT_TEST_CMS_URL` to run the live example with test token `1234`.
 
 ## [4.8.0] - 2026-12-04
 

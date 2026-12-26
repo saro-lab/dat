@@ -1,6 +1,6 @@
 # DAT CMS — Overview
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
 
 The standalone Rust/axum server creates, stores, and distributes certificates through CMS v1. All DAT clients can sync with it or load certificates through another trusted channel. [Protocol reference](https://dat.saro.me/llms.txt)
 

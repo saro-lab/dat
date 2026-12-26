@@ -194,13 +194,13 @@ import { getGuideLocale } from '../src/guideLocales'
 
 const props = defineProps<{ guideKey: keyof typeof libraryGuides }>()
 const mlDsaProfiles: Record<string, { example: string; runtime: string }> = {
-  rust: { example: 'DatSignatureAlgorithm::MlDsa65', runtime: 'aws-lc-rs 1.19.0' },
+  rust: { example: 'DatSignatureAlgorithm::MlDsa65', runtime: 'aws-lc-rs 1.20.0' },
   java: { example: 'DatSignatureAlgorithm.ML_DSA_65', runtime: 'JVM 17+ · Bouncy Castle 1.87' },
-  javascript: { example: "'ML-DSA-65'", runtime: 'Node.js 24+ / WebCrypto · @noble/post-quantum 0.7.1' },
-  python: { example: 'DatSignatureAlgorithm.ML_DSA_65', runtime: 'Python 3.10+ · cryptography 51+' },
+  javascript: { example: "'ML-DSA-65'", runtime: 'Node.js 24+ / WebCrypto · @noble/post-quantum 0.8.1' },
+  python: { example: 'DatSignatureAlgorithm.ML_DSA_65', runtime: 'Python 3.10+ · cryptography 51.0.1+' },
   csharp: { example: 'DatSignatureAlgorithm.MlDsa65', runtime: '.NET 8 / 10 · Bouncy Castle 2.7.0' },
   go: { example: 'dat.MlDsa65', runtime: 'Go 1.25+ · CIRCL 1.6.5' },
-  ruby: { example: 'Saro::Dat::DatSignatureAlgorithm::ML_DSA_65', runtime: 'Ruby OpenSSL 4.0.2 · OpenSSL 3.5+' },
+  ruby: { example: 'Saro::Dat::DatSignatureAlgorithm::ML_DSA_65', runtime: 'Ruby OpenSSL 4.1.0 · OpenSSL 3.5+' },
   c: { example: 'DAT_SIG_ML_DSA_65', runtime: 'OpenSSL 3.5+' },
 }
 const guide = libraryGuides[props.guideKey]

@@ -75,7 +75,7 @@ async def benchmark(loop_size: int):
 
     for sa in DatSignatureAlgorithm:
         for ca in DatCryptoAlgorithm:
-            certificates.append(DatCertificate(0, now - 10, 610, 60, DatSignature.generate(sa), DatCrypto.generate(ca)))
+            certificates.append(DatCertificate(0, now - 10, 610, 3600, DatSignature.generate(sa), DatCrypto.generate(ca)))
 
     await loops(True, loop_size, certificates, plain, secure)
     await loops(False, loop_size, certificates, plain, secure)

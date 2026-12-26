@@ -4,7 +4,6 @@ use crate::dto::cert::{
     CachedCertificate, CertificateList, ListCertificatesQuery, RegisterCertificateCommand,
 };
 use crate::entity::dat_cms_cert;
-use crate::env::ENV;
 use dat::crypto::DatCryptoAlgorithm;
 use dat::error::DatError;
 use dat::signature::DatSignatureAlgorithm;
@@ -18,7 +17,6 @@ use std::future::Future;
 use std::ops::Deref;
 use std::str::FromStr;
 use std::sync::Arc;
-use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, RwLock};
 
@@ -40,16 +38,7 @@ impl CacheSnapshot {
         now.saturating_duration_since(self.refreshed_at) < self.ttl
     }
 
-    fn invalidated(&self) -> Self {
-        Self {
-            version: self.version,
-            certificates: self.certificates.clone(),
-            refreshed_at: Instant::now(),
-            ttl: Duration::ZERO,
-        }
-    }
-
-    fn retained_after_refresh_error(&self, ttl: Duration) -> Self {
+    fn with_ttl(&self, ttl: Duration) -> Self {
         Self {
             version: self.version,
             certificates: self.certificates.clone(),
@@ -137,7 +126,7 @@ impl CertificateService {
                 let last_known_good = { self.cache.read().await.clone() };
                 if let Some(snapshot) = last_known_good {
                     tracing::error!("certificate cache refresh failed; serving last good snapshot");
-                    let snapshot = Arc::new(snapshot.retained_after_refresh_error(self.cache_ttl));
+                    let snapshot = Arc::new(snapshot.with_ttl(self.cache_ttl));
                     *self.cache.write().await = Some(snapshot.clone());
                     Ok(snapshot)
                 } else {
@@ -160,7 +149,7 @@ impl CertificateService {
         let _refresh = self.cache_refresh.lock().await;
         let mut cache = self.cache.write().await;
         if let Some(snapshot) = cache.as_ref() {
-            *cache = Some(Arc::new(snapshot.invalidated()));
+            *cache = Some(Arc::new(snapshot.with_ttl(Duration::ZERO)));
         }
     }
 
@@ -173,7 +162,7 @@ impl CertificateService {
         C: ConnectionTrait + TransactionTrait,
     {
         for attempt in 0..REGISTER_RETRY_ATTEMPTS {
-            match register_internal(cmd.clone(), db).await {
+            match register_internal(&cmd, db).await {
                 Ok(result) => {
                     self.invalidate_cache().await;
                     return Ok(result);
@@ -202,17 +191,6 @@ fn is_retryable_transaction_error(err: &ApiError) -> bool {
         return false;
     };
     matches!(database.code().as_deref(), Some("1213") | Some("40001"))
-}
-
-static DEFAULT_SERVICE: LazyLock<CertificateService> =
-    LazyLock::new(|| CertificateService::new(Duration::from_secs(ENV.server.db_cache_secs)));
-
-#[allow(dead_code)]
-pub async fn list<C: ConnectionTrait>(
-    cmd: ListCertificatesQuery,
-    db: &C,
-) -> ApiResult<CertificateList> {
-    DEFAULT_SERVICE.list(cmd, db).await
 }
 
 async fn load_snapshot<C: ConnectionTrait>(
@@ -261,19 +239,8 @@ where
     }
 }
 
-#[allow(dead_code)]
-pub async fn register<C>(
-    cmd: RegisterCertificateCommand,
-    db: &C,
-) -> ApiResult<(NewCid, DeleteCount)>
-where
-    C: ConnectionTrait + TransactionTrait,
-{
-    DEFAULT_SERVICE.register(cmd, db).await
-}
-
 async fn register_internal<C>(
-    cmd: RegisterCertificateCommand,
+    cmd: &RegisterCertificateCommand,
     db: &C,
 ) -> ApiResult<(NewCid, DeleteCount)>
 where
@@ -300,7 +267,7 @@ where
 }
 
 async fn register_in_transaction<C: ConnectionTrait>(
-    cmd: RegisterCertificateCommand,
+    cmd: &RegisterCertificateCommand,
     db: &C,
 ) -> ApiResult<(NewCid, DeleteCount)> {
     let now = now_unix_timestamp() as i64;
@@ -400,10 +367,14 @@ mod tests {
 
         assert!(snapshot.is_fresh_at(refreshed_at + Duration::from_secs(29)));
         assert!(!snapshot.is_fresh_at(refreshed_at + Duration::from_secs(30)));
-        assert!(!snapshot.invalidated().is_fresh_at(Instant::now()));
+        assert!(
+            !snapshot
+                .with_ttl(Duration::ZERO)
+                .is_fresh_at(Instant::now())
+        );
         assert!(
             snapshot
-                .retained_after_refresh_error(Duration::from_secs(30))
+                .with_ttl(Duration::from_secs(30))
                 .is_fresh_at(Instant::now())
         );
     }
@@ -420,7 +391,8 @@ mod tests {
             dat_ttl_seconds: 60,
         };
 
-        let (cid, deleted) = register(cmd, &db).await.unwrap();
+        let service = CertificateService::new(Duration::ZERO);
+        let (cid, deleted) = service.register(cmd, &db).await.unwrap();
         assert!(!cid.is_empty());
         assert_eq!(deleted, 0);
         assert_eq!(dat_cms_cert::Entity::find().count(&db).await.unwrap(), 1);
@@ -517,7 +489,7 @@ mod tests {
             refreshed_at: Instant::now() - Duration::from_secs(31),
             ttl: Duration::from_secs(30),
         };
-        let retained = snapshot.retained_after_refresh_error(Duration::from_secs(30));
+        let retained = snapshot.with_ttl(Duration::from_secs(30));
         assert_eq!(retained.version, 9);
         assert!(retained.is_fresh_at(Instant::now()));
     }

@@ -4,7 +4,7 @@
 
 [Clients and algorithms](https://github.com/saro-lab/dat)
 
-This guide targets DAT 4.8.0. All 4.8.x releases are fully wire- and API-compatible.
+This guide targets [DAT 4.8.1](https://github.com/saro-lab/dat#platform-versions). All 4.8.x releases are fully wire- and API-compatible.
 
 Use `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` with an OpenSSL 3.5 or newer provider. A full ML-DSA certificate holds a 32-byte signing seed. Its verify-only export retains the public verification key and the AES decryption key. Synchronize a fresh certificate ID with all verifiers before issuing tokens with it.
 

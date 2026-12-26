@@ -1,15 +1,15 @@
 # DAT Ruby — API Reference
 
-This document targets DAT 4.8.0 and later for the `saro-dat` gem. All 4.8.x releases are fully wire- and API-compatible. This describes the actual API (`lib/saro/dat/*.rb`); all classes live under `Saro::Dat`.
+This document targets DAT 4.8.1 for the `saro-dat` gem. All 4.8.x releases are fully wire- and API-compatible. This describes the actual API (`lib/saro/dat/*.rb`); all classes live under `Saro::Dat`.
 
 ## `Saro::Dat::DatManager`
 
-In-process certificate store. Not thread-unsafe for writes: `import_certificates` takes an internal write lock and publishes a new immutable state atomically.
+In-process certificate store. `import_certificates` takes an internal write lock and publishes a new immutable state atomically.
 
 | Method | Signature | Behavior |
 | --- | --- | --- |
 | `new` | `DatManager.new` | Starts with an empty certificate state. |
-| `import_certificates` | `import_certificates(certs, clear: false)` | `certs` is an `Array<DatCertificate>`. Raises `DAT_CERT_DUPLICATE_CID` if the input array itself repeats a `cid`. Merge semantics (`clear: false`): existing `cid`s are kept as-is, new `cid`s are added, expired certificates are dropped, and the issuer is recomputed. Returns the count of newly added certificates. |
+| `import_certificates` | `import_certificates(certs, clear: false)` | `certs` is an `Array<DatCertificate>`. Raises `DAT_CERT_DUPLICATE_CID` if the input array itself repeats a `cid`. Merge semantics (`clear: false`): existing `cid`s are kept as-is, new `cid`s are added, expired certificates are dropped, and the issuer is recomputed. Returns the count of new CIDs before expiry filtering. Empty input preserves the store even with `clear: true`. |
 | `imports` | `imports(format_str, clear: false)` | Parses newline-separated certificate wire lines (as returned by a CMS plain-text response body, minus the version line) via `DatCertificate.imports`, then calls `import_certificates`. |
 | `exports` | `exports(verify_only = false)` | Serializes all held certificates as newline-joined wire text. `verify_only: true` exports the public signing key for ECDSA and ML-DSA certificates; raises `DAT_KEY_VERIFY_ONLY_UNSUPPORTED` per-key if an HMAC certificate is present (HMAC has no verify-only form). |
 | `issue` | `issue(plain, secure)` | Selects the current issuer certificate and returns a signed DAT wire string. Raises `DAT_MANAGER_NO_CERTIFICATE` (no certificates at all) or `DAT_MANAGER_NO_ISSUABLE_CERTIFICATE` (certificates exist but none is currently signable/in-window), with `.cause` set to the specific `DAT_CERT_*` reason. |
@@ -37,7 +37,7 @@ The constructor performs one best-effort `sync` synchronously before returning, 
 
 ### `Saro::Dat::DatCmsManager.builder` → `DatCmsManagerBuilder`
 
-Fluent builder; every setter returns `self`.
+Every setter returns `self`. Starting in 4.8.1 the builder and the constructor use the same timeout defaults.
 
 | Method | Default | Notes |
 | --- | --- | --- |

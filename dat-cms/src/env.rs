@@ -192,10 +192,11 @@ impl EnvToken {
         if token.is_empty() {
             return false;
         }
-        let token = token.to_string();
-        self.master.contains(&token)
-            || self.cert_full.contains(&token)
-            || self.cert_verify.contains(&token)
+        self.master
+            .iter()
+            .chain(&self.cert_full)
+            .chain(&self.cert_verify)
+            .any(|known| known == token)
     }
 
     fn warn_if_disabled(&self) {
@@ -228,11 +229,10 @@ impl EnvToken {
 
 fn env_token(key: &str) -> Vec<String> {
     let mut vec = Vec::new();
-    let regex_token = regex::Regex::new("^[a-zA-Z0-9]+$").expect("regex error");
     let tokens = env_str(key, "");
     if !tokens.is_empty() {
         for token in tokens.split(',') {
-            if !regex_token.is_match(token) {
+            if token.is_empty() || !token.bytes().all(|byte| byte.is_ascii_alphanumeric()) {
                 panic!("Tokens in {key} must be alphanumeric (a-z, A-Z, 0-9)");
             }
             vec.push(String::from(token));

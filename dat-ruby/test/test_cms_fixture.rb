@@ -6,7 +6,8 @@ require_relative './test_helper'
 class TestCmsFixture < Minitest::Test
   FIXTURE = JSON.parse(File.read(File.expand_path('fixtures/cms_v1_state_transitions.json', __dir__)))
 
-  Response = Struct.new(:code, :body)
+  include CmsHttpStub
+
   Http = Struct.new(:response) do
     def request(*)
       response
@@ -68,14 +69,5 @@ class TestCmsFixture < Minitest::Test
     else
       cms.sync_or_raise
     end
-  end
-
-  def with_http_start(replacement)
-    singleton = Net::HTTP.singleton_class
-    original = Net::HTTP.method(:start)
-    singleton.send(:define_method, :start, &replacement)
-    yield
-  ensure
-    singleton.send(:define_method, :start, original)
   end
 end

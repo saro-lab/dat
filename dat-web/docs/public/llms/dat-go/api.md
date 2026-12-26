@@ -1,6 +1,6 @@
 # dat-go API Reference
 
-This document targets DAT 4.8.x and later, for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible. Package name is `dat`.
+This document targets DAT 4.8.1 for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible. Package name is `dat`.
 
 ## Local manager (no CMS)
 
@@ -18,7 +18,7 @@ func NewManager() *Manager
 | `IssueWithCertificate` | `(m *Manager) IssueWithCertificate(certificate *Certificate, plain, secure string) (string, error)` | Bypasses issuer selection; uses the given certificate directly |
 | `ParseWithCertificate` | `(m *Manager) ParseWithCertificate(certificate *Certificate, dat *Dat) (Payload, error)` | Verifies against one specific certificate |
 | `ParseWithoutVerifyWithCertificate` | `(m *Manager) ParseWithoutVerifyWithCertificate(certificate *Certificate, dat *Dat) (Payload, error)` | Unverified, certificate-scoped |
-| `Import` | `(m *Manager) Import(format string, clear bool) (int, error)` | Imports certificate wire text; `clear=true` replaces the whole set, `clear=false` merges (existing `cid` wins) |
+| `Import` | `(m *Manager) Import(format string, clear bool) (int, error)` | Imports certificate wire text; `clear=true` replaces the whole set, `clear=false` merges (existing `cid` wins). The return value counts new CIDs before expiry filtering. Empty input with `clear=true` clears the store |
 | `ImportCertificates` | `(m *Manager) ImportCertificates(newCertificates []*Certificate, clear bool) (int, error)` | Same merge semantics as `Import`, from parsed `*Certificate` values |
 | `Export` | `(m *Manager) Export(verifyOnly bool) string` | Serializes held certificates back to wire text |
 | `ExportCertificates` | `(m *Manager) ExportCertificates() ([]*Certificate, error)` | Returns the held `*Certificate` values |

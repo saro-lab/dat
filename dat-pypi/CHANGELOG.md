@@ -4,8 +4,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Test 4.8.0 tokens, certificate rotation and CMS retries after a rejected batch.
+
 ### Changed
 
+- Simplify certificate imports and update cryptography to 51.0.1.
 - Use ML-DSA-65 in token issuance and verification examples.
 
 ## [4.8.0] - 2026-12-04

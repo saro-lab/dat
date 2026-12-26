@@ -5,9 +5,7 @@ import me.saro.dat.Unixtime
 import me.saro.dat.exception.DatErrorCode
 import me.saro.dat.exception.DatException
 import me.saro.dat.exception.DatResult
-import org.slf4j.LoggerFactory
 import java.util.concurrent.locks.ReentrantReadWriteLock
-import java.util.stream.Collectors
 import kotlin.concurrent.read
 import kotlin.concurrent.write
 
@@ -21,8 +19,9 @@ class DatManager private constructor(
     fun issue(plain: ByteArray, secure: ByteArray): DatResult<String> {
         return DatResult.runCatchingResult {
             lock.read {
-                if (issuer != null) {
-                    issue(issuer!!, plain, secure)
+                val current = issuer
+                if (current != null) {
+                    issue(current, plain, secure)
                 } else if (certificates.isEmpty()) {
                     DatResult.failure(DatException(DatErrorCode.MANAGER_NO_CERTIFICATE))
                 } else {
@@ -97,56 +96,36 @@ class DatManager private constructor(
     }
 
     fun imports(format: String, clear: Boolean): Int {
-        val list = if (format.isNotBlank()) {
-            format.lineSequence()
-                .filter { it.isNotBlank() }
-                .map { DatCertificate.parse(it) }
-                .toList()
-        } else {
-            listOf()
-        }
+        val list = format.lineSequence()
+            .filter { it.isNotBlank() }
+            .map { DatCertificate.parse(it) }
+            .toList()
         return imports(list, clear)
     }
 
     fun imports(certificates: List<DatCertificate>, clear: Boolean): Int {
-        if (certificates.size != certificates.distinctBy { it.cid }.size) {
+        val seen = HashSet<ULong>(certificates.size)
+        if (certificates.any { !seen.add(it.cid) }) {
             throw DatException(DatErrorCode.CERT_DUPLICATE_CID, "duplicate cid in the import list")
         }
 
-        var renew: Int = 0
-        val list = if (clear) {
-            certificates.stream()
-        } else {
-            val inList = exportsCertificates().toMutableList()
-            for (certificate in certificates) {
-                if (inList.none { it.cid == certificate.cid }) {
-                    renew++
-                    inList.add(certificate)
-                }
+        return lock.write {
+            val merged = if (clear) certificates else {
+                val retained = this.certificates.mapTo(ArrayList()) { it.clone() }
+                certificates.filterNotTo(retained) { it.cid in certificateMap }
             }
-            inList.stream()
-        }.filter { !it.expired }
-            .sorted(Comparator.comparing { it.datIssuanceEndSeconds })
-            .collect(Collectors.toList())
-
-        val issuer: DatCertificate? = list.findLast { it.issuable }?.clone()
-
-        val map = HashMap<ULong, DatCertificate>(list.size * 2)
-        for (certificate in list) {
-            map[certificate.cid] = certificate
+            val added = if (clear) 0 else merged.size - this.certificates.size
+            val ordered = merged.filterNot { it.expired }.sortedBy { it.datIssuanceEndSeconds }
+            val nextIssuer = ordered.lastOrNull { it.issuable }?.clone()
+            certificateMap = ordered.associateBy { it.cid }
+            this.certificates = ordered
+            issuer = nextIssuer
+            added
         }
-
-        lock.write {
-            this.certificates = list
-            this.certificateMap = map
-            this.issuer = issuer
-        }
-        return renew
     }
 
     companion object {
         private val DOT = '.'.code.toByte()
-        private val log = LoggerFactory.getLogger(DatManager::class.java)
 
         internal fun noIssuableCause(certificates: List<DatCertificate>): DatException {
             val now = Unixtime.now().toULong()

@@ -1,6 +1,6 @@
 # dat-rust API Reference
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-rust/src/{manager,cms_manager,certificate,payload,dat,error}.rs`. Module paths below assume `use dat::...`.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `dat-rust/src/{manager,cms_manager,certificate,payload,dat,error}.rs`. Module paths below assume `use dat::...`.
 
 ## `DatManager` (`dat::manager::DatManager`)
 
@@ -16,7 +16,7 @@ In-process certificate store. Not networked; `DatCmsManager` wraps one of these.
 | `export` | `fn export(&self, verify_only: bool) -> Result<String, DatError>` | Newline-joined certificate wire text for all held certificates |
 | `export_certificates` | `fn export_certificates(&self) -> Result<Vec<DatCertificate>, DatError>` | Cloned certificate objects |
 | `import` | `fn import(&self, format: &str, clear: bool) -> Result<usize, DatError>` | Parses newline-separated certificate wire text, then calls `import_certificates` |
-| `import_certificates` | `fn import_certificates(&self, new_certificates: Vec<DatCertificate>, clear: bool) -> Result<usize, DatError>` | `clear=false` merges (`DAT_CERT_DUPLICATE_CID` if the input itself repeats a `cid`; an existing `cid` in the store wins over a repeated one in `new_certificates`); `clear=true` replaces the store outright. Expired certificates are dropped after merge; the issuer is recomputed as the certificate with the latest issuance-window end that is currently `issuable()` |
+| `import_certificates` | `fn import_certificates(&self, new_certificates: Vec<DatCertificate>, clear: bool) -> Result<usize, DatError>` | `clear=false` merges (`DAT_CERT_DUPLICATE_CID` if the input itself repeats a `cid`; an existing `cid` in the store wins over a repeated one in `new_certificates`); `clear=true` replaces the store for nonempty input. Empty input leaves it intact. The return value counts new CIDs before expiry filtering. Expired certificates are dropped after merge; the issuer is recomputed as the certificate with the latest issuance-window end that is currently `issuable()` |
 
 `Dat` (`dat::dat::Dat`) implements `FromStr` and `TryFrom<&str>`/`TryFrom<String>` with `Error = DatError`, so `manager.parse("expire.cid.plain.secure.signature")` and `manager.parse(dat_string)` both work directly.
 

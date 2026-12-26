@@ -1,6 +1,6 @@
 # dat-pypi — Python DAT client
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
 
 ## What this library does
 
@@ -9,7 +9,7 @@ This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- an
 - Distribution name (PyPI): `saro-dat`
 - Import module name: `saro_dat` (underscore; distribution and import names differ)
 - Requires Python `>=3.10` (PEP 613 `typing.TypeAlias` floor)
-- Runtime dependency: `cryptography>=51.0.0`
+- Runtime dependency: `cryptography>=51.0.1`
 - Source suite passed on Python 3.10, 3.11, 3.12, and 3.13
 
 ## Install
@@ -46,4 +46,4 @@ finally:
 
 ## Post-quantum signatures
 
-Use `DatSignatureAlgorithm.ML_DSA_65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires Python 3.10+ with cryptography 51.0.0 or newer and an ML-DSA-capable backend. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)
+Use `DatSignatureAlgorithm.ML_DSA_65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires Python 3.10+ with cryptography 51.0.1 or newer and an ML-DSA-capable backend. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)

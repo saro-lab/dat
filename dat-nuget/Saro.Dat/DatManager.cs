@@ -123,8 +123,7 @@ public class DatManager : IDisposable
                 }
             }
 
-            if (certs.Count != certs.Select(c => c.Cid).Distinct().Count())
-                throw new DatException(DatErrorCode.CertDuplicateCid);
+            RequireUniqueCids(certs);
         }
         catch
         {
@@ -139,8 +138,7 @@ public class DatManager : IDisposable
     {
         if (certs is null)
             throw new DatException(DatErrorCode.ConfigArgumentInvalid, "certificate list is null");
-        if (certs.Count != certs.Select(c => c.Cid).Distinct().Count())
-            throw new DatException(DatErrorCode.CertDuplicateCid);
+        RequireUniqueCids(certs);
 
         var owned = new List<DatCertificate>(certs.Count);
         try
@@ -154,6 +152,13 @@ public class DatManager : IDisposable
         }
 
         return ImportsOwned(owned, clear);
+    }
+
+    private static void RequireUniqueCids(List<DatCertificate> certs)
+    {
+        var seen = new HashSet<long>(certs.Count);
+        foreach (var cert in certs)
+            if (!seen.Add(cert.Cid)) throw new DatException(DatErrorCode.CertDuplicateCid);
     }
 
     private int ImportsOwned(List<DatCertificate> certs, bool clear)
@@ -170,42 +175,34 @@ public class DatManager : IDisposable
         _lock.EnterWriteLock();
         try
         {
-            List<DatCertificate> list;
-            if (clear)
-            {
-                list = new List<DatCertificate>(certs.Count);
-                foreach (var c in certs)
-                {
-                    if (c.Expired) evicted.Add(c);
-                    else list.Add(c);
-                }
-                renewCount = list.Count;
-                evicted.AddRange(_certificates);
-            }
-            else
-            {
-                list = new List<DatCertificate>(_certificates);
-                foreach (var nc in certs)
-                {
-                    if (list.Any(c => c.Cid == nc.Cid))
-                    {
-                        evicted.Add(nc);
-                        continue;
-                    }
-                    list.Add(nc);
-                    renewCount++;
-                }
-                for (int i = list.Count - 1; i >= 0; i--)
-                {
-                    if (!list[i].Expired) continue;
-                    evicted.Add(list[i]);
-                    list.RemoveAt(i);
-                }
-            }
+            var list = new List<DatCertificate>(certs.Count + (clear ? 0 : _certificates.Count));
+            if (clear) evicted.AddRange(_certificates);
+            else list.AddRange(_certificates);
 
-            _certificates = list.OrderBy(c => c.DatIssuanceEndSeconds).ToList();
-            _certificatesByCid = _certificates.ToDictionary(c => c.Cid);
-            _issuer = _certificates.LastOrDefault(c => c.Issuable);
+            foreach (var incoming in certs)
+            {
+                if (!clear && _certificatesByCid.ContainsKey(incoming.Cid))
+                {
+                    evicted.Add(incoming);
+                    continue;
+                }
+                list.Add(incoming);
+            }
+            var added = list.Count - _certificates.Count;
+            list.RemoveAll(cert =>
+            {
+                if (!cert.Expired) return false;
+                evicted.Add(cert);
+                return true;
+            });
+            renewCount = clear ? list.Count : added;
+
+            var ordered = list.OrderBy(c => c.DatIssuanceEndSeconds).ToList();
+            var byCid = ordered.ToDictionary(c => c.Cid);
+            var issuer = ordered.LastOrDefault(c => c.Issuable);
+            _certificates = ordered;
+            _certificatesByCid = byCid;
+            _issuer = issuer;
         }
         finally { _lock.ExitWriteLock(); }
 

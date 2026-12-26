@@ -1,5 +1,7 @@
 # dat-pypi error contract
 
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
+
 `dat-pypi` raises `saro_dat.DatError`, a subclass of both `ValueError` and `RuntimeError`. Catch it with `except DatError as e:`.
 
 ```python

@@ -1,88 +1,68 @@
 package dat
 
 import (
-	"fmt"
-	"log/slog"
-	"os"
-	"sync"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"slices"
 	"testing"
-	"time"
 )
-
-var (
-	datCmsManager *CmsManager
-	once          sync.Once
-)
-
-func getCmsManager() (*CmsManager, error) {
-	if datCmsManager == nil {
-		return nil, fmt.Errorf("dat auto sync manager not initialized")
-	}
-	return datCmsManager, nil
-}
-
-func testAutoSync(t *testing.T) error {
-	manager, err := getCmsManager()
-	if err != nil {
-		return err
-	}
-
-	plain := "Unicode 유니코드 ユニコード 万国码 يونيكود यूनिकोड Юникод 🦄💻"
-	secure := "Ciphertext 암호문 暗号文 密文 Шифротекст Texte chiffré Geheimtext نص مشفر सिफरपाठ 🔐"
-
-	datStr, err := manager.Issue(plain, secure)
-	if err != nil {
-		return err
-	}
-
-	fmt.Printf("dat: %v\n", datStr)
-
-	payload, err := manager.Parse(datStr)
-	if err != nil {
-		return err
-	}
-
-	if plain != payload.PlainText() {
-		return fmt.Errorf("plain text mismatch: expected %q, got %q", plain, payload.PlainText())
-	}
-	if secure != payload.SecureText() {
-		return fmt.Errorf("secure text mismatch: expected %q, got %q", secure, payload.SecureText())
-	}
-
-	fmt.Printf("payload plain: %q\n", payload.PlainText())
-	fmt.Printf("payload secure: %q\n", payload.SecureText())
-
-	return nil
-}
 
 func TestDatCms(t *testing.T) {
-	opts := &slog.HandlerOptions{
-		Level: slog.LevelDebug,
+	certs := loadCmsFixture(t).Certificates
+	type exchange struct{ cursor, body string }
+	responses := []exchange{
+		{"0", "41\n" + certs["hmac0"].Wire},
+		{"41", "42\n" + certs["hmacA"].Wire + "\ninvalid"},
+		{"41", "42\n" + certs["hmacA"].Wire},
 	}
-	testLogger := slog.New(slog.NewTextHandler(os.Stdout, opts))
+	pending := make(chan exchange, len(responses))
+	for _, response := range responses {
+		pending <- response
+	}
+	close(pending)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		response, ok := <-pending
+		if !ok || r.Method != http.MethodGet || r.Header.Get("Authorization") != "test-token" || r.URL.RequestURI() != "/v1/certs?version="+response.cursor {
+			t.Errorf("unexpected sync request: %s", r.URL)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		io.WriteString(w, response.body)
+	}))
+	defer server.Close()
 
-	builder, err := NewDatCmsManagerBuilder().
-		Url("http://localhost:8088")
+	builder, err := NewDatCmsManagerBuilder().Url(server.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	manager, err := builder.
-		Interval(1 * time.Second).
-		Logger(testLogger).
-		Token("12345678901b").
-		Build()
-
+	manager, err := builder.IntervalOff().Token("test-token").Build()
 	if err != nil {
-		t.Fatalf("failed to build manager: %v", err)
+		t.Fatal(err)
 	}
 	defer manager.Close()
-
-	datCmsManager = manager
-
-	err = testAutoSync(t)
-	if err != nil {
-		t.Logf("auto sync test skipped or failed (normal if server is down): %v", err)
+	if err := manager.LastError(); err != nil {
+		t.Fatal(err)
 	}
 
+	token, err := manager.Issue("유니코드", "🔐")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := manager.Sync(); Code(err) != CodeCmsImportFailed || Code(manager.LastError()) != CodeCmsImportFailed {
+		t.Fatalf("expected import failure, got %v", err)
+	}
+	if manager.GetVersion() != 41 || !slices.Equal(manager.GetManager().ExportCids(), []uint64{0}) {
+		t.Fatal("invalid batch changed cursor or certificates")
+	}
+	if err := manager.Sync(); err != nil || manager.LastError() != nil || manager.GetVersion() != 42 {
+		t.Fatalf("sync did not recover: %v", err)
+	}
+	payload, err := manager.Parse(token)
+	if err != nil || payload.PlainText() != "유니코드" || payload.SecureText() != "🔐" {
+		t.Fatalf("original token not preserved: %v", err)
+	}
+	if !slices.Equal(manager.GetManager().ExportCids(), []uint64{0, 10}) {
+		t.Fatal("retried batch was not committed")
+	}
 }

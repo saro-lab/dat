@@ -1,8 +1,8 @@
-import { localeCodes } from '../locales';
+import { localeCodes } from '../locales/index.ts';
 
 const REPO_BASE = 'https://github.com/saro-lab/dat/tree/master';
 
-const DAT_VERSION = '4.8.0';
+const DAT_VERSION = '4.8.1';
 
 export const libList: Library[] = [
     _cargo('dat', DAT_VERSION, '/libs/cargo-dat', `${REPO_BASE}/dat-rust`),

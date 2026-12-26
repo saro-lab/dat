@@ -1,70 +1,14 @@
-#![allow(dead_code)]
-
-mod codes {
-    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/codes.rs"));
-}
-
-mod api {
-    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/api.rs"));
-}
-
-mod dto {
-    pub mod cert {
-        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/dto/cert.rs"));
-    }
-}
-
-mod entity {
-    pub mod dat_cms_cert {
-        include!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/src/entity/dat_cms_cert.rs"
-        ));
-    }
-}
-
-mod env {
-    use std::sync::LazyLock;
-
-    pub struct Env {
-        pub server: Server,
-    }
-
-    pub struct Server {
-        pub db_cache_secs: u64,
-        pub db_query_timeout_secs: u64,
-    }
-
-    pub static ENV: LazyLock<Env> = LazyLock::new(|| Env {
-        server: Server {
-            db_cache_secs: 30,
-            db_query_timeout_secs: 30,
-        },
-    });
-}
-
-mod schema {
-    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/schema.rs"));
-}
-
-mod services {
-    pub mod cert_service {
-        include!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/src/services/cert_service.rs"
-        ));
-    }
-}
-
-use api::Api;
+use crate::api::{self, Api};
+use crate::dto::cert::{CertificateList, ListCertificatesQuery, RegisterCertificateCommand};
+use crate::services::cert_service::CertificateService;
+use crate::{codes, schema};
 use axum::body::to_bytes;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use dto::cert::{CertificateList, ListCertificatesQuery, RegisterCertificateCommand};
 use sea_orm::Database;
 use serde_json::Value;
-use services::cert_service;
 use std::sync::Arc;
+use std::time::Duration;
 
 fn expectation<'a>(case: &'a Value, profile: &str) -> &'a Value {
     case.get("expect")
@@ -108,8 +52,10 @@ fn digit(byte: u8) -> u8 {
 
 #[test]
 fn g0_server_i64_profile_matches_plaintext_export_contract() {
-    let fixture: Value =
-        serde_json::from_str(include_str!("fixtures/cms_v1_state_transitions.json")).unwrap();
+    let fixture: Value = serde_json::from_str(include_str!(
+        "../tests/fixtures/cms_v1_state_transitions.json"
+    ))
+    .unwrap();
     assert_eq!(fixture["project_numeric_profiles"]["dat-cms"], "server_i64");
     let cases = fixture["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 42);
@@ -243,39 +189,50 @@ fn register_command() -> RegisterCertificateCommand {
 async fn concurrent_register_refresh_and_readers_publish_coherent_snapshots() {
     let db = Arc::new(Database::connect("sqlite::memory:").await.unwrap());
     schema::sync(&db).await.unwrap();
-    let initial = cert_service::list(
-        ListCertificatesQuery {
-            version: 0,
-            verify_only: false,
-        },
-        &*db,
-    )
-    .await
-    .unwrap();
+    let service = Arc::new(CertificateService::new(Duration::from_secs(30)));
+    let initial = service
+        .list(
+            ListCertificatesQuery {
+                version: 0,
+                verify_only: false,
+            },
+            &*db,
+        )
+        .await
+        .unwrap();
     assert_eq!(initial.version, 0);
     assert!(initial.list.is_empty());
 
     let mut writers = Vec::new();
     for _ in 0..100 {
         let db = Arc::clone(&db);
+        let service = Arc::clone(&service);
         writers.push(tokio::spawn(async move {
-            cert_service::register(register_command(), &*db).await
+            service.register(register_command(), &*db).await
         }));
     }
     let mut readers = Vec::new();
     for reader in 0..100 {
         let db = Arc::clone(&db);
+        let service = Arc::clone(&service);
         readers.push(tokio::spawn(async move {
-            let snapshot = cert_service::list(
-                ListCertificatesQuery {
-                    version: 0,
-                    verify_only: reader % 2 == 0,
-                },
-                &*db,
-            )
-            .await?;
+            let snapshot = service
+                .list(
+                    ListCertificatesQuery {
+                        version: 0,
+                        verify_only: reader % 2 == 0,
+                    },
+                    &*db,
+                )
+                .await?;
             assert!(snapshot.version >= 0);
-            assert!(snapshot.list.len() <= 100);
+            assert!(snapshot.version <= 100);
+            let expected = if reader % 2 == 0 {
+                0
+            } else {
+                snapshot.version as usize
+            };
+            assert_eq!(snapshot.list.len(), expected);
             Ok::<_, api::ApiError>(())
         }));
     }
@@ -287,15 +244,16 @@ async fn concurrent_register_refresh_and_readers_publish_coherent_snapshots() {
         reader.await.unwrap().unwrap();
     }
 
-    let snapshot = cert_service::list(
-        ListCertificatesQuery {
-            version: 0,
-            verify_only: false,
-        },
-        &*db,
-    )
-    .await
-    .unwrap();
+    let snapshot = service
+        .list(
+            ListCertificatesQuery {
+                version: 0,
+                verify_only: false,
+            },
+            &*db,
+        )
+        .await
+        .unwrap();
     assert_eq!(snapshot.list.len(), 100);
     assert!(snapshot.version > 0);
     Arc::try_unwrap(db).ok().unwrap().close().await.unwrap();

@@ -4,9 +4,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Tested HTTP roles, validation order, cache refresh, and cursor handling across both certificate feeds.
+
 ### Changed
 
-- Use ML-DSA-65 in single-node configuration help.
+- Updated Cargo dependencies and the Alpine builder, and shared certificate handling across text and JSON routes.
+- Used ML-DSA-65 in single-node configuration help.
 
 ### Fixed
 

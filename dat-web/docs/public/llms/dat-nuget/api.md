@@ -1,6 +1,6 @@
 # saro-dat (C# / .NET) — API Reference
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `Saro.Dat/*.cs`. All types live in namespace `Saro.Dat`.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. Source-verified against `Saro.Dat/*.cs`. All types live in namespace `Saro.Dat`.
 
 ## `DatManager`
 
@@ -14,7 +14,7 @@ Certificate-holding manager used for local issue/parse without CMS.
 | `ExportsIds` | `List<long> ExportsIds()` | Held certificate IDs |
 | `ExportsCertificates` | `List<DatCertificate> ExportsCertificates()` | Cloned copies of held certificates |
 | `Exports` | `string Exports(bool verifyOnly)` | Wire-format certificate lines, newline-joined; `verifyOnly` strips signing keys per algorithm rules |
-| `Imports` | `int Imports(string format, bool clear)` / `int Imports(List<DatCertificate> certs, bool clear)` | Parses/merges certificates. `clear:false` is a `cid`-preserving merge (existing `cid` wins, new ones added, expired ones evicted); `clear:true` replaces the whole set. A duplicate `cid` inside one call throws `DAT_CERT_DUPLICATE_CID`. Returns the number of newly added certificates |
+| `Imports` | `int Imports(string format, bool clear)` / `int Imports(List<DatCertificate> certs, bool clear)` | Parses/merges certificates. `clear:false` is a `cid`-preserving merge (existing `cid` wins, new ones added, expired ones evicted); `clear:true` replaces the whole set. A duplicate `cid` inside one call throws `DAT_CERT_DUPLICATE_CID`. A merge counts new CIDs before expiry filtering. A replacement returns the number retained after filtering |
 | `Dispose` | `void Dispose()` | Disposes all held certificates; a disposed manager throws `DAT_MANAGER_DISPOSED` on further use |
 | static `Issue` | `static string Issue(DatCertificate certificate, byte[] plain, byte[] secure)` | Stateless issue against one explicit certificate |
 | static `Parse` / `ParseWithoutVerifying` | `static Payload Parse(DatCertificate certificate, Dat dat)`, etc. | Stateless parse against one explicit certificate |

@@ -1,50 +1,48 @@
-import unittest
-import time
-import logging
-from saro_dat import DatCmsManager, DatCertificate, DatSignature, DatSignatureAlgorithm, DatCrypto, DatCryptoAlgorithm
+import json
+from pathlib import Path
+from unittest.mock import patch
 
-logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+from saro_dat import DatCmsManager, error
 
 
-class TestExampleCms(unittest.TestCase):
+def test_cms_retries_failed_batch_from_last_committed_version():
+    fixture = Path(__file__).parent / "fixtures" / "cms_v1_state_transitions.json"
+    certs = json.loads(fixture.read_text())["certificates"]
+    original = certs["hmac0"]["wire_ascii"]
+    update = certs["hmacA"]["wire_ascii"]
 
-    def test_use_dat_cms(self):
-
+    with patch("urllib.request.build_opener") as build_opener:
+        open_request = build_opener.return_value.open
+        response = open_request.return_value.__enter__.return_value
+        response.status = 200
+        response.read.side_effect = [
+            f"41\n{original}".encode("ascii"),
+            f"42\n{update}\ninvalid".encode("ascii"),
+            f"42\n{update}".encode("ascii"),
+        ]
         manager = (
             DatCmsManager.builder()
-            .uri("http://localhost:8088")
-            .verify_only(False)
-            .interval_seconds(1)
-            .token("12345678901b")
+            .uri("http://fixture.invalid")
+            .interval_off()
+            .token("test-token")
             .build()
         )
-
         try:
-            plain = "Unicode 유니코드 ユニコード 万国码 يونيكود यूनिकोड Юникод 🦄💻"
-            secure = "Ciphertext 암호문 暗号文 密文 Шифротекст Texte chiffré Geheimtext نص مشفر सिफरपाठ 🔐"
+            assert manager.last_error() is None
+            token = manager.issue("유니코드", "🔐")
+            manager.sync()
+            assert manager.last_error().code == error.CMS_IMPORT_FAILED
+            assert manager.get_manager().exports() == original
+            manager.sync()
+            assert manager.last_error() is None
+            assert manager.get_manager().exports() == original + "\n" + update
+            payload = manager.parse(token)
+            assert (payload.plain, payload.secure) == ("유니코드", "🔐")
+        finally:
+            manager.stop()
 
-            print("plain : " + plain)
-            print("secure : " + secure)
-
-            dat = manager.issue(plain, secure)
-            print("dat : " + dat)
-
-            payload = manager.parse(dat)
-
-            payload_plain = payload.plain
-            payload_secure = payload.secure
-
-            print("payload plain : " + payload_plain)
-            print("payload secure : " + payload_secure)
-
-            self.assertEqual(plain, payload_plain)
-            self.assertEqual(secure, payload_secure)
-
-        except Exception as e:
-            print("ignore exception : " + str(e))
-
-        time.sleep(5)
-        manager.stop()
-
-if __name__ == "__main__":
-    unittest.main()
+        requests = [call.args[0] for call in open_request.call_args_list]
+        assert [request.full_url for request in requests] == [
+            f"http://fixture.invalid/v1/certs?version={v}" for v in (0, 41, 41)
+        ]
+        assert all(request.get_header("Authorization") == "test-token" for request in requests)

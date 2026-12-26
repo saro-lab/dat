@@ -1,5 +1,5 @@
 import {assert, describe, it} from 'vitest';
-import {DatManager,} from "./index.test.js";
+import {DatManager,} from "./index.js";
 
 describe('DAT Hard Test', () => {
 
@@ -53,15 +53,19 @@ f000000000000000.0.32506362000.32506358400.ECDSA-P521.IV-AES256-GCM.BACwvrucwjh5
 
             assert.strictEqual(plain, payload.plain)
             assert.strictEqual(secure, payload.secure)
-
-            console.info(`PASS ${dat}`)
-            console.info(`PASS ${payload.toUnsafeString()}`)
         }
 
         let newDat = await manager.issue(plain, secure);
         let newPayload = await manager.parse(newDat);
         assert.strictEqual(plain, newPayload.plain);
         assert.strictEqual(secure, newPayload.secure);
-        console.info(`PASS DAT ${newDat}`)
     })
+});
+
+it('reads binary and NUL-terminated payloads issued by Python 4.8.0', async () => {
+    const manager = new DatManager();
+    await manager.imports('ab.0.4102444800.4102444800.HMAC-SHA256-MFS.IV-AES128-GCM.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.8PHy8_T19vf4-fr7_P3-_w');
+    const payload = await manager.parse('5900713820.ab.7Y-J66y4AA.f6G2IaW4hEKFhFB7Zcm8Hyn-yRo_ZYszYxgItsb6eQ.L7BNoXPZUitgHGT7hOsyjRQEQPJNJod0lBMBTjhipig');
+    assert.strictEqual(payload.plain, '평문\0');
+    assert.deepEqual(new Uint8Array(payload.secureBytes), Uint8Array.of(0, 255, 128));
 });

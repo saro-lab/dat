@@ -1,6 +1,6 @@
 # dat-vcpkg Overview
 
-This document targets DAT 4.8.x and later for the C/C++ (vcpkg) DAT implementation. All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
+This document targets DAT 4.8.1 for the C/C++ (vcpkg) DAT implementation. All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
 
 ## What this is
 
@@ -8,7 +8,7 @@ This document targets DAT 4.8.x and later for the C/C++ (vcpkg) DAT implementati
 
 Package identity: vcpkg port name `dat`, CMake package `dat` (`find_package(dat CONFIG REQUIRED)`, target `dat::dat` after `vcpkg_cmake_config_fixup`).
 
-The 4.7.1 client has been built and functionally tested with OpenSSL `4.1.0` and libcurl `8.23.0`. These are validation versions, not new minimum dependency requirements.
+The 4.8.1 client was tested with OpenSSL `4.1.1` and libcurl `8.24.0`.
 
 The manifest pins the 2026.10.16 vcpkg release baseline and preserves OpenSSL 3.0 compatibility for HMAC, ECDSA and AES-GCM. ML-DSA needs a provider implementing ML-DSA, included with OpenSSL 3.5 or later. If the algorithm is unavailable, key generation and import return `DAT_CONFIG_ALG_UNSUPPORTED`. The 4.8.0 arm64-osx overlay was tested with OpenSSL 3.6.5#2, curl 8.23.0 and pthreads 3.0.0#14.
 

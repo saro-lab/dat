@@ -18,8 +18,12 @@ struct dat_manager {
     dat_certificate_t*  issuer;
     dat_certificate_t** certificates;
     size_t              cert_count;
-    size_t              cert_cap;
 };
+
+static void free_certificates(dat_certificate_t** certificates, size_t count) {
+    for (size_t i = 0; i < count; i++) dat_certificate_free(certificates[i]);
+    free(certificates);
+}
 
 void dat_payload_free(dat_payload_t* p) {
     if (!p) return;
@@ -49,9 +53,7 @@ dat_manager_t* dat_manager_new(void) {
 void dat_manager_free(dat_manager_t* m) {
     if (!m) return;
     dat_certificate_free(m->issuer);
-    for (size_t i = 0; i < m->cert_count; i++)
-        dat_certificate_free(m->certificates[i]);
-    free(m->certificates);
+    free_certificates(m->certificates, m->cert_count);
     pthread_rwlock_destroy(&m->lock);
     free(m);
 }
@@ -165,6 +167,15 @@ static int cmp_u64(const void* a, const void* b) {
     return (x > y) - (x < y);
 }
 
+static uint64_t* sorted_cids(dat_certificate_t* const* certificates, size_t count) {
+    if (count == 0 || count > SIZE_MAX / sizeof(uint64_t)) return NULL;
+    uint64_t* ids = malloc(count * sizeof(*ids));
+    if (!ids) return NULL;
+    for (size_t i = 0; i < count; i++) ids[i] = dat_certificate_cid(certificates[i]);
+    qsort(ids, count, sizeof(*ids), cmp_u64);
+    return ids;
+}
+
 static int cmp_cert_end(const void* a, const void* b) {
     const dat_certificate_t* ca = *(const dat_certificate_t* const*)a;
     const dat_certificate_t* cb = *(const dat_certificate_t* const*)b;
@@ -181,47 +192,38 @@ dat_error_t dat_manager_import_certificates(dat_manager_t* m,
     if (!m || !new_certs) return DAT_CONFIG_ARGUMENT_INVALID;
     if (new_count == 0) return DAT_SUCCESS;
 
-    uint64_t* ids = malloc(new_count * sizeof(uint64_t));
+    uint64_t* ids = sorted_cids(new_certs, new_count);
     if (!ids) return DAT_INTERNAL_UNKNOWN;
-    for (size_t i = 0; i < new_count; i++)
-        ids[i] = dat_certificate_cid(new_certs[i]);
-    qsort(ids, new_count, sizeof(uint64_t), cmp_u64);
     for (size_t i = 1; i < new_count; i++) {
         if (ids[i] == ids[i-1]) { free(ids); return DAT_CERT_DUPLICATE_CID; }
     }
     free(ids);
 
-    pthread_rwlock_rdlock(&m->lock);
+    pthread_rwlock_wrlock(&m->lock);
     size_t old_count = clear ? 0 : m->cert_count;
-    dat_certificate_t** work = malloc((old_count + new_count) * sizeof(dat_certificate_t*));
-    if (!work) { pthread_rwlock_unlock(&m->lock); return DAT_INTERNAL_UNKNOWN; }
+    dat_certificate_t** work = NULL;
     size_t wcount = 0;
-    dat_error_t err = DAT_SUCCESS;
+    dat_error_t err = DAT_INTERNAL_UNKNOWN;
+    uint64_t* old_ids = sorted_cids(m->certificates, old_count);
+    if (old_count && !old_ids) goto fail;
+    if (new_count > SIZE_MAX / sizeof(*work) - old_count) goto fail;
+    work = malloc((old_count + new_count) * sizeof(*work));
+    if (!work) goto fail;
 
     for (size_t i = 0; i < old_count; i++) {
         err = dat_certificate_clone(m->certificates[i], &work[wcount]);
-        if (err != DAT_SUCCESS) {
-            pthread_rwlock_unlock(&m->lock);
-            goto fail;
-        }
+        if (err != DAT_SUCCESS) goto fail;
         wcount++;
     }
-    pthread_rwlock_unlock(&m->lock);
 
-    size_t applied = 0;
     for (size_t i = 0; i < new_count; i++) {
         uint64_t ncid = dat_certificate_cid(new_certs[i]);
-        bool found = false;
-        for (size_t j = 0; j < wcount; j++) {
-            if (dat_certificate_cid(work[j]) == ncid) { found = true; break; }
-        }
-        if (!found) {
-            err = dat_certificate_clone(new_certs[i], &work[wcount]);
-            if (err != DAT_SUCCESS) goto fail;
-            wcount++;
-            applied++;
-        }
+        if (old_ids && bsearch(&ncid, old_ids, old_count, sizeof(*old_ids), cmp_u64)) continue;
+        err = dat_certificate_clone(new_certs[i], &work[wcount]);
+        if (err != DAT_SUCCESS) goto fail;
+        wcount++;
     }
+    size_t applied = wcount - old_count;
 
     size_t live = 0;
     for (size_t i = 0; i < wcount; i++) {
@@ -243,23 +245,24 @@ dat_error_t dat_manager_import_certificates(dat_manager_t* m,
         }
     }
 
-    pthread_rwlock_wrlock(&m->lock);
-    dat_certificate_free(m->issuer);
-    for (size_t i = 0; i < m->cert_count; i++)
-        dat_certificate_free(m->certificates[i]);
-    free(m->certificates);
+    dat_certificate_t* old_issuer = m->issuer;
+    dat_certificate_t** old_certificates = m->certificates;
+    size_t replaced_count = m->cert_count;
     m->issuer       = issuer;
     m->certificates = work;
     m->cert_count   = wcount;
-    m->cert_cap     = wcount;
     pthread_rwlock_unlock(&m->lock);
+    free(old_ids);
+    dat_certificate_free(old_issuer);
+    free_certificates(old_certificates, replaced_count);
 
     if (count_out) *count_out = applied;
     return DAT_SUCCESS;
 
 fail:
-    for (size_t i = 0; i < wcount; i++) dat_certificate_free(work[i]);
-    free(work);
+    pthread_rwlock_unlock(&m->lock);
+    free(old_ids);
+    free_certificates(work, wcount);
     return err;
 }
 
@@ -299,8 +302,7 @@ dat_error_t dat_manager_import(dat_manager_t* m, const char* format, bool clear,
 
     err = dat_manager_import_certificates(m, certs, count, clear, count_out);
 fail:
-    for (size_t i = 0; i < count; i++) dat_certificate_free(certs[i]);
-    free(certs);
+    free_certificates(certs, count);
     return err;
 }
 
@@ -447,8 +449,8 @@ dat_error_t dat_manager_export_certificates(dat_manager_t* m,
     }
     pthread_rwlock_unlock(&m->lock);
     if (err != DAT_SUCCESS) {
-        for (size_t i = 0; i < n; i++) dat_certificate_free((*certs)[i]);
-        free(*certs); *certs = NULL; *count = 0;
+        free_certificates(*certs, n);
+        *certs = NULL; *count = 0;
     }
     return err;
 }

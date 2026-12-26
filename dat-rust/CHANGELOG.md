@@ -4,6 +4,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Covered binary token compatibility, certificate rotation, import rollback, and automatic CMS recovery.
+
+### Changed
+
+- Updated dependencies, shared fixed-field parsing, and removed redundant key copies during certificate imports.
+
 ## [4.8.0] - 2026-12-04
 
 ### Added

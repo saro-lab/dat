@@ -47,67 +47,11 @@
           {{t('upper')}}
         </label>
       </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">MD5</div>
+      <div v-for="{name, value} in hashes" :key="name" class="flex mt-3 gap-4 items-center justify-center">
+        <div class="min-w-18 text-sm">{{name}}</div>
         <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_md5))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_md5)}}</pre>
-        </div>
-      </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">SHA 1</div>
-        <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_sha1))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_sha1)}}</pre>
-        </div>
-      </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">SHA 224</div>
-        <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_sha224))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_sha224)}}</pre>
-        </div>
-      </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">SHA 256</div>
-        <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_sha256))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_sha256)}}</pre>
-        </div>
-      </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">SHA 384</div>
-        <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_sha384))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_sha384)}}</pre>
-        </div>
-      </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">SHA 512</div>
-        <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_sha512))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_sha512)}}</pre>
-        </div>
-      </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">SHA-3 256</div>
-        <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_sha3_256))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_sha3_256)}}</pre>
-        </div>
-      </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">SHA-3 384</div>
-        <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_sha3_384))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_sha3_384)}}</pre>
-        </div>
-      </div>
-      <div class="flex mt-3 gap-4 items-center justify-center">
-        <div class="min-w-18 text-sm">SHA-3 512</div>
-        <div class="language-text flex-1 overflow-x-auto overflow-y-hidden" :class="({err: !!base64Err})">
-          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(hash_sha3_512))"></button>
-          <pre class="pt-2! pb-1!">{{showHash(hash_sha3_512)}}</pre>
+          <button :title="t('copy_code')" class="copy" @click="doCopyToClipboard($event?.target, showHash(value))"></button>
+          <pre class="pt-2! pb-1!">{{showHash(value)}}</pre>
         </div>
       </div>
     </div>
@@ -117,7 +61,7 @@
 
 <script setup lang="ts">
 import {ref, nextTick, onMounted} from "vue";
-import CryptoJS from "crypto-js";
+import {byteHashes} from "../src/byteHashes";
 import {
   DatUint8Array,
 } from "saro-dat";
@@ -138,15 +82,7 @@ const textErr = ref('');
 const size = ref(0);
 
 const isHashUpper = ref(false);
-const hash_md5 = ref('');
-const hash_sha1 = ref('');
-const hash_sha224 = ref('');
-const hash_sha256 = ref('');
-const hash_sha384 = ref('');
-const hash_sha512 = ref('');
-const hash_sha3_256 = ref('');
-const hash_sha3_384 = ref('');
-const hash_sha3_512 = ref('');
+const hashes = ref(byteHashes());
 
 const refText = ref<HTMLTextAreaElement|null>(null);
 const refBase64 = ref<HTMLTextAreaElement|null>(null);
@@ -167,28 +103,7 @@ function clear() {
   base64Err.value = '';
   text.value = '';
   textErr.value = '';
-  hash_md5.value = '';
-  hash_sha1.value = '';
-  hash_sha224.value = '';
-  hash_sha256.value = '';
-  hash_sha384.value = '';
-  hash_sha512.value = '';
-  hash_sha3_256.value = '';
-  hash_sha3_384.value = '';
-  hash_sha3_512.value = '';
-}
-
-async function doHash(buf: Uint8Array<ArrayBuffer>) {
-  const wa = CryptoJS.lib.WordArray.create(buf);
-  hash_md5.value = CryptoJS.MD5(wa).toString();
-  hash_sha1.value = CryptoJS.SHA1(wa).toString();
-  hash_sha224.value = CryptoJS.SHA224(wa).toString();
-  hash_sha256.value = CryptoJS.SHA256(wa).toString();
-  hash_sha384.value = CryptoJS.SHA384(wa).toString();
-  hash_sha512.value = CryptoJS.SHA512(wa).toString();
-  hash_sha3_256.value = CryptoJS.SHA3(wa, { outputLength: 256 }).toString();
-  hash_sha3_384.value = CryptoJS.SHA3(wa, { outputLength: 384 }).toString();
-  hash_sha3_512.value = CryptoJS.SHA3(wa, { outputLength: 512 }).toString();
+  hashes.value = byteHashes();
 }
 
 function doInput(type: string, v: string) {
@@ -220,7 +135,7 @@ function doInputText(v: string) {
   if (!toUtf8(buf).pass) {
     textErr.value = t('err_invalid_utf8');
   }
-  doHash(buf).then();
+  hashes.value = byteHashes(buf);
 }
 
 function evtHexCursor(e: KeyboardEvent) {
@@ -273,7 +188,7 @@ function doInputHex(v: string) {
   }
   hex.value = hexText;
   size.value = buf.length;
-  doHash(buf as Uint8Array<ArrayBuffer>).then();
+  hashes.value = byteHashes(buf);
 }
 
 
@@ -294,7 +209,7 @@ function doInputBase64(v: string) {
     text.value = textRes.data;
     base64.value = v;
     hex.value = DatUint8Array.toHex(buf, true).toUpperCase();
-    doHash(buf as Uint8Array<ArrayBuffer>).then();
+    hashes.value = byteHashes(buf);
   } else {
     base64Err.value = t('err_invalid_base64') + (isBase64Url.value ? ' (URL)' : '');
     base64.value = v;
@@ -315,7 +230,7 @@ function doInputBase64(v: string) {
   }
 }
 
-onMounted(() => doHash(new Uint8Array()))
+onMounted(() => { hashes.value = byteHashes(new Uint8Array()); });
 
 </script>
 

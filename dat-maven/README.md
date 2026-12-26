@@ -4,7 +4,7 @@
 
 [Clients and algorithms](https://github.com/saro-lab/dat)
 
-This package targets DAT 4.8.0. All 4.8.x releases are fully wire- and API-compatible.
+This package targets [DAT 4.8.1](https://github.com/saro-lab/dat#platform-versions). All 4.8.x releases are fully wire- and API-compatible.
 
 ML-DSA-44, ML-DSA-65 and ML-DSA-87 use pure ML-DSA with an empty context and either DAT AES-GCM algorithm. A full certificate carries a 32-byte signing seed. A verify-only certificate carries the raw public key and retains the AES key. Upgrade all consumers of a certificate feed before adding an ML-DSA certificate.
 

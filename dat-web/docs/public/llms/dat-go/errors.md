@@ -1,6 +1,6 @@
 # dat-go Error Reference
 
-This document targets DAT 4.8.x and later, for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible. This file gives the Go-specific error type plus the full 57-code public catalog (47 client/common codes + 10 CMS-server codes) shared by every DAT client.
+This document targets DAT 4.8.1 for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible. This file gives the Go-specific error type plus the full 57-code public catalog (47 client/common codes + 10 CMS-server codes) shared by every DAT client.
 
 ## The `dat.Error` type
 

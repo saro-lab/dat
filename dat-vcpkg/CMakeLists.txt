@@ -3,9 +3,16 @@ project(dat C)
 
 set(CMAKE_C_STANDARD 11)
 
-file(GLOB_RECURSE SOURCES src/*.c)
-
-add_library(dat ${SOURCES} src/dat_util.h)
+add_library(dat
+        src/dat_certificate.c
+        src/dat_cms_manager.c
+        src/dat_crypto.c
+        src/dat_dat.c
+        src/dat_error.c
+        src/dat_manager.c
+        src/dat_signature.c
+        src/dat_util.c
+)
 
 if (MSVC)
     add_compile_options(/utf-8)
@@ -26,8 +33,8 @@ endif()
 find_package(CURL QUIET)
 
 target_include_directories(dat PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
-        $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
         $<INSTALL_INTERFACE:include>
 )
 target_link_libraries(dat PRIVATE OpenSSL::Crypto ${DAT_PTHREAD_LIB})
@@ -66,13 +73,21 @@ configure_package_config_file(
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/dat-config.cmake
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dat)
 
-enable_testing()
+include(CTest)
+if (NOT BUILD_TESTING)
+    return()
+endif()
 file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS tests/*.c)
 
 foreach(test_source ${TEST_SOURCES})
     get_filename_component(test_name ${test_source} NAME_WE)
 
-    add_executable(${test_name} ${test_source} src/dat_util.h)
+    add_executable(${test_name} ${test_source})
+    if (MSVC)
+        target_compile_options(${test_name} PRIVATE /UNDEBUG)
+    else()
+        target_compile_options(${test_name} PRIVATE -UNDEBUG)
+    endif()
     target_link_libraries(${test_name} PRIVATE dat OpenSSL::Crypto ${DAT_PTHREAD_LIB})
 
     if (CURL_FOUND)
@@ -86,9 +101,9 @@ foreach(test_source ${TEST_SOURCES})
     endif()
 
     add_test(NAME ${test_name} COMMAND ${test_name})
-    if (test_name STREQUAL "example_cms_manager_test")
-        set_tests_properties(${test_name} PROPERTIES SKIP_RETURN_CODE 0)
-    elseif (test_name STREQUAL "manager_example_test")
+    if (test_name STREQUAL "example_cms_manager_test" OR test_name STREQUAL "manager_example_test")
         set_tests_properties(${test_name} PROPERTIES SKIP_RETURN_CODE 77)
+    elseif (test_name MATCHES "^bench_")
+        set_tests_properties(${test_name} PROPERTIES LABELS benchmark)
     endif()
 endforeach()

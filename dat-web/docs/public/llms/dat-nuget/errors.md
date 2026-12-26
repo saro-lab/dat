@@ -1,6 +1,6 @@
 # saro-dat (C# / .NET) — Error Contract
 
-This document describes the stable public error strings and targets DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible.
+This document describes the stable public error strings and targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
 
 ## C# error surface
 

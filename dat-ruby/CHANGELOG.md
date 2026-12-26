@@ -4,9 +4,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Test 4.8.0 tokens, certificate rotation and CMS retries after a rejected batch.
+
 ### Changed
 
+- Simplify certificate imports and update the OpenSSL gem to 4.1.0.
 - Use ML-DSA-65 in token issuance and verification examples.
+
+### Fixed
+
+- Restore the CMS builder's default connection and read timeouts of 5 and 15 seconds.
 
 ## [4.8.0] - 2026-12-04
 

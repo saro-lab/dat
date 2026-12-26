@@ -1,6 +1,6 @@
 # dat-vcpkg Integration Checklist
 
-Applies to DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible. DAT wire protocol and CMS v1 remain compatible with every other client.
+Applies to DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible. DAT wire protocol and CMS v1 remain compatible with every other client.
 
 ## Role and certificate deployment
 

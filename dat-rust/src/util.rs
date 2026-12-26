@@ -6,6 +6,15 @@ use std::time::SystemTime;
 const BASE64_URL: &general_purpose::GeneralPurpose = &general_purpose::URL_SAFE_NO_PAD;
 const HEX_LC: &[u8; 16] = b"0123456789abcdef";
 
+pub(crate) fn split_fields<const N: usize>(wire: &str) -> Option<[&str; N]> {
+    let mut parts = wire.split('.');
+    let mut fields = [""; N];
+    for field in &mut fields {
+        *field = parts.next()?;
+    }
+    parts.next().is_none().then_some(fields)
+}
+
 #[inline]
 pub fn encode_base64_url<T: AsRef<[u8]>>(b: T) -> String {
     BASE64_URL.encode(b)

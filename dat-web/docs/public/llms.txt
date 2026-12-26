@@ -1,6 +1,6 @@
 # DAT — Distributed Access Token
 
-> This document targets DAT 4.8.x and later. All 4.8.x releases are fully wire- and API-compatible.
+> This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
 
 DAT is an access token format for stateless authentication. A DAT bearer token carries an expiration, public bytes, AES-GCM encrypted bytes, and a signature. Certificates bind immutable IDs to keys, algorithms, issuance windows, and token TTL. Optional DAT CMS distributes certificates by version.
 
@@ -38,15 +38,17 @@ DAT tokens can exceed cookie or HTTP header limits. Test the whole serialized to
 
 ## Platforms
 
-- CMS (`Rust server`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-cms/overview.md) · [API](https://dat.saro.me/llms/dat-cms/api.md) · [Errors](https://dat.saro.me/llms/dat-cms/errors.md) · [Operations](https://dat.saro.me/llms/dat-cms/operations.md)
-- Go (`github.com/saro-lab/dat/dat-go/v4`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-go/overview.md) · [API](https://dat.saro.me/llms/dat-go/api.md) · [Errors](https://dat.saro.me/llms/dat-go/errors.md) · [Integration](https://dat.saro.me/llms/dat-go/integration.md)
-- Java/Kotlin (`me.saro:dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-maven/overview.md) · [API](https://dat.saro.me/llms/dat-maven/api.md) · [Errors](https://dat.saro.me/llms/dat-maven/errors.md) · [Integration](https://dat.saro.me/llms/dat-maven/integration.md) · [Maven Central publishing](https://dat.saro.me/llms/dat-maven/overview.md#maven-central-publishing)
-- JavaScript/TypeScript (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-npm/overview.md) · [API](https://dat.saro.me/llms/dat-npm/api.md) · [Errors](https://dat.saro.me/llms/dat-npm/errors.md) · [Integration](https://dat.saro.me/llms/dat-npm/integration.md)
-- C#/.NET (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-nuget/overview.md) · [API](https://dat.saro.me/llms/dat-nuget/api.md) · [Errors](https://dat.saro.me/llms/dat-nuget/errors.md) · [Integration](https://dat.saro.me/llms/dat-nuget/integration.md)
-- Python (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-pypi/overview.md) · [API](https://dat.saro.me/llms/dat-pypi/api.md) · [Errors](https://dat.saro.me/llms/dat-pypi/errors.md) · [Integration](https://dat.saro.me/llms/dat-pypi/integration.md)
-- Ruby (`saro-dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-ruby/overview.md) · [API](https://dat.saro.me/llms/dat-ruby/api.md) · [Errors](https://dat.saro.me/llms/dat-ruby/errors.md) · [Integration](https://dat.saro.me/llms/dat-ruby/integration.md)
-- Rust (`dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-rust/overview.md) · [API](https://dat.saro.me/llms/dat-rust/api.md) · [Errors](https://dat.saro.me/llms/dat-rust/errors.md) · [Integration](https://dat.saro.me/llms/dat-rust/integration.md)
-- C/C++ (`dat`, 4.8.0) — [Overview](https://dat.saro.me/llms/dat-vcpkg/overview.md) · [API](https://dat.saro.me/llms/dat-vcpkg/api.md) · [Errors](https://dat.saro.me/llms/dat-vcpkg/errors.md) · [Integration](https://dat.saro.me/llms/dat-vcpkg/integration.md)
+The [platform version table](https://github.com/saro-lab/dat#platform-versions) lists the CMS, website and eight SDKs. Each version links to its changelog.
+
+- CMS (`Rust server`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-cms/overview.md) · [API](https://dat.saro.me/llms/dat-cms/api.md) · [Errors](https://dat.saro.me/llms/dat-cms/errors.md) · [Operations](https://dat.saro.me/llms/dat-cms/operations.md)
+- Go (`github.com/saro-lab/dat/dat-go/v4`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-go/overview.md) · [API](https://dat.saro.me/llms/dat-go/api.md) · [Errors](https://dat.saro.me/llms/dat-go/errors.md) · [Integration](https://dat.saro.me/llms/dat-go/integration.md)
+- Java/Kotlin (`me.saro:dat`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-maven/overview.md) · [API](https://dat.saro.me/llms/dat-maven/api.md) · [Errors](https://dat.saro.me/llms/dat-maven/errors.md) · [Integration](https://dat.saro.me/llms/dat-maven/integration.md) · [Maven Central publishing](https://dat.saro.me/llms/dat-maven/overview.md#maven-central-publishing)
+- JavaScript/TypeScript (`saro-dat`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-npm/overview.md) · [API](https://dat.saro.me/llms/dat-npm/api.md) · [Errors](https://dat.saro.me/llms/dat-npm/errors.md) · [Integration](https://dat.saro.me/llms/dat-npm/integration.md)
+- C#/.NET (`saro-dat`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-nuget/overview.md) · [API](https://dat.saro.me/llms/dat-nuget/api.md) · [Errors](https://dat.saro.me/llms/dat-nuget/errors.md) · [Integration](https://dat.saro.me/llms/dat-nuget/integration.md)
+- Python (`saro-dat`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-pypi/overview.md) · [API](https://dat.saro.me/llms/dat-pypi/api.md) · [Errors](https://dat.saro.me/llms/dat-pypi/errors.md) · [Integration](https://dat.saro.me/llms/dat-pypi/integration.md)
+- Ruby (`saro-dat`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-ruby/overview.md) · [API](https://dat.saro.me/llms/dat-ruby/api.md) · [Errors](https://dat.saro.me/llms/dat-ruby/errors.md) · [Integration](https://dat.saro.me/llms/dat-ruby/integration.md)
+- Rust (`dat`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-rust/overview.md) · [API](https://dat.saro.me/llms/dat-rust/api.md) · [Errors](https://dat.saro.me/llms/dat-rust/errors.md) · [Integration](https://dat.saro.me/llms/dat-rust/integration.md)
+- C/C++ (`dat`, 4.8.1) — [Overview](https://dat.saro.me/llms/dat-vcpkg/overview.md) · [API](https://dat.saro.me/llms/dat-vcpkg/api.md) · [Errors](https://dat.saro.me/llms/dat-vcpkg/errors.md) · [Integration](https://dat.saro.me/llms/dat-vcpkg/integration.md)
 
 Build the CMS image with `dat-cms/` as the Docker or Podman build context. [Container build commands](https://dat.saro.me/llms/dat-cms/operations.md#container)
 
@@ -55,6 +57,8 @@ CMS containers listen on port 80 regardless of `PORT`. Standalone CMS accepts `P
 Both Spring integration prompts use an issuer that signs with ML-DSA-65 and assume the developer has started DAT CMS locally with its default SQLite certificate store. Only CMS accesses that store. Spring uses the CMS API to fetch verify-only certificates. For production, the operator sets up the CMS server, persistent storage and separate access tokens for administration, issuance and verification. [CMS setup guide](https://dat.saro.me/en/svc/docker-saro-lab-dat-cms)
 
 ## Benchmarks and validation
+
+The 4.8.1 regression suites use a token issued by the 4.8.0 Python SDK to check the exact public and decrypted bytes, including a trailing NUL and non-UTF-8 data. The npm SDK exchanged tokens with Python 4.8.0 and 4.8.1 in both directions across all 18 signing and encryption combinations. CMS tests check role separation, cache invalidation after registration, and plain and JSON responses for current, previous and ahead-of-server cursors.
 
 [Benchmark tables](https://dat.saro.me/llms/benchmarks.md) cover all eight clients on macOS arm64 (Mac mini M6, 2026-11-11), with 10,000 Issue and Parse operations per algorithm pair and threading mode.
 

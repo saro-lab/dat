@@ -4,8 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 import markdown from "markdown-it-include/index.js";
 import path from "node:path";
 
-import { DEFAULT_LOCALE, localeCodes, messages, vitepressLocales } from "./locales";
-import { syncThemeColor } from './src/themeColor'
+import { DEFAULT_LOCALE, localeCodes, messages, vitepressLocales } from "./locales/index.ts";
+import { syncThemeColor } from './src/themeColor.ts'
 
 const SITE_HOST = 'https://dat.saro.me'
 const LOCALES: string[] = localeCodes
@@ -131,7 +131,7 @@ export default defineConfig({
   markdown: {
     config: (md) => {
       md.use(markdown, {
-        root: path.resolve(__dirname, '@')
+        root: path.resolve(import.meta.dirname, '@')
       })
       md.renderer.rules.table_open = () => '<div class="table-scroll"><table>\n'
       md.renderer.rules.table_close = () => '</table></div>\n'

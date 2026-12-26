@@ -121,12 +121,8 @@ async fn benchmark(loop_size: i64) -> Result<(), DatError> {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(debug_assertions, ignore = "release benchmark")]
 async fn test() {
-    if cfg!(debug_assertions) {
-        println!("performance test is disabled in debug mode.");
-        return;
-    }
-
     let loop_size = std::env::var("DAT_BENCH_LOOPS")
         .ok()
         .and_then(|value| value.parse().ok())

@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "saro-dat"
-version = "4.8.0"
+version = "4.8.1"
 description = "Distributed Access Token"
 keywords = ["dat", "distributed", "access", "token", "jwt", "security", "authentication"]
 readme = "README.md"
 authors = [{name = "Marker Seoul", email = "j@saro.me"}]
 requires-python = ">=3.10"
 dependencies = [
-    "cryptography>=51.0.0",
+    "cryptography>=51.0.1",
 ]
 
 [project.urls]

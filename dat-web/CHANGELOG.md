@@ -1,11 +1,18 @@
 # Changelog
 
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The site targets DAT 4.8.0. All DAT 4.8.x releases are fully wire- and API-compatible.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The site targets DAT 4.8.1. All DAT 4.8.x releases are fully wire- and API-compatible.
 
 ## [Unreleased]
 
 ### Added
 
+- Linked the README version table to all ten changelogs and synced SDK version labels during documentation builds.
+
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Added regression tests for byte previews and code highlighting in both themes.
 - Added links below the homepage system flow to the AI integration guide and the DAT introduction.
 - Added an interactive service map above the homepage certificate demo in all 24 languages, with login, ordering, and certificate synchronization flows.
 - Added localized NABI Family links below Projects in all 24 site languages.
@@ -13,6 +20,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The sit
 
 ### Changed
 
+- Replaced the unmaintained CryptoJS dependency with @noble/hashes, preserving all nine displayed digests.
+- Consolidated byte preview decoding and highlighter caching. Updated Shiki, cron-parser, Vue, TypeScript and Wrangler.
 - Use ML-DSA-65 in the certificate demo, CMS configuration examples, and SDK quick starts. Lead with post-quantum signatures in all 24 certificate guides.
 
 - Aligned all 24 AI integration guides with the Korean examples and linked each guide to CMS setup in the same language.
@@ -37,7 +46,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The sit
 
 ### Security
 
-- Updated Wrangler to 4.171.0 to pick up ws 8.23.1, which fixes a WebSocket memory exhaustion vulnerability.
+- Updated Wrangler to 4.177.0, including the ws fix for WebSocket memory exhaustion.
 
 ## [4.8.0] - 2026-12-04
 

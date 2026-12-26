@@ -1,6 +1,6 @@
 # dat-npm Error Reference
 
-This document targets DAT 4.8.0 and later. All 4.8.x releases are fully wire- and API-compatible.
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
 
 ## Accessing errors in JavaScript/TypeScript
 

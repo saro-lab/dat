@@ -1,6 +1,6 @@
 # dat-go Overview
 
-This document targets DAT 4.8.x and later, for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible.
+This document targets DAT 4.8.1 for `github.com/saro-lab/dat/dat-go/v4`. All 4.8.x releases are fully wire- and API-compatible.
 
 `dat-go` is the Go implementation of DAT (Distributed Access Token): a bearer-token format with a fixed five-field ASCII wire layout, mandatory expiration, a public byte region, an AES-GCM encrypted byte region, and certificate-selected signatures. It also implements the DAT CMS v1 client contract for certificate distribution. The full cross-language protocol contract is at https://dat.saro.me/llms.txt — this file and its siblings (`api.md`, `errors.md`, `integration.md`) describe only the Go-specific surface.
 

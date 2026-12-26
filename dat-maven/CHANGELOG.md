@@ -4,9 +4,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All 4.8
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-12-26
+
+### Added
+
+- Regression tests for certificate rotation, failed imports and a Python 4.8.0 binary token.
+
 ### Changed
 
 - Use ML-DSA-65 in token issuance and verification examples.
+- Reused the CID index during imports and exercised CMS examples against a local fixture.
+- Run benchmarks with `./gradlew test -PincludeBenchmarks --tests test.kt.BenchTest`.
+- Updated Gradle to 9.9.4 and Logback to 1.6.10.
 
 ## [4.8.0] - 2026-12-04
 

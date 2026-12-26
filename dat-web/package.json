@@ -1,12 +1,16 @@
 {
   "name": "dat-web",
-  "version": "4.8.0",
+  "version": "4.8.1",
   "private": true,
+  "type": "module",
   "scripts": {
     "postinstall": "npm ci --prefix ../dat-npm --include=dev --no-audit --no-fund",
     "predev": "npm --prefix ../dat-npm run build",
     "predocs:dev": "npm --prefix ../dat-npm run build",
-    "predocs:build": "npm --prefix ../dat-npm run build",
+    "predocs:build": "npm run readme:sync && npm --prefix ../dat-npm run build",
+    "version": "npm run readme:sync",
+    "readme:sync": "node tools/sync-readme-versions.mjs",
+    "readme:check": "node tools/sync-readme-versions.mjs --check",
     "assets": "node origin/ci/build.mjs",
     "bench:gen": "node tools/bench-gen.mjs",
     "dev": "vitepress dev docs --host 0.0.0.0",
@@ -14,29 +18,30 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "deploy": "npm run docs:build && wrangler deploy",
-    "preview": "npm run docs:build && wrangler dev"
+    "preview": "npm run docs:build && wrangler dev",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@shikijs/themes": "^4.6.0",
-    "cron-parser": "^5.10.7",
-    "crypto-js": "^4.2.0",
+    "@noble/hashes": "^2.5.1",
+    "cron-parser": "^5.12.0",
     "infinite-unixtime": "^1.1.5",
-    "saro-dat": "file:../dat-npm"
+    "saro-dat": "file:../dat-npm",
+    "shiki": "^4.8.2"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "markdown-it-include": "^2.0.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitepress": "^2.0.0-alpha.21",
-    "vue": "^3.6.0-rc.17",
-    "wrangler": "^4.170.0"
+    "vue": "^3.6.0-rc.21",
+    "wrangler": "^4.177.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "workerd@1.20261201.1": true,
-    "fsevents": false
+    "fsevents": false,
+    "workerd@1.20261217.1": true
   }
 }

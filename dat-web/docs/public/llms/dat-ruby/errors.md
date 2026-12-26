@@ -1,5 +1,7 @@
 # DAT Ruby — Error Contract
 
+This document targets DAT 4.8.1. All 4.8.x releases are fully wire- and API-compatible.
+
 `saro-dat` raises `Saro::Dat::Error < StandardError` for every DAT-specific failure. The stable `DAT_*` code string is the contract; `Error#message`/log text is not.
 
 ```ruby

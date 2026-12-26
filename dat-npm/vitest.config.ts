@@ -5,6 +5,5 @@ export default defineConfig({
     test: {
         disableConsoleIntercept: true,
         printConsoleTrace: true,
-        dangerouslyIgnoreUnhandledErrors: true,
     },
 })

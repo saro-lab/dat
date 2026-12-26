@@ -12,12 +12,8 @@ fn rand_string() -> String {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(debug_assertions, ignore = "release benchmark")]
 async fn base64_zero_copy_test() {
-    if cfg!(debug_assertions) {
-        println!("performance test is disabled in debug mode.");
-        return;
-    }
-
     let loop_size = 10000;
 
     let mut text = "가나다".to_string();
@@ -28,7 +24,7 @@ async fn base64_zero_copy_test() {
 
     let start = Instant::now();
     for _ in 0..loop_size {
-        unsafe { encode.as_mut_vec().set_len(0) };
+        encode.clear();
         encode_base64_url_out(&text, &mut encode)
     }
     let duration = start.elapsed();
@@ -40,7 +36,7 @@ async fn base64_zero_copy_test() {
 
     let start = Instant::now();
     for _ in 0..loop_size {
-        unsafe { decode.as_mut_vec().set_len(0) };
+        decode.clear();
         decode_base64_url_out_str(&encode, &mut decode).unwrap();
     }
     let duration = start.elapsed();
@@ -54,12 +50,8 @@ async fn base64_zero_copy_test() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(debug_assertions, ignore = "release benchmark")]
 async fn base64_copy_test() {
-    if cfg!(debug_assertions) {
-        println!("performance test is disabled in debug mode.");
-        return;
-    }
-
     let loop_size = 10000;
     let mut len = 0;
 

@@ -1,5 +1,7 @@
 use crate::error::DatError;
-use crate::util::{decode_base64_url, now_unix_timestamp, parse_u64_dec, parse_u64_hex};
+use crate::util::{
+    decode_base64_url, now_unix_timestamp, parse_u64_dec, parse_u64_hex, split_fields,
+};
 use std::fmt;
 use std::str::FromStr;
 
@@ -60,27 +62,9 @@ impl<'a> TryFrom<&'a str> for Dat {
 impl TryFrom<String> for Dat {
     type Error = DatError;
     fn try_from(dat: String) -> Result<Self, Self::Error> {
-        let mut parts = dat.split('.');
-
-        let expire_str = parts.next().unwrap_or("");
-        let cid_str = parts.next().ok_or(DatError::TokenMalformed(
-            "expected exactly 5 dot-separated fields",
-        ))?;
-        let plain = parts.next().ok_or(DatError::TokenMalformed(
-            "expected exactly 5 dot-separated fields",
-        ))?;
-        let secure = parts.next().ok_or(DatError::TokenMalformed(
-            "expected exactly 5 dot-separated fields",
-        ))?;
-        let signature = parts.next().ok_or(DatError::TokenMalformed(
-            "expected exactly 5 dot-separated fields",
-        ))?;
-        if parts.next().is_some() {
-            return Err(DatError::TokenMalformed(
-                "expected exactly 5 dot-separated fields",
-            ));
-        }
-
+        let [expire_str, cid_str, plain, secure, signature] = split_fields(&dat).ok_or(
+            DatError::TokenMalformed("expected exactly 5 dot-separated fields"),
+        )?;
         let expire = parse_u64_dec(expire_str).ok_or(DatError::TokenMalformed(
             "expire field is not a plain decimal u64",
         ))?;

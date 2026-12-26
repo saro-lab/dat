@@ -1,6 +1,6 @@
 # DAT Ruby — Overview
 
-This document targets DAT 4.8.0 and later for the `saro-dat` gem (`dat-ruby`). All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
+This document targets DAT 4.8.1 for the `saro-dat` gem (`dat-ruby`). All 4.8.x releases are fully wire- and API-compatible. [Protocol reference](https://dat.saro.me/llms.txt).
 
 ## What this gem does
 
@@ -12,7 +12,7 @@ This document targets DAT 4.8.0 and later for the `saro-dat` gem (`dat-ruby`). A
 - `Saro::Dat::Dat`, `Saro::Dat::DatPayload` — parsed-token and decrypted-payload value objects.
 - `Saro::Dat::Error` / `Saro::Dat::ErrorCode` — the stable `DAT_*` error contract.
 
-Required Ruby: `>= 2.7.0` (per `saro-dat.gemspec`). Runtime dependencies: `openssl ~> 4.0.2`, `base64`, `logger`. Development tests use Minitest `~> 6.1.0` and Parallel `~> 2.3.0`, which require Ruby `>= 3.3` for the development bundle. The lockfile uses Bundler `4.1.1`.
+Required Ruby: `>= 2.7.0` (per `saro-dat.gemspec`). Runtime dependencies: `openssl ~> 4.1.0`, `base64`, `logger`. Development tests use Minitest `~> 6.1.0` and Parallel `~> 2.3.0`, which require Ruby `>= 3.3` for the development bundle. The lockfile uses Bundler `4.1.4`.
 
 ## Install
 
@@ -82,4 +82,4 @@ See `api.md` for the full API surface, `errors.md` for the error contract, and `
 
 ## Post-quantum signatures
 
-Use `Saro::Dat::DatSignatureAlgorithm::ML_DSA_65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires Ruby openssl gem 4.0.2 with OpenSSL 3.5+ for ML-DSA. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)
+Use `Saro::Dat::DatSignatureAlgorithm::ML_DSA_65` for ML-DSA-65. The same API accepts the 44 and 87 parameter sets. Runtime support requires Ruby openssl gem 4.1.0 with OpenSSL 3.5+ for ML-DSA. [Wire names and key sizes](https://dat.saro.me/en/spec/dat-certificate#ml-dsa)

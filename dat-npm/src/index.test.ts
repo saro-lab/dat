@@ -1,20 +1,19 @@
-import {describe, it} from "vitest";
+import {expect, it} from "vitest";
+import * as dat from "./index.js";
 
-export * from './index.js'
+it("exports the 4.8 runtime API", () => {
+    expect(Object.keys(dat).sort()).toEqual([
+        "Dat", "DatArrayBuffer", "DatArrayBufferLike", "DatBytes", "DatCertificate", "DatCmsManager",
+        "DatCrypto", "DatCryptoAlgorithms", "DatError", "DatErrorCodes", "DatInteger", "DatManager",
+        "DatPayload", "DatSignature", "DatSignatureAlgorithms", "DatUint8Array",
+    ]);
+});
 
-const base62arr = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-
-function randomString(length: number, mold: string): string {
-    return [...Array(length)]
-        .map(() => mold[Math.floor(Math.random() * mold.length)])
-        .join('');
-}
-
-export function randomBase62(length: number): string {
-    return randomString(length, base62arr);
-}
-
-describe('index', () => {
-    it('index', () => {
-    })
-})
+it("lists all 4.8 algorithm identifiers in their public order", () => {
+    expect(dat.DatSignatureAlgorithms).toEqual([
+        "HMAC-SHA256-MFS", "HMAC-SHA384-MFS", "HMAC-SHA512-MFS",
+        "ECDSA-P256", "ECDSA-P384", "ECDSA-P521",
+        "ML-DSA-44", "ML-DSA-65", "ML-DSA-87",
+    ]);
+    expect(dat.DatCryptoAlgorithms).toEqual(["IV-AES128-GCM", "IV-AES256-GCM"]);
+});
